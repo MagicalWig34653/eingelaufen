@@ -166,6 +166,20 @@ struct ImportPreviewView: View {
                     }
                 }
             }
+            // Anker der Rückfrage direkt unter „Importieren“: an der Liste verdeckt das Popover die Kopfzeile, am
+            // Toolbar-Knopf selbst klappt iOS 26 es über den Knopf. So breit, dass links daneben kein Platz bleibt,
+            // sonst stellt iOS das Popover neben den Anker auf „Abbrechen“.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(width: 220, height: 1)
+                    .confirmationDialog("Bestand ersetzen?", isPresented: $confirmReplace, titleVisibility: .visible) {
+                        Button("Bestand ersetzen", role: .destructive) { restore() }
+                            .accessibilityIdentifier("restoreReplaceConfirm")
+                        Button("Abbrechen", role: .cancel) {}
+                    } message: {
+                        Text("Dein aktueller Bestand wird gelöscht und durch das Backup ersetzt. Das lässt sich nicht rückgängig machen. Exportiere vorher ein Backup, wenn du ihn behalten willst.")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
             .navigationTitle("Vorschau")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -179,13 +193,6 @@ struct ImportPreviewView: View {
                     .disabled(!errors.isEmpty)
                     .accessibilityIdentifier("restoreConfirm")
                 }
-            }
-            .confirmationDialog("Bestand ersetzen?", isPresented: $confirmReplace, titleVisibility: .visible) {
-                Button("Bestand ersetzen", role: .destructive) { restore() }
-                    .accessibilityIdentifier("restoreReplaceConfirm")
-                Button("Abbrechen", role: .cancel) {}
-            } message: {
-                Text("Dein aktueller Bestand wird gelöscht und durch das Backup ersetzt. Das lässt sich nicht rückgängig machen. Exportiere vorher ein Backup, wenn du ihn behalten willst.")
             }
         }
     }
