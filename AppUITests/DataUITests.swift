@@ -72,6 +72,8 @@ final class DataUITests: XCTestCase {
 
     /// Karte F33E735D: „Bestand ersetzen“ bleibt vorgewählt, fragt bei vorhandenem Bestand aber vorher nach.
     /// Abbrechen (Tipp neben den Dialog) ändert nichts, Bestätigen ersetzt. Ende zu Ende über die Dateidialoge.
+    /// Karte 6065B385: Die Rückfrage sitzt am Knopf „Importieren“ und lässt die Kopfzeile frei.
+    /// Mit SCREENSHOT_DIR entstehen die Bilder vorher/während/nachher (SCREENSHOT_TAG light|dark).
     @MainActor
     func testReplaceAsksBeforeDiscardingExistingData() {
         let app = launch("basic")
@@ -95,21 +97,39 @@ final class DataUITests: XCTestCase {
             openFromFilesPicker(app)
             XCTAssertTrue(app.navigationBars["Vorschau"].waitForExistence(timeout: 15), "Vorschau nach der Dateiauswahl")
             XCTAssertTrue(app.buttons["Bestand ersetzen"].firstMatch.isSelected, "Vorauswahl bleibt „Bestand ersetzen“")
-            app.buttons["restoreConfirm"].tapWhenReady()
         }
         let replace = app.sheets.firstMatch.buttons["restoreReplaceConfirm"].firstMatch
+        let tag = ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] ?? "light"
 
         openPreview()
+        let importButton = app.buttons["restoreConfirm"]
+        XCTAssertTrue(importButton.waitForExistence(timeout: 5))
+        // Rahmen vor dem Dialog messen: solange er offen ist, ist die Kopfzeile darunter nicht abfragbar.
+        let anchor = importButton.frame
+        let cancel = app.buttons["previewCancel"].frame
+        shot(app, "\(tag)-m8-8-ersetzen-vorher")
+        importButton.tap()
         XCTAssertTrue(replace.waitForExistence(timeout: 5), "Rückfrage vor dem Ersetzen des Bestands")
         XCTAssertTrue(app.element(labelContaining: "nicht rückgängig").exists, "Rückfrage nennt die Folge")
+        Thread.sleep(forTimeInterval: 1)   // Einblenden abwarten, sonst misst und zeigt das Bild die Animation
+        shot(app, "\(tag)-m8-8-ersetzen-rueckfrage")
+        let dialog = app.sheets.firstMatch.frame
+        let lage = "Dialog \(dialog), Importieren \(anchor), Abbrechen \(cancel)"
+        XCTAssertFalse(dialog.intersects(anchor), "Kopfzeile frei: „Importieren“ bleibt sichtbar. \(lage)")
+        XCTAssertFalse(dialog.intersects(cancel), "Kopfzeile frei: „Abbrechen“ bleibt sichtbar. \(lage)")
+        XCTAssertGreaterThanOrEqual(dialog.minY, anchor.maxY, "Rückfrage sitzt unter dem Knopf. \(lage)")
+        XCTAssertLessThanOrEqual(dialog.minY - anchor.maxY, 32, "Rückfrage sitzt am Knopf, nicht in der Liste. \(lage)")
+        XCTAssertTrue((dialog.minX...dialog.maxX).contains(anchor.midX), "Rückfrage reicht bis über den Knopf. \(lage)")
         dismissDialog(app)
         XCTAssertTrue(app.navigationBars["Vorschau"].exists, "Abbrechen lässt die Vorschau offen")
         app.buttons["previewCancel"].tapWhenReady()
         app.buttons["settingsDone"].tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["gear.Tennisschläger"].exists, "Abbrechen hat nichts ersetzt")
+        shot(app, "\(tag)-m8-8-ersetzen-nachher")
 
         openPreview()
+        app.buttons["restoreConfirm"].tapWhenReady()
         replace.tapWhenReady(timeout: 5)
         XCTAssertTrue(app.navigationBars["Einstellungen"].waitForExistence(timeout: 10))
         app.buttons["settingsDone"].tapWhenReady()
