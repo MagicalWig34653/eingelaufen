@@ -70,6 +70,10 @@ actor DebugHealthSource: HealthWorkoutSource {
         let ride = workout("ui-ride", .cycling, day: 2, minutes: 95, km: 42.3)
         let run = workout("ui-run", .running, day: 4, minutes: 40, km: 7.5)
         return switch name {
+        case "twice":
+            // Erst nichts, dann je Abgleich eine neue Fahrt neben dem Bestand (Zustandsanzeigen im Posteingang).
+            DebugHealthSource(batches: [ImportBatch(), ImportBatch(upserts: [workout("ui-ride-12", .cycling, day: 12, minutes: 70, km: 31)]),
+                                        ImportBatch(upserts: [workout("ui-ride-13", .cycling, day: 13, minutes: 50, km: 22)])])
         case "workouts":
             DebugHealthSource(batches: [ImportBatch(upserts: [ride, run]), ImportBatch(deletedSourceIDs: [run.sourceID])])
         case "locked":

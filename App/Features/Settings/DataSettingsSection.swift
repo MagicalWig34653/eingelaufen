@@ -15,6 +15,10 @@ struct DataSettingsSection: View {
     @State private var candidate: PreviewItem?
     @State private var confirmDeleteAll = false
 
+    private func preview(_ url: URL) {
+        Task { if let c = await model.previewBackup(at: url) { candidate = PreviewItem(candidate: c) } }
+    }
+
     var body: some View {
         Section {
             if !gearWithPhotos.isEmpty {
@@ -40,11 +44,16 @@ struct DataSettingsSection: View {
                               defaultFilename: Self.fileName(for: Date())) { _ in
                     exportFile = nil
                 }
-            Button("Backup importieren", systemImage: "square.and.arrow.down") { showImporter = true }
+            Button("Backup importieren", systemImage: "square.and.arrow.down") {
+                #if DEBUG
+                if let url = DebugImport.next() { preview(url); return }
+                #endif
+                showImporter = true
+            }
                 .accessibilityIdentifier("importBackup")
                 .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                     guard case let .success(url) = result else { return }
-                    Task { if let c = await model.previewBackup(at: url) { candidate = PreviewItem(candidate: c) } }
+                    preview(url)
                 }
                 .sheet(item: $candidate) { ImportPreviewView(candidate: $0.candidate) }
             Button("Alle App-Daten löschen", systemImage: "trash", role: .destructive) { confirmDeleteAll = true }

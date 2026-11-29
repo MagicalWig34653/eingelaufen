@@ -30,6 +30,17 @@ extension XCTestCase {
 }
 
 extension XCTestCase {
+    /// Kennung der Bildfolge (`SCREENSHOT_TAG` light|dark, ohne Angabe light). Ist sie gesetzt, stellt der Test die
+    /// Darstellung selbst ein (Frage 02374FB9) und danach die vorherige wieder her. Vor dem Start der App aufrufen.
+    @MainActor
+    func screenshotTag() -> String {
+        guard let tag = ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] else { return "light" }
+        let before = XCUIDevice.shared.appearance
+        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = before }
+        XCUIDevice.shared.appearance = tag == "dark" ? .dark : .light
+        return tag
+    }
+
     /// M6: wartet auf dem Home-Bildschirm auf die Mitteilung; ein Systemdialog „Erlauben“ (erste Anfrage im Simulator kommt
     /// spät) wird unterwegs bestätigt. Liefert die Mitteilung oder `nil`.
     @MainActor

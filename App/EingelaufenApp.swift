@@ -37,6 +37,7 @@ enum AppEnvironment {
     /// UI-Tests: echte Mitteilungszentrale nur mit `-UITestNotifications`, sonst still (keine Systemdialoge in fremden Tests).
     static var notificationCenter: any NotificationCenterClient {
         guard arguments.contains("-EingelaufenInMemory") else { return SystemNotificationCenter() }
+        if arguments.contains("-UITestNotificationSwitch") { return SwitchableNotificationCenter() }
         guard arguments.contains("-UITestNotifications") else { return SilentNotificationCenter() }
         return SystemNotificationCenter(testDelay: value(of: "-UITestNotificationDelay").flatMap(TimeInterval.init))
     }

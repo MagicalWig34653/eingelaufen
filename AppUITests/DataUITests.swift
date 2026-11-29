@@ -77,12 +77,7 @@ final class DataUITests: XCTestCase {
     /// Darstellung ein (Frage 02374FB9: über den UI-Test selbst), danach wieder die vorherige.
     @MainActor
     func testReplaceAsksBeforeDiscardingExistingData() {
-        let tag = ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] ?? "light"
-        if ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] != nil {
-            let before = XCUIDevice.shared.appearance
-            addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = before }
-            XCUIDevice.shared.appearance = tag == "dark" ? .dark : .light
-        }
+        let tag = screenshotTag()
         let app = launch("basic")
         app.buttons["settingsButton"].tapWhenReady()
         app.tapRevealed(app.buttons["exportBackup"])
