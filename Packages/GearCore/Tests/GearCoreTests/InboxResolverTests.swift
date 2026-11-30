@@ -38,6 +38,26 @@ private func resolve(_ d: GearDataset, _ action: InboxAction, remember: Bool = f
 @Suite("InboxResolver (Spec 6.3, 7.1, S05)")
 struct InboxResolverTests {
 
+    @Test("Knöpfe der Karte: jedes damals nutzbare, nicht verbaute Teil der Sportart, dazu Kandidaten des Eintrags, nach Namen")
+    func quickChoices() {
+        func gear(_ n: Int, _ name: String, _ category: SportCategory = .cycling, purchase: Date? = nil) -> GearItem {
+            GearItem(id: id(n), name: name, purchaseDate: purchase, createdAt: day(0), category: category)
+        }
+        let zebra = gear(10, "Zebra"), alt = gear(11, "Altrad"), neu = gear(12, "Neukauf", purchase: day(9))
+        let kette = gear(13, "Kette"), exKette = gear(14, "Alte Kette"), schuh = gear(15, "Laufschuh", .running)
+        let anhaenger = gear(16, "Anhänger", .other), ski = gear(17, "Ski", .other), rad = gear(18, "Rad 10"), rad2 = gear(19, "Rad 2")
+        let c = AssignmentContext(gear: [zebra, alt, neu, kette, exKette, schuh, anhaenger, ski, rad, rad2],
+                                  statusChanges: [GearStatusChange(gearID: alt.id, status: .archived, effectiveAt: day(1))],
+                                  installations: [mount(kette.id, in: zebra.id, from: day(0)),
+                                                  mount(exKette.id, in: zebra.id, from: day(0), to: day(2))])
+        let ride = activity(1, start: day(5))
+        let pending = PendingAssignment(activityID: ride.id, state: .unresolved, candidateGearIDs: [anhaenger.id, alt.id, zebra.id],
+                                        reason: .conflictingRules, confidence: .none, createdAt: day(5))
+        let choices = InboxQuery.choices(for: InboxEntry(pending: pending, activity: ride), in: c)
+        // Altrad archiviert, Neukauf erst später, Kette verbaut, Laufschuh und Ski passen nicht; Anhänger ist Kandidat.
+        #expect(choices.map(\.name) == ["Alte Kette", "Anhänger", "Rad 2", "Rad 10", "Zebra"])
+    }
+
     @Test("Bestätigen mit „merken“: eine Zuordnung, Eintrag erledigt, eine nachvollziehbare Regel")
     func confirmAndRemember() throws {
         let out = try #require(resolve(twoBikes(), .confirm(proposalRevision: 1), remember: true))

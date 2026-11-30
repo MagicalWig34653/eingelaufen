@@ -2,12 +2,14 @@ import GearCore
 import SwiftData
 import SwiftUI
 
-/// Zuordnungs-Posteingang (SPEC S05): offene Aktivitäten, ein klar markierter Vorschlag, „Vorschlag bestätigen“,
-/// „Ändern“ (mehrere Teile in einem Dialog), „Nicht zuordnen“ als gültige Entscheidung.
+/// Zuordnungs-Posteingang (SPEC S05): offene Aktivitäten, je passendem Teil ein Knopf (der Vorschlag hervorgehoben),
+/// „Ändern“/„Mehrere wählen“ (mehrere Teile in einem Dialog), „Nicht zuordnen“ als gültige Entscheidung.
 struct InboxView: View {
     @Query private var pendings: [PendingEntity]
     @Query private var activities: [ActivityEntity]
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
+    @Query private var statusChanges: [GearStatusChangeEntity]
+    @Query private var installations: [InstallationEntity]
     @Environment(AppModel.self) private var model
     @State private var editing: InboxEntry?
     /// So viele Karten stehen in der Liste; beim Scrollen ans Ende kommen weitere dazu. Hunderte auf einmal hielten
@@ -20,6 +22,9 @@ struct InboxView: View {
     var body: some View {
         let rows = InboxEntries.rows(pendings: pendings, activities: activities)
         let shown = rows.prefix(limit).map(InboxEntries.entry)
+        // Einmal je Aufbau, nicht je Karte.
+        let context = AssignmentContext(gear: gear.map(\.value), statusChanges: statusChanges.map(\.value),
+                                        installations: installations.map(\.value))
         Group {
             if rows.isEmpty {
                 ContentUnavailableView {
@@ -31,7 +36,8 @@ struct InboxView: View {
             } else {
                 List {
                     ForEach(shown) { entry in
-                        InboxCard(entry: entry, gearName: name, onChange: { editing = entry })
+                        InboxCard(entry: entry, choices: InboxQuery.choices(for: entry, in: context), gearName: name,
+                                  onChange: { editing = entry })
                     }
                     if rows.count > shown.count {
                         Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
@@ -60,6 +66,7 @@ struct InboxView: View {
 
 private struct InboxCard: View {
     let entry: InboxEntry
+    let choices: [GearItem]
     let gearName: (UUID) -> String?
     let onChange: () -> Void
     @Environment(AppModel.self) private var model
@@ -70,6 +77,11 @@ private struct InboxCard: View {
     private var category: SportCategory { SportCatalog.category(for: activity.sportType) }
     private var hasProposal: Bool { !pending.proposedGearIDs.isEmpty && (pending.state == .suggested || pending.state == .ignored) }
     private var proposal: String { pending.proposedGearIDs.compactMap(gearName).joined(separator: ", ") }
+    /// Ein Vorschlag aus genau einem Teil steht nur einmal da, nämlich hervorgehoben.
+    private var others: [GearItem] {
+        guard hasProposal, pending.proposedGearIDs.count == 1 else { return choices }
+        return choices.filter { $0.id != pending.proposedGearIDs[0] }
+    }
 
     var body: some View {
         Section {
@@ -88,23 +100,41 @@ private struct InboxCard: View {
             if hasProposal {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("Vorschlag", systemImage: "lightbulb").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                    Text(proposal).font(.body.weight(.semibold)).accessibilityIdentifier("inboxProposal")
                     Text(InboxTexts.reason(pending.reason)).font(.footnote).foregroundStyle(.secondary)
                 }
-                Button { confirm() } label: {
-                    Text("Vorschlag bestätigen").frame(maxWidth: .infinity, minHeight: 36)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("inboxConfirm")
-                Toggle("Für ähnliche Aktivitäten merken", isOn: $remember).accessibilityIdentifier("inboxRemember")
             } else {
                 Text(InboxTexts.reason(pending.reason)).font(.footnote).foregroundStyle(.secondary)
             }
 
-            // Ohne Vorschlag steht die Hauptaktion untereinander: der längere Text bricht sonst in der Zeile um.
-            if hasProposal {
+            // Ein Tipp ordnet zu (Karte 6B8506DE).
+            if hasProposal || !others.isEmpty {
+                VStack(spacing: 8) {
+                    if hasProposal {
+                        Button { confirm() } label: {
+                            // Kein `Label`: in der Liste rückt es das Symbol in die Randspalte und färbt es wie den Grund.
+                            HStack(spacing: 8) {
+                                Image(systemName: "checkmark")
+                                Text(proposal).fontWeight(.semibold)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityLabel("Vorschlag bestätigen: \(proposal)")
+                        .accessibilityIdentifier("inboxConfirm")
+                    }
+                    ForEach(others) { item in
+                        Button { choose(item.id) } label: {
+                            Text(item.name).frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityLabel("Zuordnen: \(item.name)")
+                        .accessibilityIdentifier("inboxGear.\(item.name)")
+                    }
+                }
+                Toggle("Für ähnliche Aktivitäten merken", isOn: $remember).accessibilityIdentifier("inboxRemember")
                 HStack(spacing: 12) { changeButton.buttonStyle(.bordered); dismissButton }
             } else {
+                // Ohne Knöpfe steht die Hauptaktion untereinander: der längere Text bricht sonst in der Zeile um.
                 VStack(spacing: 12) { changeButton.buttonStyle(.borderedProminent); dismissButton }
             }
         }
@@ -120,9 +150,19 @@ private struct InboxCard: View {
 
     private var changeButton: some View {
         Button(action: onChange) {
-            Text(hasProposal ? "Ändern" : "Ausrüstung wählen").frame(maxWidth: .infinity, minHeight: 36)
+            Text(changeTitle).frame(maxWidth: .infinity, minHeight: 36)
         }
         .accessibilityIdentifier("inboxChange")
+    }
+
+    private var changeTitle: LocalizedStringKey {
+        if hasProposal { return "Ändern" }
+        return others.isEmpty ? "Ausrüstung wählen" : "Mehrere wählen"
+    }
+
+    private func choose(_ gear: UUID) {
+        let id = pending.id, remember = remember
+        Task { await model.run(.resolvePending(id: id, action: .choose(gear: [gear]), remember: remember)) }
     }
 
     private func confirm() {

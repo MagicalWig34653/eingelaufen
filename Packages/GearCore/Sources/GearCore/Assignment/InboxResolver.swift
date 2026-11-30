@@ -108,6 +108,25 @@ public enum InboxQuery {
 
     public static func openCount(in dataset: GearDataset) -> Int { openCount(dataset.pendings, activities: dataset.activities) }
 
+    /// Je ein Knopf auf der Zuordnungskarte (Karte 6B8506DE): was zum Zeitpunkt der Aktivität nutzbar war und zur
+    /// Sportart passt oder als Kandidat im Eintrag steht, nach Namen. Verbaute Komponenten zählen über ihr Elternteil.
+    public static func choices(for entry: InboxEntry, in context: AssignmentContext) -> [GearItem] {
+        let time = entry.activity.startAt
+        let category = SportCatalog.category(for: entry.activity.sportType)
+        let candidates = Set(entry.pending.candidateGearIDs)
+        return context.gear.filter { item in
+            AssignmentEngine.isAvailable(item, at: time, in: context)
+                && (candidates.contains(item.id)
+                    || item.category == category && !AssignmentEngine.isMounted(item.id, at: time, in: context))
+        }.sorted {
+            switch $0.name.localizedStandardCompare($1.name) {
+            case .orderedAscending: true
+            case .orderedDescending: false
+            case .orderedSame: $0.id.uuidString < $1.id.uuidString
+            }
+        }
+    }
+
     private static func matches<P: InboxPendingRow, A: InboxActivityRow>(_ pendings: [P], activities: [A])
         -> [(pending: P, activity: A)] {
         let open = pendings.compactMap { p in p.inboxState.isFinal ? nil : (row: p, activityID: p.activityID) }

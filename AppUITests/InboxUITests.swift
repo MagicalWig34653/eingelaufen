@@ -21,7 +21,7 @@ final class InboxUITests: XCTestCase {
         openInbox(app)
         let confirm = app.buttons["inboxConfirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Canyon Endurace"].firstMatch.exists, "Vorschlag ist sichtbar benannt")
+        XCTAssertTrue(confirm.label.contains("Canyon Endurace"), "Vorschlag ist sichtbar benannt: \(confirm.label)")
         confirm.tap()
         // Die bestätigte Karte verschwindet, die zweite bleibt (ohne Vorschlag gibt es keinen Bestätigen-Knopf).
         XCTAssertTrue(app.buttons["inboxChange"].firstMatch.waitForExistence(timeout: 8))
@@ -30,6 +30,35 @@ final class InboxUITests: XCTestCase {
         let link = app.buttons["inboxLink"]
         XCTAssertTrue(app.reveal(link))
         XCTAssertTrue(link.label.contains("1"), "noch eine offen: \(link.label)")
+    }
+
+    /// Karte 6B8506DE (TestFlight): je passendem Teil ein Knopf auf der Karte, der Vorschlag hervorgehoben.
+    /// Ein Tipp ordnet zu und die Karte verschwindet; „Nicht zuordnen“ bleibt.
+    @MainActor
+    func testOneTapOnAGearButtonAssignsAndRemovesTheCard() {
+        let tag = screenshotTag()
+        let app = launch("inbox")
+        openInbox(app)
+        let confirm = app.buttons["inboxConfirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+        XCTAssertTrue(confirm.label.contains("Canyon Endurace"), "Vorschlag als Knopf: \(confirm.label)")
+        let cube = app.buttons.matching(identifier: "inboxGear.Cube Agree")
+        XCTAssertTrue(cube.firstMatch.exists, "anderes Rad direkt auf der Karte")
+        XCTAssertTrue(app.buttons["inboxGear.Helm"].firstMatch.exists && app.buttons["inboxGear.Radschuhe"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["inboxDismiss"].firstMatch.exists)
+        shot(app, "\(tag)-zuordnung-knoepfe")
+
+        cube.firstMatch.tap()   // oberste Karte: die mit Vorschlag
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 8), "die Karte ist weg")
+        // Karte ohne Vorschlag: auch Canyon steht als Knopf da, „merken“ gilt für den Knopf.
+        let canyon = app.buttons["inboxGear.Canyon Endurace"]
+        XCTAssertTrue(app.reveal(canyon))
+        shot(app, "\(tag)-zuordnung-knoepfe-ohne-vorschlag")
+        canyon.tap()
+        XCTAssertTrue(app.element(id: "inboxEmpty").waitForExistence(timeout: 8), "nichts mehr offen")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.tabBars.buttons["Verlauf"].tapWhenReady()
+        XCTAssertTrue(app.buttons["activityRow.Cube Agree"].waitForExistence(timeout: 8), "ein Tipp hat genau dieses Rad gebucht")
     }
 
     @MainActor

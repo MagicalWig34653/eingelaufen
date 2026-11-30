@@ -162,7 +162,7 @@ public enum AssignmentEngine {
 
     // MARK: Bausteine
 
-    private static func isMounted(_ gearID: UUID, at t: Date, in c: AssignmentContext) -> Bool {
+    static func isMounted(_ gearID: UUID, at t: Date, in c: AssignmentContext) -> Bool {
         c.installations.contains { $0.childGearID == gearID && $0.isActive(at: t) }
     }
 
