@@ -139,6 +139,13 @@ extension XCTestCase {
         XCTAssertTrue(app.sheets.firstMatch.waitForNonExistence(timeout: 5), "Dialog schließt nicht", file: file, line: line)
     }
 
+    /// Gibt das mit `-UITestHoldInboxPaging` angehaltene Nachladen im Posteingang frei.
+    func releaseInboxPaging() {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("de.linolaske.eingelaufen.uitest.releasePaging" as CFString),
+                                             nil, nil, true)
+    }
+
     /// Fake-Trainingsquelle (Debug, Szenarien `slow`/`slow-error`): Der Abgleich läuft, bis der Test ihn freigibt.
     /// Darwin-Mitteilung, weil Test und App getrennte Prozesse im selben Simulator sind
     /// (Name wie `DebugHealthSource.releaseName`).

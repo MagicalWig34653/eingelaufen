@@ -19,6 +19,13 @@ struct InboxView: View {
 
     private func name(_ id: UUID) -> String? { gear.first { $0.id == id }?.name }
 
+    private func loadMore() {
+        #if DEBUG
+        if InboxPagingHold.postpone({ limit += Self.page }) { return }
+        #endif
+        limit += Self.page
+    }
+
     var body: some View {
         let rows = InboxEntries.rows(pendings: pendings, activities: activities)
         let shown = rows.prefix(limit).map(InboxEntries.entry)
@@ -43,7 +50,7 @@ struct InboxView: View {
                         Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
                             .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
                             .accessibilityIdentifier("inboxMore")
-                            .onAppear { limit += Self.page }
+                            .onAppear { loadMore() }
                             // Neu je Stufe: bleibt die Zeile sichtbar, lädt sie die nächste.
                             .id(limit)
                     }

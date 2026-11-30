@@ -85,6 +85,75 @@ final class ResponsivenessUITests: XCTestCase {
         shot(app, "\(tag)-posteingang-aeltere-nachgeladen")
     }
 
+    /// Fixture „paging“: 22 offene Fahrten, das Nachladen hält der Test an. Die Zeile „Noch 2 ältere Aktivitäten“
+    /// steht am Ende der ersten Ladung; nach der Freigabe ist die älteste Fahrt da und die Zeile weg.
+    @MainActor
+    func testMoreRowShowsUntilOlderEntriesAreLoaded() {
+        let tag = screenshotTag()
+        let app = openPagingInbox()
+        let more = app.element(id: "inboxMore"), oldest = app.element(labelContaining: "10. Okt")
+        XCTAssertFalse(more.exists, "oben ist die Zeile noch nicht geladen")
+        shot(app, "\(tag)-nachladen-1-vorher")
+        scrollUp(app, until: more)
+        XCTAssertEqual(more.label, "Noch 2 ältere Aktivitäten")
+        XCTAssertFalse(oldest.exists, "noch nicht nachgeladen")
+        // Vorhanden heißt noch nicht sichtbar: die Zeile muss im Bild über der Tab-Leiste stehen.
+        app.swipeUp(velocity: .fast)
+        XCTAssertTrue(app.reveal(more), "Zeile nicht im Bild")
+        shot(app, "\(tag)-nachladen-2-waehrend")
+        releaseInboxPaging()
+        XCTAssertTrue(more.waitForNonExistence(timeout: 8), "Zeile bleibt nach dem Nachladen stehen")
+        scrollUp(app, until: oldest)
+        app.swipeUp(velocity: .fast)
+        app.swipeUp(velocity: .fast)
+        XCTAssertTrue(oldest.exists, "älteste offene Aktivität fehlt")
+        XCTAssertFalse(more.exists, "am Ende der Liste steht keine Zeile mehr")
+        shot(app, "\(tag)-nachladen-3-nachher")
+    }
+
+    /// Bringt Zuordnen den Rest auf eine Seite (20), verschwindet die Zeile, ohne dass nachgeladen wird.
+    @MainActor
+    func testMoreRowDisappearsWhenAssigningLeavesOnePage() {
+        let app = openPagingInbox()
+        let more = app.element(id: "inboxMore")
+        scrollUp(app, until: more)
+        XCTAssertEqual(more.label, "Noch 2 ältere Aktivitäten")
+        dismissLastCard(app)
+        scrollUp(app, until: app.element(labelContaining: "Noch 1 ältere Aktivität"))
+        dismissLastCard(app)
+        XCTAssertTrue(more.waitForNonExistence(timeout: 8), "20 offen: keine Zeile mehr")
+        app.swipeUp(velocity: .fast)
+        app.swipeUp(velocity: .fast)
+        XCTAssertFalse(more.exists)
+        XCTAssertTrue(app.element(labelContaining: "10. Okt").exists, "die älteste Fahrt steht jetzt in der ersten Seite")
+    }
+
+    @MainActor
+    private func openPagingInbox() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "paging", "-UITestHoldInboxPaging",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        app.first(id: "inboxLink").tapWhenReady(timeout: 30)
+        XCTAssertTrue(app.buttons["inboxDismiss"].firstMatch.waitForExistence(timeout: 20))
+        return app
+    }
+
+    @MainActor
+    private func scrollUp(_ app: XCUIApplication, until element: XCUIElement) {
+        for _ in 0..<40 where !element.exists { app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(element.waitForExistence(timeout: 5), "nicht erreicht: \(element)")
+    }
+
+    /// „Nicht zuordnen“ auf der untersten geladenen Karte (direkt über der Zeile).
+    @MainActor
+    private func dismissLastCard(_ app: XCUIApplication) {
+        let buttons = app.buttons.matching(identifier: "inboxDismiss")
+        let last = buttons.element(boundBy: buttons.count - 1)
+        XCTAssertTrue(app.reveal(last))
+        last.tap()
+    }
+
     private func post(_ name: String) {
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
             CFNotificationName("de.linolaske.eingelaufen.uitest.hang.\(name)" as CFString), nil, nil, true)

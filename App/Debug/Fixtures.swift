@@ -30,6 +30,9 @@ enum Fixtures {
         case "large":
             try? await persistence.load(large)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
+        case "paging":
+            try? await persistence.load(paging)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling], health: .later)), now: at(day: 0))
         default:
             break   // „fresh“: frischer Start mit Onboarding
         }
@@ -137,6 +140,26 @@ enum Fixtures {
         let unclear = Set(d.pendings.filter { $0.state == .unresolved }.map(\.activityID))
         d.activities.removeAll { unclear.contains($0.id) }
         d.pendings.removeAll { unclear.contains($0.activityID) }
+        return d
+    }
+
+    /// Knapp über einer Seite des Posteingangs: 22 offene Fahrten ohne Vorschlag (31.10. zurück bis 10.10.), zwei Rennräder.
+    static var paging: GearDataset {
+        let bikes = ["Canyon Endurace", "Cube Agree"].map {
+            GearItem(name: $0, createdAt: at(day: -100), category: .cycling, subtype: .roadBike)
+        }
+        var d = GearDataset()
+        d.gear = bikes
+        d.statusChanges = bikes.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: -100)) }
+        for i in 1...22 {
+            let start = at(day: -Double(i))
+            let a = ActivityRecord(source: .healthKit, sourceID: "paging-\(i)", sportType: SportCategory.cycling.defaultSportType,
+                                   startAt: start, endAt: start.addingTimeInterval(3_600), distanceMeters: 20_000,
+                                   durationSeconds: 3_600, sourceName: "Testuhr")
+            d.activities.append(a)
+            d.pendings.append(PendingAssignment(activityID: a.id, state: .unresolved, candidateGearIDs: bikes.map(\.id),
+                                                reason: .multipleCandidates, confidence: .none, createdAt: start))
+        }
         return d
     }
 
