@@ -87,6 +87,17 @@ final class RealRunUITests: XCTestCase {
         log("Health-Zugriff bestätigt (\(shotName))")
     }
 
+    /// Nach der Erlaubnis meldet die App sofort die offene Zuordnung. Das Banner liegt über dem Zahnrad und fängt den
+    /// Tipp ab (30.11., zwei rote Läufe), deshalb erst weitertippen, wenn es weg ist.
+    @MainActor
+    private func waitForBannerToDisappear() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let banner = springboard.descendants(matching: .any)["NotificationShortLookView"]
+        guard banner.waitForExistence(timeout: 5) else { return }
+        log("Mitteilungsbanner sichtbar, warte bis es verschwindet")
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 20), "Mitteilungsbanner bleibt stehen")
+    }
+
     /// „Importierte Trainings“ ist ein LabeledContent: Titel und Zahl können als Label oder als Wert ankommen.
     @MainActor
     private func assertImported(_ app: XCUIApplication, _ count: Int, timeout: TimeInterval,
@@ -165,6 +176,7 @@ final class RealRunUITests: XCTestCase {
         app = start()
         app.tabBars.buttons["Verlauf"].tapWhenReady(timeout: 30)
         XCTAssertTrue(app.element(labelContaining: "5,4 km").waitForExistence(timeout: 15))
+        waitForBannerToDisappear()
         app.buttons["settingsButton"].tapWhenReady()
         assertImported(app, 1, timeout: 20)
         log("Nach Neustart: Import und Anker gespeichert, keine Doppelung")

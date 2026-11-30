@@ -19,4 +19,4 @@ args=(-project Eingelaufen.xcodeproj -scheme EingelaufenEcht -destination "id=$U
       CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=)
 $SPARSAM xcodebuild build-for-testing "${args[@]}" 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
 xcrun simctl install "$UDID" build/DerivedDataEcht/Build/Products/Debug-iphonesimulator/HealthSeeder.app
-$SPARSAM xcodebuild test-without-building "${args[@]}" 2>&1
+$SPARSAM xcodebuild test-without-building "${args[@]}" -collect-test-diagnostics never 2>&1
