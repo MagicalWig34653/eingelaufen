@@ -73,12 +73,16 @@ final class ResponsivenessUITests: XCTestCase {
     /// Die Liste lädt nach: auch eine Fahrt weit hinter der ersten Ladung ist durch Scrollen erreichbar.
     @MainActor
     func testInboxReachesOlderEntriesByScrolling() throws {
+        let tag = screenshotTag()
         let app = launch("large")
         app.first(id: "inboxLink").tapWhenReady(timeout: 60)
+        XCTAssertTrue(app.buttons["inboxDismiss"].firstMatch.waitForExistence(timeout: 20))
+        shot(app, "\(tag)-posteingang-oben")
         // 31. offene Fahrt von oben: 31 Tage vor dem 1.11.2026, also hinter der ersten Ladung.
         let older = app.element(labelContaining: "30. Sep")
         for _ in 0..<40 where !older.exists { app.swipeUp(velocity: .fast) }
         XCTAssertTrue(older.exists, "Ältere offene Aktivität ist nicht erreichbar")
+        shot(app, "\(tag)-posteingang-aeltere-nachgeladen")
     }
 
     private func post(_ name: String) {

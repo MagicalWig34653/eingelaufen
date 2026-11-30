@@ -56,6 +56,7 @@ final class InboxUITests: XCTestCase {
         shot(app, "\(tag)-zuordnung-knoepfe-ohne-vorschlag")
         canyon.tap()
         XCTAssertTrue(app.element(id: "inboxEmpty").waitForExistence(timeout: 8), "nichts mehr offen")
+        shot(app, "\(tag)-zuordnung-knoepfe-nachher")
         app.navigationBars.buttons.firstMatch.tap()
         app.tabBars.buttons["Verlauf"].tapWhenReady()
         XCTAssertTrue(app.buttons["activityRow.Cube Agree"].waitForExistence(timeout: 8), "ein Tipp hat genau dieses Rad gebucht")

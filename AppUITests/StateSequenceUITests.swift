@@ -299,6 +299,7 @@ final class StateSequenceUITests: XCTestCase {
         gone(alert, "Meldung verschwindet")
         XCTAssertTrue(app.navigationBars["Einstellungen"].waitForExistence(timeout: 3), "Blatt ist danach noch offen")
         XCTAssertTrue(app.buttons["importBackup"].isHittable, "gleich wieder wählbar")
+        settledShot(app, "\(tag)-datei-fehler-3-blatt-offen")
         app.buttons["settingsDone"].tap()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         there(app.buttons["gear.Tennisschläger"], "Bestand unverändert")
