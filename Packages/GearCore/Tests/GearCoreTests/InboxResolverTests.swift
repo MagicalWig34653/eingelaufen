@@ -193,4 +193,29 @@ struct InboxQueryTests {
         d.pendings[0].state = .resolved
         #expect(InboxQuery.openCount(in: d) == 0)
     }
+
+    private struct SpyActivity: InboxActivityRow {
+        final class Reads: @unchecked Sendable { var startAt: [UUID] = [] }
+        var id: UUID
+        var start: Date
+        var deletedAt: Date?
+        let reads: Reads
+        var startAt: Date { reads.startAt.append(id); return start }
+    }
+
+    @Test("Schlanke Zeilen (Karte 91BB6798): gleiche Auswahl und Reihenfolge, erledigte Aktivitäten bleiben ungelesen")
+    func rowsReadOnlyWhatIsOpen() {
+        let reads = SpyActivity.Reads()
+        let activities = [(1, 1, nil), (2, 3, nil), (3, 2, nil), (4, 4, 6)].map { n, start, deleted in
+            SpyActivity(id: id(1_000 + n), start: day(start), deletedAt: (deleted as Int?).map { day($0) }, reads: reads)
+        }
+        let pendings = [(1, PendingState.suggested), (2, .unresolved), (3, .resolved), (4, .suggested)].map { n, state in
+            PendingAssignment(id: id(500 + n), activityID: id(1_000 + n), state: state, createdAt: day(n))
+        }
+        #expect(InboxQuery.openCount(pendings, activities: activities) == 2)
+        #expect(reads.startAt.isEmpty)
+        #expect(InboxQuery.openRows(pendings, activities: activities).map(\.pending.id) == [id(502), id(501)])
+        #expect(!reads.startAt.contains(id(1_003)) && !reads.startAt.contains(id(1_004)))
+        #expect(Set(reads.startAt) == [id(1_001), id(1_002)] && reads.startAt.count == 2)
+    }
 }
