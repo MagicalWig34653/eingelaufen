@@ -74,18 +74,24 @@ struct HealthSettingsSection: View {
 
 extension View {
     /// Zeigt `AppModel.healthError` in der Ansicht, die verbunden hat.
-    func healthErrorAlert() -> some View { modifier(HealthErrorAlert()) }
+    func healthErrorAlert() -> some View { errorAlert(\.healthError) }
+
+    /// Hinweis zu einem Meldungsfeld des Modells, in genau dieser Ansicht (auch im Blatt).
+    func errorAlert(_ field: ReferenceWritableKeyPath<AppModel, String?>) -> some View {
+        modifier(ModelErrorAlert(field: field))
+    }
 }
 
-private struct HealthErrorAlert: ViewModifier {
+private struct ModelErrorAlert: ViewModifier {
+    let field: ReferenceWritableKeyPath<AppModel, String?>
     @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
-        content.alert("Hinweis", isPresented: Binding(get: { model.healthError != nil },
-                                                      set: { if !$0 { model.healthError = nil } })) {
+        content.alert("Hinweis", isPresented: Binding(get: { model[keyPath: field] != nil },
+                                                      set: { if !$0 { model[keyPath: field] = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(model.healthError ?? "")
+            Text(model[keyPath: field] ?? "")
         }
     }
 }

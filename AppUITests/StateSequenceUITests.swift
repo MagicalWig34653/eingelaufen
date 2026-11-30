@@ -292,10 +292,14 @@ final class StateSequenceUITests: XCTestCase {
         let alert = app.alerts.firstMatch
         there(alert, "Fehlermeldung")
         there(app.element(labelContaining: "kein Eingelaufen-Backup"), "Meldung erklärt den Fehler")
+        // Karte 2A18F69D: die Meldung gehört ins Einstellungen-Blatt, das offen bleibt.
+        XCTAssertTrue(app.navigationBars["Einstellungen"].exists, "Blatt ist während der Meldung offen")
         settledShot(app, "\(tag)-datei-fehler-2-waehrend")
         alert.buttons["OK"].tap()
         gone(alert, "Meldung verschwindet")
-        if app.buttons["settingsDone"].exists { app.buttons["settingsDone"].tap() }
+        XCTAssertTrue(app.navigationBars["Einstellungen"].waitForExistence(timeout: 3), "Blatt ist danach noch offen")
+        XCTAssertTrue(app.buttons["importBackup"].isHittable, "gleich wieder wählbar")
+        app.buttons["settingsDone"].tap()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         there(app.buttons["gear.Tennisschläger"], "Bestand unverändert")
         settledShot(app, "\(tag)-datei-fehler-3-nachher")

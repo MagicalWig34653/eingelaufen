@@ -31,5 +31,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() }.accessibilityIdentifier("settingsDone") }
             }
         }
+        // An anderer Ansicht als der Health-Hinweis: zwei `alert` an derselben verdrängen sich.
+        .errorAlert(\.importError)
     }
 }

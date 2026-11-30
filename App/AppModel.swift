@@ -13,6 +13,8 @@ final class AppModel {
     /// Meldung zum Verbinden mit Apple Health. Eigenes Feld, weil die auslösende Ansicht (auch im Blatt) sie zeigt:
     /// ein Hinweis an der Wurzel würde das Einstellungen-Blatt schließen.
     var healthError: String?
+    /// Meldung zu einer gewählten Backup-Datei. Aus demselben Grund eigenes Feld: das Einstellungen-Blatt bleibt offen.
+    var importError: String?
 
     /// Ziel nach einer Benachrichtigung („Andere auswählen“, „Prüfen“, Tippen auf die Meldung); `MainTabs` navigiert.
     var notificationRoute: NotificationRoute?
@@ -138,7 +140,7 @@ final class AppModel {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do { return try await backup.preview(try Data(contentsOf: url)) } catch {
-            errorMessage = Self.message(for: error)
+            importError = Self.message(for: error)
             return nil
         }
     }
