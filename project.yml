@@ -14,7 +14,7 @@ settings:
     # Nur lokal/automatisch für den Simulator: kein Team, keine App-ID im Developer-Portal (E-01, CLAUDE.md).
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "3"
     SWIFT_EMIT_LOC_STRINGS: YES
     SWIFT_STRICT_CONCURRENCY: complete
 targets:

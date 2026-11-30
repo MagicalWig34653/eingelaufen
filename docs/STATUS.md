@@ -1,6 +1,6 @@
 # Status und Übergabe
 
-**Stand:** 27.11.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
+**Stand:** 30.11.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 **Name: Eingelaufen** (Bundle-ID `de.linolaske.eingelaufen`). Internes TestFlight vorbereitet (24.11.): signiertes Archiv baut (`scripts/archive.sh`, Team-ID nur in gitignorierter `.signing.local`), Icon, Privacy Manifest, Export-Compliance (`ITSAppUsesNonExemptEncryption=NO`). App-Eintrag in App Store Connect angelegt (Lino, SKU eingelaufen-1), interne Gruppe „intern“ nur Lino. Build 1 (0.1.0) archiviert von e932400, Nachweis `runtime/nachweise/eingelaufen-1`; **Hochgeladen 25.11., 17:29** über das Upload-Tor (Freigabe des Brains 17:14): Build 1 `VALID`, nur intern, `usesNonExemptEncryption=false`, „Was testen“ (de-DE) gesetzt, Gruppe „intern“ mit genau einem Tester (Account-Inhaber, eingeladen). Weitere Uploads wieder nur über `tools/testflight-upload.sh` nach Freigabe. **Echter Lauf (25.11.):** `scripts/echter-lauf.sh` (Schema `EingelaufenEcht`, `RealRunUITests`, nie in der normalen Suite) prüft ohne Fake-Schalter echten Dateispeicher (Neustart) und echtes Simulator-HealthKit (Lesedialog inkl. iOS-26-Seite „Wie viele Daten teilen?“, Import 1 Training, Anker, Neustart); das Training legt nur das Test-Hilfsziel `Tools/HealthSeeder` an (ad hoc signiert, kein Team). Grün.
 
 ## Entscheidungen von Lino (21.11.2026)
@@ -28,6 +28,13 @@
 | Tests (bis M4) | Kern **260** und App **91** grün; UI **42** grün (27.11.; zuvor Kern 234, App 77, UI 36): voller Lauf 32 grün, die 4 übrigen fielen aus, weil sich eine fremde App („LAB invoice“) auf unserem Simulator in den Vordergrund schob (Aufnahmen), Wiederholung dieser 4 grün. Der rote Komponententausch-Test vom 25.11. ist behoben (Ursache im Testhelfer, rot 088fbc8, grün 3c1dbd2). |
 | Board | Todolino-Unterprojekt `1F2204B9-850F-4A39-8A56-7232BE9C754F`, Repo-Schlüssel `local/sportausruestung` |
 
+## TestFlight-Rückmeldungen 29.11. (Build 3, 30.11.)
+- **Hänger (Karte 91BB6798, 8fb08fa):** mit erfundenem Bestand in Rückmeldungsgröße (Fixture `large`: 1503 Aktivitäten, 804 offen) reproduziert. Ursachen: (1) Der Schreiber lief auf dem Hauptthread, weil der SwiftData-Executor den Thread des Aufrufers nutzt; `PersistenceActor.apply` ruft ihn jetzt aus einer eigenen Aufgabe. (2) Posteingang und Übersicht wandelten alle Einträge mehrfach in Werte um, die Liste baute 804 Karten, der Verlauf fragte je Zeile ab. UI-Messung Simulator (ms, vorher → nachher): Posteingang öffnen 526 → 141, Bestätigen 402 → 146, Nicht zuordnen 438 → 43, Verlauf 856 → 200, Schreiber auf dem Hauptthread 92 → 0. Tests: `ResponsivenessTests` (Schreiber < 50 ms), `ResponsivenessUITests` (je Schritt < 250 ms). Auf dem Gerät noch nicht nachgemessen.
+- Der Posteingang zeigt 20 Karten und lädt beim Scrollen weitere („Noch N ältere Aktivitäten“).
+- **Knöpfe je Teil (Karte 6B8506DE, 1b2690c):** auf jeder Karte ein Knopf je damals nutzbarem, nicht verbautem Teil der Sportart (dazu Kandidaten des Eintrags, `InboxQuery.choices`), der Vorschlag gefüllt und mit Haken; ein Tipp ordnet zu, „merken“ gilt auch dafür; mehrere Teile über „Ändern“/„Mehrere wählen“. Bilder `docs/screenshots/build3/`.
+- **Importfehler (Karte 2A18F69D, b8d9f47):** Meldung zur falschen Datei erscheint im offenen Einstellungen-Blatt (`AppModel.importError`). Fehler beim Export, Löschen und Wiederherstellen laufen weiter über den Hinweis an der Wurzel.
+- **Lehre:** SwiftData-`@ModelActor` schützt den Hauptthread nicht; Hänger immer mit Bestand in echter Größe messen (`sample` zeigt die Stelle).
+
 ## M5-Befunde (24.11., behoben)
 - Warnfarbe überfällig: rot/orange immer mit Symbol und Text (`DisplayNames.statusStyle`).
 - Verschachtelte Komponenten: „Verbaut in“ zeigt den Weg (`InstallationGraph.ancestors`), Nutzung läuft über alle Ebenen (App-Test + UI-Test, Fixture `nested`).
@@ -41,7 +48,7 @@
 4. M5 offen: Prognose nur Kern-getestet (UI zeigt sie erst mit genug Daten), „Umbauen“/„Ausbauen“ im UI ohne eigenen UI-Test (Kern und Persistenz getestet).
 
 ## M4 Grenzen und Abweichungen (27.11.)
-- Kein neues Designelement: Karten sind Listen-Abschnitte im bestehenden Stil, Schalter und Tasten wie in M5. Neu gegenüber dem Bestand: Karte mit Hauptaktion „Vorschlag bestätigen“ (gefüllt), Nebenaktionen „Ändern“/„Nicht zuordnen“ (umrandet); ohne Vorschlag steht „Ausrüstung wählen“ gefüllt untereinander.
+- Kein neues Designelement: Karten sind Listen-Abschnitte im bestehenden Stil, Schalter und Tasten wie in M5. Seit 30.11. Knöpfe je Teil (siehe oben); „Ausrüstung wählen“ steht gefüllt nur noch da, wenn kein Teil passt.
 - „Später“ (`InboxAction.later`) ist im Kern, hat aber keine Taste: ein offener Eintrag bleibt ohnehin im Posteingang.
 - Regeln entstehen nur über „merken“ (Bedingung: nur Indoor, wenn belegt); eigene Regeln mit Wochentag und Presets nachträglich bearbeiten (umbenennen, Mitglieder ändern) gibt es nicht, nur anlegen, löschen, Standard setzen.
 - Die Outbox liefert `pendingChanged`/`rulesChanged`, der Handler ist weiter ein No-op (Benachrichtigungen gleichen seit M6 den ganzen Stand ab, nicht je Outbox-Eintrag).
@@ -62,7 +69,7 @@
 ## Zustandsanzeigen seit Build 1 (29.11.)
 - `StateSequenceUITests` (7 Tests) prüft je Anzeige aus M4/M6/M8 Erscheinen **und** Verschwinden samt Abbruch/Fehler und macht die Bildfolgen vorher/während/nachher; `TEST_RUNNER_SCREENSHOT_TAG=light|dark` stellt die Darstellung im Test ein. Rot belegt per Mutation (jede Anzeige abgeschaltet, 7/7 rot).
 - Debug-Haken (nur DEBUG): `-UITestHealth twice`, `-UITestNotificationSwitch` (Erlaubnis per Darwin-Mitteilung weiterschalten), `-UITestImport broken,invalid,hints,valid` (erzeugte Dateien statt Dateidialog).
-- Offen: Die Fehlermeldung beim Import einer fremden Datei schließt das Einstellungen-Blatt (Alert an `RootView`, Karte 2A18F69D).
+- Die Fehlermeldung beim Import einer fremden Datei schloss das Einstellungen-Blatt (behoben 30.11., siehe oben).
 - **Lehre:** Das Upload-Tor gilt für alles seit dem letzten hochgeladenen Build, nicht nur für die letzte Karte: Zustandstests und Bildfolgen gleich mit dem Meilenstein anlegen.
 
 ## M6 Grenzen und Abweichungen (27.11.)
