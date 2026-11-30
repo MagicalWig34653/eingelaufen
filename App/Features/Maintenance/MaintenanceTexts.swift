@@ -123,8 +123,10 @@ enum MaintenanceReports {
                       ledger: [LedgerEntryEntity], installations: [InstallationEntity], now: Date) -> [GearMaintenanceReport] {
         let items = gear.map(\.value)
         let ruleValues = rules.map(\.value), eventValues = events.map(\.value)
-        let entries = ledger.map(\.value), mounts = installations.map(\.value)
         let relevant = Set(ruleValues.map(\.gearID)).union(eventValues.map(\.gearID))
+        // Nur die Einträge übersetzen, die ein Bericht liest (jeder Bericht filtert auf seinen Gegenstand).
+        let entries = relevant.isEmpty ? [] : ledger.filter { relevant.contains($0.gearID) }.map(\.value)
+        let mounts = installations.map(\.value)
         return items.filter { relevant.contains($0.id) }.map {
             MaintenanceEvaluator.report(gearID: $0.id, rules: ruleValues, events: eventValues, entries: entries,
                                         installations: mounts, gear: items, now: now)

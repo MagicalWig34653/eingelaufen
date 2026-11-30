@@ -52,14 +52,33 @@ final class ResponsivenessUITests: XCTestCase {
         measure("Verlauf öffnen") { history.tap() }
         let overview = tapPoint(of: app.tabBars.buttons["Übersicht"])
         measure("Übersicht öffnen") { overview.tap() }
-        measure("Wechsel in den Vordergrund") {
-            XCUIDevice.shared.press(.home)
-            Thread.sleep(forTimeInterval: 2)
-            app.activate()
-        }
+        let gearTab = tapPoint(of: app.tabBars.buttons["Ausrüstung"])
+        measure("Ausrüstung öffnen") { gearTab.tap() }
+        let bike = tapPoint(of: app.first(id: "gear.Canyon Endurace"))
+        measure("Gegenstand öffnen") { bike.tap() }
+        XCTAssertTrue(app.first(id: "detailName").waitForExistence(timeout: 10))
+        let overviewAgain = tapPoint(of: app.tabBars.buttons["Übersicht"])
+        measure("Übersicht erneut") { overviewAgain.tap() }
+        // Nur die Rückkehr: Arbeit beim Verlassen (iOS fotografiert die Oberfläche hell und dunkel) sieht niemand,
+        // iOS zählt sie nicht als Hänger.
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
+        Thread.sleep(forTimeInterval: 3)
+        measure("Rückkehr in den Vordergrund") { app.activate() }
         XCTAssertTrue(app.element(labelContaining: "802 Aktivitäten").waitForExistence(timeout: 30), "Zwei Tipps haben nicht gebucht")
         let tooSlow = results.filter { $0.1 >= limit }
         XCTAssertTrue(tooSlow.isEmpty, "Hauptthread zu lange blockiert: \(tooSlow)")
+    }
+
+    /// Die Liste lädt nach: auch eine Fahrt weit hinter der ersten Ladung ist durch Scrollen erreichbar.
+    @MainActor
+    func testInboxReachesOlderEntriesByScrolling() throws {
+        let app = launch("large")
+        app.first(id: "inboxLink").tapWhenReady(timeout: 60)
+        // 31. offene Fahrt von oben: 31 Tage vor dem 1.11.2026, also hinter der ersten Ladung.
+        let older = app.element(labelContaining: "30. Sep")
+        for _ in 0..<40 where !older.exists { app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(older.exists, "Ältere offene Aktivität ist nicht erreichbar")
     }
 
     private func post(_ name: String) {

@@ -16,7 +16,32 @@ public struct InboxEntry: Sendable, Equatable, Identifiable {
     public var pending: PendingAssignment
     public var activity: ActivityRecord
     public var id: UUID { pending.id }
+
+    public init(pending: PendingAssignment, activity: ActivityRecord) {
+        self.pending = pending
+        self.activity = activity
+    }
 }
+
+/// Was der Posteingang zum Auswählen und Sortieren liest. Auch Datenbankzeilen der App erfüllen das: sie werden erst
+/// für die angezeigten Einträge in Werte übersetzt (Karte 91BB6798, Bestand mit hunderten offenen Einträgen).
+public protocol InboxPendingRow {
+    var id: UUID { get }
+    var activityID: UUID { get }
+    var inboxState: PendingState { get }
+}
+
+public protocol InboxActivityRow {
+    var id: UUID { get }
+    var startAt: Date { get }
+    var deletedAt: Date? { get }
+}
+
+extension PendingAssignment: InboxPendingRow {
+    public var inboxState: PendingState { state }
+}
+
+extension ActivityRecord: InboxActivityRow {}
 
 public enum InboxResolver {
 
@@ -65,15 +90,34 @@ public enum InboxResolver {
 public enum InboxQuery {
     /// Offene Einträge (unresolved, suggested, ignored) mit lebender Aktivität, neueste Aktivität zuerst (S05).
     public static func open(in dataset: GearDataset) -> [InboxEntry] {
-        let activities = Dictionary(dataset.activities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return dataset.pendings.compactMap { p -> InboxEntry? in
-            guard !p.state.isFinal, let a = activities[p.activityID], a.deletedAt == nil else { return nil }
-            return InboxEntry(pending: p, activity: a)
-        }.sorted {
-            $0.activity.startAt != $1.activity.startAt ? $0.activity.startAt > $1.activity.startAt
-                                                       : $0.pending.id.uuidString < $1.pending.id.uuidString
-        }
+        openRows(dataset.pendings, activities: dataset.activities).map { InboxEntry(pending: $0.pending, activity: $0.activity) }
     }
 
-    public static func openCount(in dataset: GearDataset) -> Int { open(in: dataset).count }
+    /// Wie `open(in:)`, liefert aber die Zeilen selbst. `startAt` wird je offener Aktivität genau einmal gelesen.
+    public static func openRows<P: InboxPendingRow, A: InboxActivityRow>(_ pendings: [P], activities: [A])
+        -> [(pending: P, activity: A)] {
+        matches(pendings, activities: activities).map { (row: $0, startAt: $0.activity.startAt) }.sorted {
+            $0.startAt != $1.startAt ? $0.startAt > $1.startAt : $0.row.pending.id.uuidString < $1.row.pending.id.uuidString
+        }.map(\.row)
+    }
+
+    /// Anzahl für die Übersicht: ohne zu sortieren.
+    public static func openCount<P: InboxPendingRow, A: InboxActivityRow>(_ pendings: [P], activities: [A]) -> Int {
+        matches(pendings, activities: activities).count
+    }
+
+    public static func openCount(in dataset: GearDataset) -> Int { openCount(dataset.pendings, activities: dataset.activities) }
+
+    private static func matches<P: InboxPendingRow, A: InboxActivityRow>(_ pendings: [P], activities: [A])
+        -> [(pending: P, activity: A)] {
+        let open = pendings.compactMap { p in p.inboxState.isFinal ? nil : (row: p, activityID: p.activityID) }
+        guard !open.isEmpty else { return [] }
+        let wanted = Set(open.map(\.activityID))
+        var live: [UUID: A] = [:]
+        for activity in activities {
+            let id = activity.id
+            if wanted.contains(id), live[id] == nil, activity.deletedAt == nil { live[id] = activity }
+        }
+        return open.compactMap { entry in live[entry.activityID].map { (entry.row, $0) } }
+    }
 }

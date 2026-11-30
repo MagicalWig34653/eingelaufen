@@ -131,7 +131,14 @@ actor PersistenceActor {
     // MARK: Schreiben
 
     /// Führt genau einen Befehl als Transaktion aus. Bei einem Fehler bleibt nichts zurück (Rollback), auch keine Outbox.
-    func apply(_ command: GearCommand, now: Date) throws -> CommandOutcome {
+    /// Nie auf dem Hauptthread: der SwiftData-Executor arbeitet auf dem Thread des Aufrufers, ein Tipp aus der
+    /// Oberfläche hielt sie sonst für die ganze Transaktion an (Karte 91BB6798, `ResponsivenessTests`).
+    nonisolated func apply(_ command: GearCommand, now: Date) async throws -> CommandOutcome {
+        // Eigene Aufgabe abseits jedes Actors: nur so ruft garantiert kein Hauptthread den Actor.
+        try await Task.detached(priority: Task.currentPriority) { try await self.transact(command, now: now) }.value
+    }
+
+    private func transact(_ command: GearCommand, now: Date) throws -> CommandOutcome {
         modelContext.autosaveEnabled = false
         do {
             let outcome = try perform(command, now: now)

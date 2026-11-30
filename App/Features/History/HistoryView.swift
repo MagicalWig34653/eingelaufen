@@ -7,6 +7,9 @@ struct HistoryView: View {
     @Binding var showSettings: Bool
     @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil }, sort: \.startAt, order: .reverse)
     private var activities: [ActivityEntity]
+    @Query private var assignments: [AssignmentEntity]
+    @Query private var pendings: [PendingEntity]
+    @Query private var gear: [GearEntity]
     @State private var showAddActivity = false
 
     var body: some View {
@@ -21,7 +24,8 @@ struct HistoryView: View {
                         .accessibilityIdentifier("historyAdd")
                 }
             } else {
-                List(activities, id: \.id) { ActivityRow(activity: $0, showsGear: true, linked: true) }
+                let names = ActivityGearNames(assignments: assignments, pendings: pendings, gear: gear)
+                List(activities, id: \.id) { ActivityRow(activity: $0, gearNames: names.text(for: $0.id), linked: true) }
                     .accessibilityIdentifier("historyList")
             }
         }
@@ -40,40 +44,17 @@ struct HistoryView: View {
 
 struct ActivityRow: View {
     let activity: ActivityEntity
-    var showsGear = false
+    /// Zeile „Ausrüstung“ (nur im Verlauf). Kommt von außen: eigene Abfragen je Zeile hielten den Verlauf auf (Karte 91BB6798).
+    var gearNames: String?
     /// Im Verlauf öffnet die Zeile die Aktivität (Korrektur der Ausrüstung, SPEC 6.3).
     var linked = false
-    @Query private var assignments: [AssignmentEntity]
-    @Query private var pendings: [PendingEntity]
-    @Query private var gear: [GearEntity]
-
-    init(activity: ActivityEntity, showsGear: Bool = false, linked: Bool = false) {
-        self.activity = activity
-        self.showsGear = showsGear
-        self.linked = linked
-        let id = activity.id
-        _assignments = Query(filter: #Predicate { $0.activityID == id })
-        _pendings = Query(filter: #Predicate { $0.activityID == id })
-    }
-
-    private var isOpen: Bool {
-        pendings.contains { $0.stateRaw != PendingState.resolved.rawValue && $0.stateRaw != PendingState.dismissed.rawValue
-            && $0.stateRaw != PendingState.obsolete.rawValue }
-    }
 
     private var category: SportCategory { SportCatalog.category(for: SportType(rawValue: activity.sportTypeRaw)) }
-
-    private var gearNames: String {
-        let ids = Set(assignments.map(\.gearID))
-        let names = gear.filter { ids.contains($0.id) }.map(\.name).sorted()
-        if names.isEmpty { return isOpen ? "Zuordnung offen" : "Ohne Ausrüstung" }
-        return names.joined(separator: ", ")
-    }
 
     var body: some View {
         if linked {
             NavigationLink(value: ActivityRoute(id: activity.id)) { content }
-                .accessibilityIdentifier("activityRow.\(gearNames)")
+                .accessibilityIdentifier("activityRow.\(gearNames ?? "")")
         } else {
             content
         }
@@ -87,11 +68,31 @@ struct ActivityRow: View {
                 Text(activity.startAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
                 Text("\(DisplayNames.durationText(activity.durationSeconds)) · \(DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData))")
                     .font(.footnote).foregroundStyle(.secondary)
-                if showsGear { Text(gearNames).font(.footnote).foregroundStyle(.secondary) }
+                if let gearNames { Text(gearNames).font(.footnote).foregroundStyle(.secondary) }
             }
         }
         .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ausrüstungsnamen je Aktivität, einmal je Aufbau des Verlaufs aus allen Zuordnungen gebildet.
+private struct ActivityGearNames {
+    private var gearIDs: [UUID: Set<UUID>] = [:]
+    private var open = Set<UUID>()
+    private var sorted: [(id: UUID, name: String)]
+
+    init(assignments: [AssignmentEntity], pendings: [PendingEntity], gear: [GearEntity]) {
+        for a in assignments { gearIDs[a.activityID, default: []].insert(a.gearID) }
+        for p in pendings where !p.inboxState.isFinal { open.insert(p.activityID) }
+        sorted = gear.map { (id: $0.id, name: $0.name) }.sorted { $0.name < $1.name }
+    }
+
+    func text(for activityID: UUID) -> String {
+        let ids = gearIDs[activityID] ?? []
+        let names = ids.isEmpty ? [] : sorted.filter { ids.contains($0.id) }.map(\.name)
+        if names.isEmpty { return open.contains(activityID) ? "Zuordnung offen" : "Ohne Ausrüstung" }
+        return names.joined(separator: ", ")
     }
 }
 
@@ -118,7 +119,7 @@ struct ActivityDetailView: View {
         let ids = Set(assignments.filter { $0.segmentID == nil }.map(\.gearID))
         return gear.filter { ids.contains($0.id) }.sorted { $0.name < $1.name }
     }
-    private var hasOpenEntry: Bool { !InboxEntries.open(pendings: pendings, activities: activities).isEmpty }
+    private var hasOpenEntry: Bool { InboxEntries.count(pendings: pendings, activities: activities) > 0 }
 
     var body: some View {
         Group {

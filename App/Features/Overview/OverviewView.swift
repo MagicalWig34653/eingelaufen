@@ -16,7 +16,6 @@ struct OverviewView: View {
     @State private var showAddGear = false
     @State private var showAddActivity = false
 
-    private var openAssignments: Int { InboxEntries.open(pendings: pendings, activities: activities).count }
     private var activeGear: [GearEntity] { gear.filter { $0.statusRaw != GearStatus.archived.rawValue } }
 
     var body: some View {
@@ -33,6 +32,9 @@ struct OverviewView: View {
                         .accessibilityIdentifier("addFirstGear")
                 }
             } else {
+                // Jede Ableitung genau einmal je Aufbau: sie läuft auf dem Hauptthread über den ganzen Bestand (Karte 91BB6798).
+                let openAssignments = InboxEntries.count(pendings: pendings, activities: activities)
+                let hints = hints, recentGear = recentGear
                 List {
                     if openAssignments > 0 {
                         Section("Zuordnung offen") {
@@ -108,6 +110,7 @@ struct OverviewView: View {
 
     /// Höchstens drei Hinweise (SPEC S02), nur für aktive Ausrüstung; Text sagt „Prüfen“, nicht „Ersetzen“.
     private var hints: [Hint] {
+        let activeGear = activeGear
         let reports = MaintenanceReports.build(gear: activeGear, rules: rules, events: events, ledger: ledger,
                                                installations: installations, now: Date())
         let byGear = Dictionary(reports.map { ($0.gearID, $0) }, uniquingKeysWith: { a, _ in a })
@@ -126,9 +129,13 @@ struct OverviewView: View {
 
     /// Bis zu drei zuletzt genutzte Gegenstände (nur belegte Nutzung, keine Schätzung).
     private var recentGear: [GearEntity] {
-        var seen: [UUID] = []
-        for entry in ledger where !seen.contains(entry.gearID) { seen.append(entry.gearID) }
         let byID = Dictionary(activeGear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return seen.compactMap { byID[$0] }.prefix(3).map { $0 }
+        var seen = Set<UUID>(), result: [GearEntity] = []
+        for entry in ledger {
+            let id = entry.gearID
+            if seen.insert(id).inserted, let gear = byID[id] { result.append(gear) }
+            if result.count == 3 || seen.count == byID.count { break }
+        }
+        return result
     }
 }

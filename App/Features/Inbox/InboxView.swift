@@ -10,13 +10,18 @@ struct InboxView: View {
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @Environment(AppModel.self) private var model
     @State private var editing: InboxEntry?
+    /// So viele Karten stehen in der Liste; beim Scrollen ans Ende kommen weitere dazu. Hunderte auf einmal hielten
+    /// den Bildschirm beim Öffnen und nach jedem Tipp auf (Karte 91BB6798).
+    @State private var limit = Self.page
+    private static let page = 20
 
-    private var entries: [InboxEntry] { InboxEntries.open(pendings: pendings, activities: activities) }
     private func name(_ id: UUID) -> String? { gear.first { $0.id == id }?.name }
 
     var body: some View {
+        let rows = InboxEntries.rows(pendings: pendings, activities: activities)
+        let shown = rows.prefix(limit).map(InboxEntries.entry)
         Group {
-            if entries.isEmpty {
+            if rows.isEmpty {
                 ContentUnavailableView {
                     Label("Alles zugeordnet", systemImage: "checkmark.circle")
                 } description: {
@@ -25,8 +30,16 @@ struct InboxView: View {
                 .accessibilityIdentifier("inboxEmpty")
             } else {
                 List {
-                    ForEach(entries) { entry in
+                    ForEach(shown) { entry in
                         InboxCard(entry: entry, gearName: name, onChange: { editing = entry })
+                    }
+                    if rows.count > shown.count {
+                        Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
+                            .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
+                            .accessibilityIdentifier("inboxMore")
+                            .onAppear { limit += Self.page }
+                            // Neu je Stufe: bleibt die Zeile sichtbar, lädt sie die nächste.
+                            .id(limit)
                     }
                 }
                 .accessibilityIdentifier("inboxList")

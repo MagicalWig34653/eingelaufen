@@ -1,5 +1,6 @@
 import Foundation
 import GearCore
+import SwiftData
 
 /// Navigationsziele (wertbasiert, wie `GearRoute`: Ziele am Stack-Wurzel, nie Closure-Ziele).
 struct InboxRoute: Hashable {}
@@ -7,13 +8,25 @@ struct ActivityRoute: Hashable { let id: UUID }
 
 /// Brücke zwischen `@Query`-Zeilen und den Kernfunktionen: die Regeln für „offen“ und die Reihenfolge stehen nur im Kern.
 enum InboxEntries {
-    static func open(pendings: [PendingEntity], activities: [ActivityEntity]) -> [InboxEntry] {
-        var d = GearDataset()
-        d.pendings = pendings.map(\.value)
-        d.activities = activities.map(\.value)
-        return InboxQuery.open(in: d)
+    /// Offene Zeilen in der Reihenfolge des Posteingangs; Werte bildet erst, wer eine Zeile anzeigt (`entry`).
+    static func rows(pendings: [PendingEntity], activities: [ActivityEntity]) -> [(pending: PendingEntity, activity: ActivityEntity)] {
+        InboxQuery.openRows(pendings, activities: activities)
+    }
+
+    static func entry(_ row: (pending: PendingEntity, activity: ActivityEntity)) -> InboxEntry {
+        InboxEntry(pending: row.pending.value, activity: row.activity.value)
+    }
+
+    static func count(pendings: [PendingEntity], activities: [ActivityEntity]) -> Int {
+        InboxQuery.openCount(pendings, activities: activities)
     }
 }
+
+extension PendingEntity: InboxPendingRow {
+    var inboxState: PendingState { PendingState(rawValue: stateRaw) ?? .unresolved }
+}
+
+extension ActivityEntity: InboxActivityRow {}
 
 /// Texte zur Begründung eines Vorschlags (SPEC 6.2 Schritt 5): sagt, woher er kommt, und nie „sicher“ bei bloßer Heuristik.
 enum InboxTexts {
