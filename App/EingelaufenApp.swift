@@ -98,6 +98,11 @@ struct EingelaufenApp: App {
                 if ready { RootView() } else { ProgressView().task { await prepare() } }
             }
             .environment(AppEnvironment.model)
+            #if DEBUG
+            .overlay(alignment: .bottomLeading) {
+                if AppEnvironment.arguments.contains("-UITestHangMonitor") { HangMonitorLabel() }
+            }
+            #endif
         }
         .modelContainer(AppEnvironment.container)
         // Konsistenzabgleich bei jedem Wechsel in den Vordergrund (SPEC 6.1 Punkt 5).
@@ -114,6 +119,7 @@ struct EingelaufenApp: App {
 
     private func prepare() async {
         #if DEBUG
+        if AppEnvironment.arguments.contains("-UITestHangMonitor") { _ = HangMonitor.shared }
         if let fixture = AppEnvironment.value(of: "-UITestFixture") {
             await Fixtures.apply(fixture, to: AppEnvironment.model.persistence)
         }

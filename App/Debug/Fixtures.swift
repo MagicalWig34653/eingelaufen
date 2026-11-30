@@ -27,9 +27,53 @@ enum Fixtures {
         case "maintenance":
             try? await persistence.load(maintenance)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling], health: .later)), now: at(day: 0))
+        case "large":
+            try? await persistence.load(large)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
         default:
             break   // „fresh“: frischer Start mit Onboarding
         }
+    }
+
+    /// Bestand in der Größe der TestFlight-Rückmeldung (Karte 91BB6798), alles erfunden: 1503 Fahrten und Läufe,
+    /// davon 804 offen (jede zweite mit Vorschlag), die übrigen 699 zugeordnet, dazu Räder, Schuhe, Helm und Regeln.
+    static var large: GearDataset {
+        func item(_ name: String, _ category: SportCategory, _ subtype: SportSubtype?) -> GearItem {
+            GearItem(name: name, createdAt: at(day: -1_600), category: category, subtype: subtype)
+        }
+        let bikes = [item("Canyon Endurace", .cycling, .roadBike), item("Cube Agree", .cycling, .roadBike), item("Stadtrad", .cycling, nil)]
+        let shoes = [item("Laufschuhe Pegasus", .running, .roadRunning), item("Laufschuhe Ghost", .running, .roadRunning)]
+        let extras = [item("Helm", .cycling, nil), item("Radschuhe", .cycling, nil), item("Kette", .cycling, nil)]
+        var d = GearDataset()
+        d.gear = bikes + shoes + extras
+        d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: -1_600)) }
+        d.installations = [Installation(parentGearID: bikes[0].id, childGearID: extras[2].id, startedAt: at(day: -1_600))]
+        for i in 0..<1_503 {
+            let cycling = i % 3 != 0
+            let start = at(day: -Double(i) - 1)
+            let candidates = (cycling ? bikes : shoes).map(\.id)
+            let own = candidates[i % candidates.count]
+            let a = ActivityRecord(source: .healthKit, sourceID: "large-\(i)",
+                                   sportType: (cycling ? SportCategory.cycling : .running).defaultSportType,
+                                   startAt: start, endAt: start.addingTimeInterval(3_600),
+                                   distanceMeters: Double(5_000 + i % 40 * 1_000), durationSeconds: 3_600, sourceName: "Testuhr")
+            d.activities.append(a)
+            if i < 804 {
+                d.pendings.append(i % 2 == 0
+                    ? PendingAssignment(activityID: a.id, state: .suggested, proposedGearIDs: [own],
+                                        alternatives: candidates.filter { $0 != own }.map { [$0] },
+                                        reason: .history, confidence: .medium, createdAt: start)
+                    : PendingAssignment(activityID: a.id, state: .unresolved, candidateGearIDs: candidates,
+                                        reason: .multipleCandidates, confidence: .none, createdAt: start))
+            } else {
+                d.assignments.append(ActivityGearAssignment(activityID: a.id, gearID: own, origin: .manual, createdAt: start))
+            }
+        }
+        d.maintenanceRules = [
+            MaintenanceRule(gearID: extras[2].id, kind: .lubricated, metric: .distance, intervalValue: 300_000),
+            MaintenanceRule(gearID: shoes[0].id, kind: .inspected, metric: .distance, intervalValue: 600_000),
+        ]
+        return d
     }
 
     /// Rennrad mit montierter Kette (seit Tag 0), vier Fahrten, Schmierung an Tag 3, Messung an Tag 9, zwei Regeln an der Kette:
