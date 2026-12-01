@@ -56,7 +56,8 @@ actor LiveActivityCoordinator {
     private func runOnce(mayStart: Bool, explicit: Bool) async -> LiveActivityStep {
         guard let dataset = try? await persistence.dataset() else { return .none }
         let running = await client.running()
-        let step = LiveActivityPlanner.step(desired: LiveActivityPlanner.content(in: dataset), running: running,
+        let desired = LiveActivityPlanner.content(in: dataset)
+        let step = LiveActivityPlanner.step(desired: desired, running: running,
                                             enabled: await client.enabled(), mayStart: mayStart, shown: memory.shown(),
                                             explicit: explicit)
         var showing = running
@@ -80,7 +81,9 @@ actor LiveActivityCoordinator {
             showing = nil
             log.info("beendet")
         case .none:
-            break
+            // Nach dem Ablauf liegt die beendete Karte noch bis zu 4 h auf dem Sperrbildschirm (F-09): Ist nichts mehr
+            // offen, auch sie entfernen, sonst stünden dort Tasten ohne Wirkung.
+            if desired == nil { await client.end() }
         }
         memory.setShown(LiveActivityPlanner.remember(shown: memory.shown(), showing: showing, in: dataset))
         return step
@@ -105,6 +108,7 @@ struct SystemLiveActivityClient: LiveActivityClient {
     }
 
     func start(_ content: LiveActivityContent) async throws {
+        await end() // keine abgelaufene Karte neben der neuen
         _ = try Activity.request(attributes: OpenAssignmentsAttributes(), content: ActivityContent(state: content, staleDate: nil),
                                  pushType: nil)
     }
