@@ -15,6 +15,12 @@ final class LiveActivityUITests: XCTestCase {
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture, "-UITestLiveActivities",
                                "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
+        // Nach einer Neuinstallation startet das System die App manchmal selbst im Hintergrund, ohne Testschalter und
+        // damit mit dem echten Dateispeicher; XCTest holt dann diese Instanz nach vorn. Dann neu starten.
+        if !app.staticTexts["Canyon Endurace"].waitForExistence(timeout: 10) {
+            app.terminate()
+            app.launch()
+        }
         return app
     }
 
@@ -35,6 +41,18 @@ final class LiveActivityUITests: XCTestCase {
     private func closeCoverSheet() {
         let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.995))
         bottom.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+    }
+
+    /// iOS legt eine Live Activity in der Mitteilungszentrale manchmal in den Verlauf unter der Uhr (leerer Bildschirm,
+    /// obwohl sie läuft): dann erst Wischen nach oben zeigt sie. Auch „ist weg“ gilt deshalb erst nach dem Wischen.
+    @MainActor
+    private func isInCoverSheet(_ element: XCUIElement, swipes: Int = 3) -> Bool {
+        for _ in 0..<swipes {
+            if element.waitForExistence(timeout: 6) { return true }
+            let from = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+            from.press(forDuration: 0.05, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        }
+        return element.waitForExistence(timeout: 6)
     }
 
     /// Ganzer Bildschirm (auch außerhalb der App), angehängt und, mit SCREENSHOT_DIR, als Datei.
@@ -63,12 +81,13 @@ final class LiveActivityUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         openCoverSheet()
         let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
-        XCTAssertTrue(confirm.waitForExistence(timeout: 15), "Live Activity mit Vorschlag erscheint")
+        XCTAssertTrue(isInCoverSheet(confirm), "Live Activity mit Vorschlag erscheint")
         XCTAssertTrue(liveActivityButton("Wählen: Cube Agree").exists, "zweite Taste: Alternative")
         shotScreen("\(tag)-m7-2-waehrend-live-activity")
 
         confirm.tap()
         XCTAssertTrue(waitForDisappearance(of: confirm, timeout: 20), "Live Activity verschwindet nach der Auflösung")
+        XCTAssertFalse(isInCoverSheet(confirm, swipes: 1), "auch nicht im Verlauf der Mitteilungszentrale")
         shotScreen("\(tag)-m7-3-nachher-mitteilungszentrale")
         closeCoverSheet()
 
@@ -91,7 +110,7 @@ final class LiveActivityUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         openCoverSheet()
         let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
-        XCTAssertTrue(confirm.waitForExistence(timeout: 15), "Live Activity erscheint")
+        XCTAssertTrue(isInCoverSheet(confirm), "Live Activity erscheint")
         // Auf den Kopf der Aktivität tippen, nicht auf eine Taste.
         let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Ausrüstung zuordnen")).firstMatch
         XCTAssertTrue(header.exists)
@@ -103,8 +122,8 @@ final class LiveActivityUITests: XCTestCase {
 
         XCUIDevice.shared.press(.home)
         openCoverSheet()
-        XCTAssertTrue(waitForDisappearance(of: liveActivityButton("Übernehmen: Canyon Endurace"), timeout: 15),
-                      "Live Activity ist nach dem Abbruch weg")
+        XCTAssertFalse(isInCoverSheet(liveActivityButton("Übernehmen: Canyon Endurace"), swipes: 1),
+                       "Live Activity ist nach dem Abbruch weg")
         shotScreen("\(tag)-m7-6-abbruch-mitteilungszentrale")
         closeCoverSheet()
     }
@@ -117,7 +136,7 @@ final class LiveActivityUITests: XCTestCase {
         XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
         XCUIDevice.shared.press(.home)
         openCoverSheet()
-        XCTAssertFalse(liveActivityButton("Canyon Endurace").waitForExistence(timeout: 5), "keine Live Activity")
+        XCTAssertFalse(isInCoverSheet(liveActivityButton("Canyon Endurace"), swipes: 1), "keine Live Activity")
         closeCoverSheet()
         app.activate()
         app.tapRevealed(app.buttons["inboxLink"])
