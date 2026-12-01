@@ -1,0 +1,133 @@
+import XCTest
+
+/// M7 (PLAN, SPEC 7.3, 14.2 „Live Activity: Vordergrundstart, Ablauf, Fehlerfallback und Auflösung“): echte Live Activity
+/// im Simulator (`-UITestLiveActivities`), Fixture „inboxOne“: genau eine offene Fahrt (Tag 8) mit Vorschlag
+/// „Canyon Endurace“, Alternative „Cube Agree“. Die Mitteilungszentrale zeigt Live Activities wie der Sperrbildschirm,
+/// aber entsperrt, daher funktionieren die Tasten dort.
+final class LiveActivityUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    @MainActor private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+
+    @MainActor
+    private func launchWithLiveActivity(_ fixture: String = "inboxOne") -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture, "-UITestLiveActivities",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        return app
+    }
+
+    /// Taste der Live Activity (Beschriftung „Übernehmen: …“ bzw. „Wählen: …“).
+    @MainActor
+    private func liveActivityButton(_ label: String) -> XCUIElement {
+        springboard.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+    }
+
+    /// Mitteilungszentrale von oben herunterziehen.
+    @MainActor
+    private func openCoverSheet() {
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005))
+        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.75)))
+    }
+
+    @MainActor
+    private func closeCoverSheet() {
+        let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.995))
+        bottom.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+    }
+
+    /// Ganzer Bildschirm (auch außerhalb der App), angehängt und, mit SCREENSHOT_DIR, als Datei.
+    @MainActor
+    private func shotScreen(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            try? screenshot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
+    }
+
+    /// Ende zu Ende: Start im Vordergrund, Live Activity mit zwei Tasten in der Mitteilungszentrale, „Übernehmen“ bucht
+    /// im Hintergrund (LiveActivityIntent im App-Prozess) und beendet sie; in der App ist nichts mehr offen.
+    @MainActor
+    func testLiveActivityAppearsAndConfirmBooksAndEndsIt() {
+        let tag = screenshotTag()
+        let app = launchWithLiveActivity()
+        XCTAssertTrue(app.reveal(app.buttons["inboxLink"]), "vorher: eine offene Zuordnung")
+        shotScreen("\(tag)-m7-1-vorher-app")
+
+        XCUIDevice.shared.press(.home)
+        openCoverSheet()
+        let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 15), "Live Activity mit Vorschlag erscheint")
+        XCTAssertTrue(liveActivityButton("Wählen: Cube Agree").exists, "zweite Taste: Alternative")
+        shotScreen("\(tag)-m7-2-waehrend-live-activity")
+
+        confirm.tap()
+        XCTAssertTrue(waitForDisappearance(of: confirm, timeout: 20), "Live Activity verschwindet nach der Auflösung")
+        shotScreen("\(tag)-m7-3-nachher-mitteilungszentrale")
+        closeCoverSheet()
+
+        app.activate()
+        XCTAssertTrue(app.tabBars.buttons["Verlauf"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["inboxLink"].waitForExistence(timeout: 4), "nichts mehr offen")
+        app.tabBars.buttons["Verlauf"].tap()
+        XCTAssertTrue(app.buttons.matching(identifier: "activityRow.Canyon Endurace").element(boundBy: 1).waitForExistence(timeout: 8),
+                      "beide Fahrten tragen den Canyon")
+        shotScreen("\(tag)-m7-4-nachher-app")
+    }
+
+    /// Abbruch: Tippen auf die Live Activity öffnet den Posteingang (Deep Link), dort „Nicht zuordnen“; die Live Activity
+    /// verschwindet trotzdem, nichts wird gebucht.
+    @MainActor
+    func testTappingOpensTheInboxAndDismissingThereEndsIt() {
+        let tag = screenshotTag()
+        let app = launchWithLiveActivity()
+        XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
+        XCUIDevice.shared.press(.home)
+        openCoverSheet()
+        let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 15), "Live Activity erscheint")
+        // Auf den Kopf der Aktivität tippen, nicht auf eine Taste.
+        let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Ausrüstung zuordnen")).firstMatch
+        XCTAssertTrue(header.exists)
+        header.tap()
+        XCTAssertTrue(app.navigationBars["Zuordnung"].waitForExistence(timeout: 15), "Posteingang ist offen")
+        app.buttons["inboxDismiss"].firstMatch.tapWhenReady()
+        XCTAssertTrue(app.element(id: "inboxEmpty").waitForExistence(timeout: 8))
+        shotScreen("\(tag)-m7-5-abbruch-app")
+
+        XCUIDevice.shared.press(.home)
+        openCoverSheet()
+        XCTAssertTrue(waitForDisappearance(of: liveActivityButton("Übernehmen: Canyon Endurace"), timeout: 15),
+                      "Live Activity ist nach dem Abbruch weg")
+        shotScreen("\(tag)-m7-6-abbruch-mitteilungszentrale")
+        closeCoverSheet()
+    }
+
+    /// Fallback (SPEC 7.3: zwingend): ohne Live Activities (wie vom Nutzer abgeschaltet) erscheint nichts, der Posteingang
+    /// erledigt die Zuordnung.
+    @MainActor
+    func testWithoutLiveActivitiesTheInboxStillResolves() {
+        let app = launch("inboxOne")
+        XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
+        XCUIDevice.shared.press(.home)
+        openCoverSheet()
+        XCTAssertFalse(liveActivityButton("Canyon Endurace").waitForExistence(timeout: 5), "keine Live Activity")
+        closeCoverSheet()
+        app.activate()
+        app.tapRevealed(app.buttons["inboxLink"])
+        app.buttons["inboxConfirm"].firstMatch.tapWhenReady()
+        XCTAssertTrue(app.element(id: "inboxEmpty").waitForExistence(timeout: 8), "Posteingang funktioniert ohne Live Activity")
+    }
+
+    @MainActor
+    private func waitForDisappearance(of element: XCUIElement, timeout: TimeInterval) -> Bool {
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: element)
+        return XCTWaiter().wait(for: [gone], timeout: timeout) == .completed
+    }
+}

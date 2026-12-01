@@ -2154,6 +2154,83 @@
           }
         }
       }
+    },
+    "Zuordnung bestätigen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuordnung bestätigen"
+          }
+        }
+      }
+    },
+    "Eintrag": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintrag"
+          }
+        }
+      }
+    },
+    "Vorschlagsstand": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschlagsstand"
+          }
+        }
+      }
+    },
+    "Art": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art"
+          }
+        }
+      }
+    },
+    "Offene Zuordnungen anzeigen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Zuordnungen anzeigen"
+          }
+        }
+      }
+    },
+    "Zeigt offene Zuordnungen als Live Activity auf dem Sperrbildschirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt offene Zuordnungen als Live Activity auf dem Sperrbildschirm."
+          }
+        }
+      }
+    },
+    "Offene Zuordnungen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Zuordnungen"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

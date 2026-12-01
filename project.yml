@@ -23,9 +23,21 @@ targets:
     platform: iOS
     sources:
       - App
+      - Shared
     dependencies:
       - package: GearCore
         product: GearCore
+      # M7: Widget-Extension nur für die Live Activity (eingebettet).
+      - target: EingelaufenWidgets
+    # Deep Link aus der Live Activity (eingelaufen://inbox); die übrigen Schlüssel erzeugt Xcode (GENERATE_INFOPLIST_FILE).
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: de.linolaske.eingelaufen
+            CFBundleURLSchemes: [eingelaufen]
     # HealthKit (nur lesen) samt Background Delivery (PLATTFORM F-01). Wirksam erst in signierten Builds.
     entitlements:
       path: App/Eingelaufen.entitlements
@@ -49,6 +61,33 @@ targets:
         # HealthKit-Apps verlangen (ITMS-90683); angefragt wird nie ein Schreibrecht (`toShare: []`).
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Eingelaufen liest deine Trainings (Sportart, Zeit, Dauer, Distanz), damit deine Ausrüstung mitzählt. Es wird nichts in Health geschrieben und nichts hochgeladen."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Eingelaufen schreibt keine Daten in Apple Health."
+        # M7 (PLATTFORM F-09): Live Activities; `perform()` der Intents nur im App-Prozess (F-08).
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) EINGELAUFEN_APP
+  # M7: nur Live Activity und das Steuerelement, das sie per LiveActivityIntent startet (ARCHITEKTUR A-05).
+  EingelaufenWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+    dependencies:
+      - package: GearCore
+        product: GearCore
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.eingelaufen.widgets
+        PRODUCT_NAME: EingelaufenWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: Eingelaufen
+        SKIP_INSTALL: YES
   EingelaufenTests:
     type: bundle.unit-test
     platform: iOS

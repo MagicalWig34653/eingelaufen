@@ -2,6 +2,7 @@ import Foundation
 import GearCore
 import Observation
 import SwiftData
+import UIKit
 
 /// Verbindet die Oberfläche mit dem einzigen Schreiber (`PersistenceActor`). Die UI liest über `@Query`
 /// und schreibt nur über Befehle (ARCHITEKTUR 3.2).
@@ -19,20 +20,27 @@ final class AppModel {
     /// Ziel nach einer Benachrichtigung („Andere auswählen“, „Prüfen“, Tippen auf die Meldung); `MainTabs` navigiert.
     var notificationRoute: NotificationRoute?
     let notifications: NotificationCoordinator
+    /// M7: Live Activity „Offene Zuordnungen“ (SPEC 7.3).
+    let liveActivities: LiveActivityCoordinator
     /// M8: Datensicherung und Löschen; Fotos unter Application Support/Media.
     let backup: BackupService
 
     private let health: HealthImporter
 
     init(container: ModelContainer, healthSource: any HealthWorkoutSource = HealthKitWorkoutSource(),
-         notificationCenter: any NotificationCenterClient = SystemNotificationCenter()) {
+         notificationCenter: any NotificationCenterClient = SystemNotificationCenter(),
+         liveActivityClient: any LiveActivityClient = DisabledLiveActivityClient(),
+         liveActivityMemory: any LiveActivityMemory = MemoryShownStore()) {
         let persistence = PersistenceActor(modelContainer: container)
         let notifications = NotificationCoordinator(persistence: persistence, center: notificationCenter)
+        let liveActivities = LiveActivityCoordinator(persistence: persistence, client: liveActivityClient, memory: liveActivityMemory)
         self.persistence = persistence
         self.notifications = notifications
+        self.liveActivities = liveActivities
         backup = BackupService(persistence: persistence, media: .standard)
         // Auch Importe aus dem Hintergrundweckruf planen Benachrichtigungen, aber fragen nie nach der Erlaubnis.
-        health = HealthImporter(source: healthSource, store: NotifyingImportStore(base: persistence, notifications: notifications),
+        health = HealthImporter(source: healthSource, store: NotifyingImportStore(base: persistence, notifications: notifications,
+                                                                      liveActivities: liveActivities),
                                 now: { Date() })
     }
 
@@ -53,7 +61,26 @@ final class AppModel {
         case .openMaintenance(let gearID): notificationRoute = .gear(gearID)
         case .resolve, .none: break
         }
+        // Eine Aktion im Hintergrund ändert den Posteingang: Live Activity nachziehen (Update/Ende, kein Start, F-07).
+        await refreshLiveActivity()
     }
+
+    // MARK: Live Activity (SPEC 7.3, PLATTFORM F-07…F-09)
+
+    /// Start nur im Vordergrund oder auf ausdrücklichen Wunsch per `LiveActivityIntent`; Update/Ende immer.
+    func refreshLiveActivity(explicit: Bool = false) async {
+        let foreground = UIApplication.shared.applicationState == .active
+        await liveActivities.refresh(mayStart: foreground || explicit, explicit: explicit)
+    }
+
+    /// Taste der Live Activity (`ResolveAssignmentIntent`, im App-Prozess): derselbe Befehl wie im Posteingang.
+    func handleLiveActivity(_ tap: LiveActivityTap) async {
+        await liveActivities.handle(tap, now: Date())
+        await refreshNotifications(requestPermission: false)
+    }
+
+    /// Kurzbefehl/Steuerelement (`ShowOpenAssignmentsIntent`).
+    func showLiveActivity() async { await refreshLiveActivity(explicit: true) }
 
     // MARK: Apple Health (SPEC 6.1)
 
@@ -88,11 +115,12 @@ final class AppModel {
     func run(_ command: GearCommand) async -> CommandOutcome? {
         do {
             let outcome = try await persistence.apply(command, now: Date())
-            // Seiteneffekte erst nach dem Commit (A-04). Benachrichtigungen gleichen danach den ganzen Stand ab (M6),
-            // Live Activity folgt mit M7.
+            // Seiteneffekte erst nach dem Commit (A-04). Benachrichtigungen (M6) und Live Activity (M7) gleichen danach
+            // den ganzen Stand ab.
             _ = await OutboxDispatcher(persistence: persistence).deliver(to: NoSideEffects(), now: Date())
             // Nicht abwarten: Der Systemdialog zur Erlaubnis darf das Speichern nicht aufhalten.
             Task { await refreshNotifications(requestPermission: true) }
+            Task { await refreshLiveActivity() }
             return outcome
         } catch {
             errorMessage = Self.message(for: error)
@@ -106,6 +134,7 @@ final class AppModel {
     private func afterCommit() async {
         _ = await OutboxDispatcher(persistence: persistence).deliver(to: NoSideEffects(), now: Date())
         Task { await refreshNotifications(requestPermission: false) }
+        Task { await refreshLiveActivity() }
     }
 
     private func attempt(_ work: () async throws -> Void) async -> Bool {
@@ -212,22 +241,26 @@ final class AppModel {
 
 enum NotificationRoute: Hashable { case inbox, gear(UUID) }
 
-/// Import-Speicher, der nach jedem Import-Commit die Benachrichtigungen abgleicht (Seiteneffekt nach Commit, A-04).
+/// Import-Speicher, der nach jedem Import-Commit Benachrichtigungen und Live Activity abgleicht (Seiteneffekt nach
+/// Commit, A-04). Aus dem HealthKit-Weckruf startet keine Live Activity (F-07), eine laufende wird aktualisiert.
 struct NotifyingImportStore: ImportStore {
     let base: PersistenceActor
     let notifications: NotificationCoordinator
+    let liveActivities: LiveActivityCoordinator
 
     func importState() async throws -> ImportState { try await base.importState() }
     func commitImport(_ changes: WorkoutChanges, since: Date?, now: Date) async throws -> ImportSummary {
         let summary = try await base.commitImport(changes, since: since, now: now)
         await notifications.refresh(now: now, requestPermission: false)
+        let foreground = await MainActor.run { UIApplication.shared.applicationState == .active }
+        await liveActivities.refresh(mayStart: foreground)
         return summary
     }
     func recordImportFailure(_ failure: ImportFailure, now: Date) async throws { try await base.recordImportFailure(failure, now: now) }
 }
 
-/// Outbox-Handler: Benachrichtigungen gleichen nach der Zustellung den ganzen Stand ab (`NotificationCoordinator.refresh`),
-/// Live Activity kommt mit M7.
+/// Outbox-Handler: Benachrichtigungen und Live Activity gleichen nach der Zustellung den ganzen Stand ab
+/// (`NotificationCoordinator.refresh`, `LiveActivityCoordinator.refresh`).
 struct NoSideEffects: OutboxHandler {
     func handle(_ item: OutboxItem) async throws {}
 }

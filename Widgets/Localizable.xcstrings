@@ -1,0 +1,160 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "%lld offen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld offen"
+          }
+        }
+      }
+    },
+    "Art": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art"
+          }
+        }
+      }
+    },
+    "Ausrüstung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausrüstung"
+          }
+        }
+      }
+    },
+    "Ausrüstung zuordnen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausrüstung zuordnen"
+          }
+        }
+      }
+    },
+    "Eintrag": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintrag"
+          }
+        }
+      }
+    },
+    "Offene Zuordnungen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Zuordnungen"
+          }
+        }
+      }
+    },
+    "Offene Zuordnungen anzeigen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Zuordnungen anzeigen"
+          }
+        }
+      }
+    },
+    "Vorschlagsstand": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschlagsstand"
+          }
+        }
+      }
+    },
+    "Weitere": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere"
+          }
+        }
+      }
+    },
+    "Wählen: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen: %@"
+          }
+        }
+      }
+    },
+    "Zeigt offene Zuordnungen als Live Activity auf dem Sperrbildschirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt offene Zuordnungen als Live Activity auf dem Sperrbildschirm."
+          }
+        }
+      }
+    },
+    "Zeigt offene Zuordnungen als Live Activity.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt offene Zuordnungen als Live Activity."
+          }
+        }
+      }
+    },
+    "Zuordnung bestätigen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuordnung bestätigen"
+          }
+        }
+      }
+    },
+    "Übernehmen: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übernehmen: %@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

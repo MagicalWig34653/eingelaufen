@@ -14,23 +14,9 @@ enum DisplayNames {
     static func name(for t: GearTemplate) -> String { string(t.nameKey) }
     static func name(for c: ComponentTemplate) -> String { string(c.nameKey) }
 
-    /// SF-Symbol je Kategorie (nur Dekor; Farbe ist nie das einzige Signal, SPEC 1.4).
-    static func symbol(for c: SportCategory) -> String {
-        switch c {
-        case .cycling: "bicycle"
-        case .running: "figure.run"
-        case .walkingHiking: "figure.hiking"
-        case .swimming: "figure.pool.swim"
-        case .fitness: "dumbbell"
-        case .winterSports: "figure.skiing.downhill"
-        case .ballSports: "soccerball"
-        case .racketSports: "tennis.racket"
-        case .waterPaddle: "oar.2.crossed"
-        case .triathlonMultisport: "figure.mixed.cardio"
-        case .climbing: "figure.climbing"
-        case .other: "square.grid.2x2"
-        }
-    }
+    /// SF-Symbol je Kategorie (nur Dekor; Farbe ist nie das einzige Signal, SPEC 1.4). Liegt in `Shared`, weil die
+    /// Live Activity dieselben Symbole zeigt.
+    static func symbol(for c: SportCategory) -> String { c.symbolName }
 
     // MARK: Messwerte (SPEC 5.2, 13: „Keine Daten“ statt 0, „unvollständig“ statt stillem Weniger, Schätzung gekennzeichnet)
 

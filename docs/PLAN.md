@@ -75,8 +75,8 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 - Wartungserinnerungen nur für aktivierte Regeln, Cooldown 7 Tage, Text „Prüfen“, Deep Link zur Wartung.
 - **DoD:** T-10 im Kern und im App-Test (doppelte Aktion, veraltete Aktion nach Bearbeitung); App ohne Berechtigung vollständig bedienbar (UI-Test).
 
-### M7 Live Activity (M6) – Spike zuerst
-- **Spike S-2 (Gerät):** zulässige Startkontexte und Hintergrund-Updates gemäß PLATTFORM.md praktisch prüfen, auf Ziel-iOS-Version.
+### M7 Live Activity (M6)
+- **Spike S-2:** Was ohne Gerät klärbar ist (Startkontexte, Hintergrund-Updates laut Apple-Doku), steht vor dem Bau in `docs/spikes/S-2.md`; der praktische Gerätetest auf der Ziel-iOS-Version folgt nach M7 (E-04). Klarstellung 01.12.: „Spike zuerst“ meinte die Doku-Klärung, nicht den Gerätetest.
 - Widget-Extension (nur Live Activity), `ActivityAttributes`, kompakte/erweiterte/Sperrbildschirm-Darstellung, `LiveActivityIntent`-Buttons für ≤ 2 Kandidaten, Start/Update/Ende-Controller nach Commit, Fallback-Nachweis.
 - **DoD (= Spec Phase 3):** Benachrichtigungsfreigabe optional, offene Zuordnungen gehen nie verloren, wiederholte Aktionen sicher; Integrationsliste 14.2 „Live Activity: Vordergrundstart, erlaubter Intent-Start, Ablauf, Fehlerfallback und Auflösung“ protokolliert.
 

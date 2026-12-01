@@ -26,11 +26,14 @@ enum AppEnvironment {
         #if DEBUG
         // Tests berühren auch HealthKit nie.
         if arguments.contains("-EingelaufenInMemory") {
+            // Live Activities nur mit `-UITestLiveActivities` echt (sonst blieben sie nach fremden Tests stehen).
             return AppModel(container: container, healthSource: DebugHealthSource.scenario(value(of: "-UITestHealth")),
-                            notificationCenter: notificationCenter)
+                            notificationCenter: notificationCenter,
+                            liveActivityClient: arguments.contains("-UITestLiveActivities")
+                                ? SystemLiveActivityClient() : DisabledLiveActivityClient())
         }
         #endif
-        return AppModel(container: container)
+        return AppModel(container: container, liveActivityClient: SystemLiveActivityClient(), liveActivityMemory: FileShownStore())
     }()
 
     #if DEBUG
@@ -112,6 +115,8 @@ struct EingelaufenApp: App {
                     await AppEnvironment.model.startHealth()
                     // Zeitabhängiges (Wartung nach Kalender, Ende der Ruhezeit) bei jedem Öffnen neu abgleichen.
                     await AppEnvironment.model.refreshNotifications(requestPermission: true)
+                    // Vordergrund: einziger Startweg ohne Intent (F-07).
+                    await AppEnvironment.model.refreshLiveActivity()
                 }
             }
         }
@@ -131,5 +136,6 @@ struct EingelaufenApp: App {
         #endif
         ready = true
         await AppEnvironment.model.refreshNotifications(requestPermission: true)
+        await AppEnvironment.model.refreshLiveActivity()
     }
 }

@@ -40,13 +40,6 @@ actor RecordingLiveActivityClient: LiveActivityClient {
     }
 }
 
-final class MemoryShownStore: LiveActivityMemory, @unchecked Sendable {
-    private let lock = NSLock()
-    private var value: Set<UUID> = []
-    func shown() -> Set<UUID> { lock.withLock { value } }
-    func setShown(_ ids: Set<UUID>) { lock.withLock { value = ids } }
-}
-
 private struct World {
     let p: PersistenceActor
     let client: RecordingLiveActivityClient
