@@ -15,13 +15,18 @@ actor RecordingLiveActivityClient: LiveActivityClient {
     private(set) var starts: [LiveActivityContent] = []
     private(set) var updates: [LiveActivityContent] = []
     private(set) var ends = 0
+    /// Beendete Karte, die noch auf dem Sperrbildschirm liegt (nach Ablauf bis zu 4 h, F-09).
+    private(set) var lingering = false
 
     init(enabled: Bool = true) { isEnabled = enabled }
 
     func setEnabled(_ value: Bool) { isEnabled = value }
     func setFailStart() { failStart = true }
     /// Das System beendet die Aktivität (Ablauf nach 8 h oder Wegwischen durch den Nutzer).
-    func expire() { current = nil }
+    func expire() {
+        current = nil
+        lingering = true
+    }
 
     func enabled() async -> Bool { isEnabled }
     func running() async -> LiveActivityContent? { current }
@@ -37,6 +42,7 @@ actor RecordingLiveActivityClient: LiveActivityClient {
     func end() async {
         ends += 1
         current = nil
+        lingering = false
     }
 }
 
@@ -170,6 +176,17 @@ private func world(enabled: Bool = true, pendings: Int = 1) async throws -> Worl
         // Ausdrücklicher Start (Kurzbefehl/Steuerelement) zeigt sie wieder.
         #expect(await w.coordinator.refresh(mayStart: true, explicit: true) != .none)
         #expect(await w.client.starts.count == 2)
+    }
+
+    @Test func expiredCardIsRemovedOnceNothingIsOpen() async throws {
+        let w = try await world()
+        await w.coordinator.refresh(mayStart: true)
+        await w.client.expire()
+        await w.coordinator.refresh(mayStart: false)
+        #expect(await w.client.lingering, "solange etwas offen ist, bleibt die abgelaufene Karte")
+        _ = try await w.p.apply(.resolvePending(id: w.pendingID, action: .confirm(proposalRevision: 1), remember: false), now: day(2))
+        await w.coordinator.refresh(mayStart: false)
+        #expect(await !w.client.lingering, "nichts mehr offen: keine Karte mit wirkungslosen Tasten")
     }
 
     @Test func failedStartKeepsEverythingInTheInboxAndRetriesLater() async throws {
