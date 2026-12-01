@@ -111,6 +111,7 @@ final class LiveActivityUITests: XCTestCase {
         openCoverSheet()
         let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
         XCTAssertTrue(isInCoverSheet(confirm), "Live Activity erscheint")
+        shotScreen("\(tag)-m7-5-abbruch-1-live-activity")
         // Auf den Kopf der Aktivität tippen, nicht auf eine Taste.
         let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Ausrüstung zuordnen")).firstMatch
         XCTAssertTrue(header.exists)
@@ -118,13 +119,13 @@ final class LiveActivityUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Zuordnung"].waitForExistence(timeout: 15), "Posteingang ist offen")
         app.buttons["inboxDismiss"].firstMatch.tapWhenReady()
         XCTAssertTrue(app.element(id: "inboxEmpty").waitForExistence(timeout: 8))
-        shotScreen("\(tag)-m7-5-abbruch-app")
+        shotScreen("\(tag)-m7-5-abbruch-2-app")
 
         XCUIDevice.shared.press(.home)
         openCoverSheet()
         XCTAssertFalse(isInCoverSheet(liveActivityButton("Übernehmen: Canyon Endurace"), swipes: 1),
                        "Live Activity ist nach dem Abbruch weg")
-        shotScreen("\(tag)-m7-6-abbruch-mitteilungszentrale")
+        shotScreen("\(tag)-m7-5-abbruch-3-mitteilungszentrale")
         closeCoverSheet()
     }
 

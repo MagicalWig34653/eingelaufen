@@ -102,6 +102,7 @@ private struct ButtonRow: View {
                                                                        kind: button.kind, gearIDs: button.gearIDs))) {
                     Label(button.title, systemImage: button.kind == .confirm ? "checkmark" : "arrow.right")
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7) // zwei Tasten teilen sich die Breite: Radname lieber kleiner als gekürzt
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
