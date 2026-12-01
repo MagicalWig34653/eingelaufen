@@ -1,7 +1,7 @@
 # SPEC.md — Sportausrüstung & Verschleiß
 
 > **Status:** Product & Technical Specification · v1.0 · 21.11.2026  
-> **Arbeitstitel:** GearFlow (vorläufig, kein festgelegter Produktname)  
+> **Produktname:** Eingelaufen  
 > **Plattform:** iPhone / iOS · vollständig nativ in Swift  
 > **Leitmotiv:** **Einfach. Intuitiv. Automatisch.**
 
@@ -9,7 +9,7 @@
 
 ## 0. Zusammenfassung
 
-GearFlow ist eine **lokale, offlinefähige iOS-App zur Verwaltung von Sportausrüstung, Komponenten, Wartungen und Nutzung**. Sie importiert Trainingseinheiten aus Apple Health, ordnet sie möglichst automatisch der passenden Ausrüstung zu und aktualisiert Nutzungs- und Wartungsstände. Nur wenn die Zuordnung nicht zuverlässig möglich ist, wird eine kurze Bestätigung angefordert — bevorzugt per interaktiver Benachrichtigung, im zulässigen Kontext zusätzlich über eine Live Activity.
+Eingelaufen ist eine **lokale, offlinefähige iOS-App zur Verwaltung von Sportausrüstung, Komponenten, Wartungen und Nutzung**. Sie importiert Trainingseinheiten aus Apple Health, ordnet sie möglichst automatisch der passenden Ausrüstung zu und aktualisiert Nutzungs- und Wartungsstände. Nur wenn die Zuordnung nicht zuverlässig möglich ist, wird eine kurze Bestätigung angefordert — bevorzugt per interaktiver Benachrichtigung, im zulässigen Kontext zusätzlich über eine Live Activity.
 
 Der Nutzer muss **nicht vor oder nach jedem Training eine App öffnen**. Gleichzeitig können interessierte Nutzer Fahrräder bis auf einzelne Bauteile und andere Sportausrüstung nach Bedarf detailliert verwalten. **Alle wesentlichen Sportarten sind ab der ersten Version als Kategorien verfügbar**; spezialisierte Ausrüstungsvorlagen und Metriken unterscheiden sich je nach Sportart.
 
@@ -461,9 +461,9 @@ v1 optionales Feld für Kaufpreis und Wartungskosten. Basis-Auswertungen: Gesamt
 ### 10.3 Modulaufteilung (Beispiel)
 
 ```text
-GearFlow/
+Eingelaufen/
 ├── App/
-│   ├── GearFlowApp.swift
+│   ├── EingelaufenApp.swift
 │   ├── AppDependencies.swift
 │   └── Navigation/
 ├── Domain/
@@ -492,7 +492,7 @@ GearFlow/
 │   ├── Components/
 │   ├── Formatting/
 │   └── Accessibility/
-├── GearFlowWidgets/
+├── EingelaufenWidgets/
 │   ├── AssignmentLiveActivity.swift
 │   └── AssignmentIntents.swift
 └── Tests/
@@ -706,7 +706,7 @@ Die Werte sind **Projektziele**, keine Garantie von iOS-/HealthKit-Ereigniszuste
 
 | Entscheidung | Vorgabe für Start |
 | --- | --- |
-| Produktname/Bundle ID | Arbeitstitel GearFlow; final später |
+| Produktname/Bundle ID | Eingelaufen, `de.linolaske.eingelaufen` (entschieden 23.11.2026, `docs/PLAN.md` E-01) |
 | Deployment Target | iOS 18+ prüfen und festschreiben |
 | UI-Sprachen | Deutsch + Englisch |
 | Erster HealthKit-Import | Letzte 90 Tage, änderbar |

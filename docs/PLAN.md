@@ -1,8 +1,8 @@
 # Umsetzungsplan (Planungsstand)
 
 **Stand:** 23.11.2026 · Spec `docs/SPEC.md` v1.0 (unverändert übernommen) · Architektur `docs/ARCHITEKTUR.md` · Apple-Vorgaben `docs/PLATTFORM.md`
-**Name:** **Eingelaufen** (Lino, 23.11.2026, Frage 3555E3BC), Bundle-ID `de.linolaske.eingelaufen`. Arbeitstitel GearFlow entfällt. Kein App-Store-Connect-Eintrag, keine App-ID im Developer-Portal.
-**Todolino:** Unterprojekt „Eingelaufen“ (früher GearFlow) unter Vibecoding, `1F2204B9-850F-4A39-8A56-7232BE9C754F`, Repo-Schlüssel `local/sportausruestung`.
+**Name:** **Eingelaufen** (Lino, 23.11.2026, Frage 3555E3BC), Bundle-ID `de.linolaske.eingelaufen`. Signierung, App IDs und TestFlight nur nach den Freigaben in `CLAUDE.md`.
+**Todolino:** Unterprojekt „Eingelaufen“ unter Vibecoding, `1F2204B9-850F-4A39-8A56-7232BE9C754F`, Repo-Schlüssel `local/sportausruestung`.
 
 ---
 

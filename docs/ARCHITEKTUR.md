@@ -1,7 +1,7 @@
 # Architektur (Planungsstand)
 
 **Stand:** 21.11.2026 · Grundlage: `docs/SPEC.md` v1.0 · Plattformfakten: `docs/PLATTFORM.md`
-**Name:** „GearFlow“ ist nur Arbeitstitel. Bundle-ID, App-Group, Ordner- und Targetnamen sind **nicht festgelegt** (siehe `docs/PLAN.md`, Entscheidung E-01). Im Text steht `<App>` für den späteren Namen.
+**Name:** **Eingelaufen**, Bundle-ID `de.linolaske.eingelaufen` (siehe `docs/PLAN.md`, Entscheidung E-01).
 
 Dieses Dokument beschreibt, *wie* die Spec umgesetzt wird. Es schwächt keine Anforderung ab. Wo Apple eine Grenze setzt, steht die Grenze hier mit Beleg in `PLATTFORM.md`, und die Spec-Anforderung wird über den in der Spec selbst vorgesehenen Fallback erfüllt.
 
