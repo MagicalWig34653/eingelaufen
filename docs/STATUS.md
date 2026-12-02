@@ -46,6 +46,7 @@
 - Stand: Kern 208, App 56, UI 22 grün; CI grün.
 
 ## Nächste Schritte
+0. **M0 geschlossen, M9 Produktreife entsperrt (02.12., Lino, Frage 86A84839).** Reihenfolge M9.1 Verlauf → M9.2 Kosten → M9.3 Performance → M9.4 Englisch → M9.5 Accessibility; M9.6 Datenschutz/Review-Unterlagen parallel. Plan: `docs/PLAN.md` Abschnitt 3 (M9).
 1. **M1 `GearCore`**: Kern fertig, Abnahme durch Lino steht aus (Board M1/M1a/M1c). Bekannte Grenzen: Annahme P-09 (ein einziger verfügbarer Kandidat wird automatisch zugeordnet) ist von der Spec nicht gedeckt (6.2/17: automatisch nur explizite Regeln und Presets): `EnginePolicy.autoAssignSoleCandidate` steht seit dem Gegenreview auf **`false`**, der einzige Kandidat wird nur vorgeschlagen; die Option bleibt und wird nur auf Linos ausdrückliche Entscheidung eingeschaltet; Backup enthält kein Ledger (wird nach dem Wiederherstellen neu gebaut), `ImportCursor`/`AppSettings` gehören zur App.
 2. ~~M2 App-Fundament~~ erledigt 23.11. (Abnahme durch Lino offen).
 3. M3: Software fertig (25.11.), **Spike S-1 offen bei Lino** (`docs/spikes/S-1.md`); M3 ist laut DoD erst mit dem Geräteprotokoll abgeschlossen. M5 ist umgesetzt (Abnahme durch Lino offen). M4, M6 und M8 sind umgesetzt (27.11.). M7 (Live Activity) ist umgesetzt (01.12.); die ohne Gerät klärbaren Punkte von S-2 (Startkontexte, Hintergrund-Updates laut Apple-Doku) stehen vorab in `docs/spikes/S-2.md`, der Gerätetest S-2 folgt nach M7 (E-04). Nächster Software-Schritt: M9.

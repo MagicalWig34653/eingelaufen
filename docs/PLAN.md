@@ -38,6 +38,7 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 - E-01 Name + Bundle-ID (Lino), E-02 Deployment Target, E-03 Repo/Lizenz (siehe Abschnitt 6).
 - Danach: Ordner ggf. umbenennen, `CLAUDE.md`, `project.yml` mit endgültigen Bezeichnern.
 - **DoD:** E-01…E-03 beantwortet und in `docs/STATUS.md` eingetragen.
+- **Erledigt 02.12.2026** (Lino, Frage 86A84839: „M0 schließen, M9 Produktreife entsperren und einplanen“).
 
 ### M1 Domänenkern `GearCore` (namensunabhängig, sofort startbar)
 - Werttypen aller Wahrheits-Entitäten, `SportCatalog` mit **allen 12 Kategorien**, Unterkategorien, Kurzvorlagen je Sportart, Fahrrad-Komponentenvorlagen (Kette, Kassette, Laufradsatz, Reifen, Bremsbeläge …) mit als „Startwert“ gekennzeichneten, editierbaren Intervallen.
@@ -89,6 +90,19 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 - Lokalisierung de-DE + en-US vollständig (String Catalog), Accessibility-Audit (`performAccessibilityAudit`) aller Kernscreens, VoiceOver-Durchgang manuell, Performance-Tests 10.000 Aktivitäten/1.000 Wartungen mit festgelegten Grenzwerten.
 - Privacy Manifest, Texte für HealthKit-Begründung, Vorbereitung App-Privacy-Angaben und Review-Notizen (nur als Dokument; Eintragen macht Lino).
 - **DoD (= Spec Phase 4):** offline durchgängig, Datenwiederherstellung geprüft, alle Kernflows automatisiert getestet, keine Netzwerk-/Backend-Abhängigkeit (Test: Build ohne Netzwerk-Entitlement-Nutzung, keine `URLSession` außerhalb Debug).
+
+**Einplanung M9 (02.12.2026, Board-Feature 6EEB476F, Reihenfolge = Abhängigkeit):**
+
+| Nr | Inhalt | Aufwand (Worker-Läufe) | Nach |
+|---|---|---|---|
+| M9.1 | Verlauf S06: Timeline mit Wartungen, Filter Sport/Zeitraum/Ausrüstung/Ereignistyp, Summen (heute nur Aktivitätenliste) | ca. 1 | – |
+| M9.2 | Kostenansicht, Kosten/km nur mit gemessener Distanz | ca. 0,5 | M9.1 |
+| M9.3 | Performance 10.000 Aktivitäten / 1.000 Wartungen, Grenzwerte zuerst hier festlegen | ca. 1 | M9.1, M9.2 |
+| M9.4 | Lokalisierung en-US vollständig (Katalog hat heute nur „de“) | ca. 1–2 | M9.3 |
+| M9.5 | Accessibility-Audit (`performAccessibilityAudit`) aller Kernscreens, XXL; VoiceOver-Durchgang durch Lino | ca. 1 + Lino | M9.4 |
+| M9.6 | Netzwerkfreiheit-Test, Privacy-Manifest-Prüfung, HealthKit-Texte, Review-Unterlagen `docs/REVIEW.md` (nur Dokument), Backup-Rundreise bestätigen | ca. 0,5 | parallel zu M9.4/M9.5 |
+
+Danach Gerätetest-Runde G mit Lino. Keine Frage offen; Übersetzung (M9.4) liest Lino gegen. Eintragungen in App Store Connect und Einreichung bleiben bei Lino.
 
 ### Gerätetest-Runde G (Lino, nach M4, M7, M9)
 - Echte Workouts (Apple Watch/iPhone, ggf. Drittquelle, die nach Health schreibt), Sperrbildschirm, Ruhezeiten, Live Activity. Spec 14.2: Simulator nicht alleinige Validierung.
