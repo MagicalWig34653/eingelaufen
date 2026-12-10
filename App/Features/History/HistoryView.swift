@@ -2,19 +2,25 @@ import GearCore
 import SwiftData
 import SwiftUI
 
-/// Verlauf (SPEC S06), Stand M2: Aktivitäten, neueste zuerst. Filter und Timeline mit Wartungen folgen in M9.
+/// Verlauf (SPEC S06): Aktivitäten, Wartungen und Teilewechsel als eine Timeline, neueste zuerst, mit Filtern und Summen.
+/// Auswahl und Summen rechnet `HistoryQuery` im Kern.
 struct HistoryView: View {
     @Binding var showSettings: Bool
-    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil }, sort: \.startAt, order: .reverse)
+    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil })
     private var activities: [ActivityEntity]
+    @Query private var maintenance: [MaintenanceEventEntity]
     @Query private var assignments: [AssignmentEntity]
     @Query private var pendings: [PendingEntity]
     @Query private var gear: [GearEntity]
+    @State private var filter = HistoryFilter()
+    @State private var showFilter = false
     @State private var showAddActivity = false
+
+    private var isEmpty: Bool { activities.isEmpty && maintenance.isEmpty }
 
     var body: some View {
         Group {
-            if activities.isEmpty {
+            if isEmpty {
                 ContentUnavailableView {
                     Label("Noch keine Aktivitäten", systemImage: "clock.arrow.circlepath")
                 } description: {
@@ -24,14 +30,22 @@ struct HistoryView: View {
                         .accessibilityIdentifier("historyAdd")
                 }
             } else {
-                let names = ActivityGearNames(assignments: assignments, pendings: pendings, gear: gear)
-                List(activities, id: \.id) { ActivityRow(activity: $0, gearNames: names.text(for: $0.id), linked: true) }
-                    .accessibilityIdentifier("historyList")
+                HistoryTimeline(filter: $filter, showFilter: $showFilter, activities: activities, maintenance: maintenance,
+                                gear: gear, names: ActivityGearNames(assignments: assignments, pendings: pendings, gear: gear))
             }
         }
         .navigationTitle("Verlauf")
         .toolbar {
             SettingsToolbarButton(showSettings: $showSettings)
+            if !isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showFilter = true } label: {
+                        Image(systemName: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                    }
+                    .accessibilityLabel(filter.isActive ? "Filter (aktiv)" : "Filter")
+                    .accessibilityIdentifier("historyFilter")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showAddActivity = true } label: { Image(systemName: "plus") }
                     .accessibilityLabel("Aktivität eintragen")
@@ -39,6 +53,89 @@ struct HistoryView: View {
             }
         }
         .sheet(isPresented: $showAddActivity) { ManualActivityView(preselectedGearID: nil) }
+        .sheet(isPresented: $showFilter) {
+            HistoryFilterSheet(filter: $filter, categories: categories, gear: gear.sorted { $0.name < $1.name })
+        }
+    }
+
+    /// Nur Sportarten, zu denen es etwas im Verlauf gibt (plus die gerade gewählte).
+    private var categories: [SportCategory] {
+        var found = Set(Set(activities.map(\.sportTypeRaw)).map { SportCatalog.category(for: SportType(rawValue: $0)) })
+        let serviced = Set(maintenance.map(\.gearID))
+        found.formUnion(gear.filter { serviced.contains($0.id) }.map(\.value.category))
+        if let selected = filter.category { found.insert(selected) }
+        return SportCategory.allCases.filter(found.contains)
+    }
+}
+
+/// Eigene Ansicht, damit das Ledger nur für den gewählten Gegenstand gelesen wird.
+private struct HistoryTimeline: View {
+    @Binding var filter: HistoryFilter
+    @Binding var showFilter: Bool
+    let activities: [ActivityEntity]
+    let maintenance: [MaintenanceEventEntity]
+    let gear: [GearEntity]
+    let names: ActivityGearNames
+    @Query private var ledger: [LedgerEntryEntity]
+
+    init(filter: Binding<HistoryFilter>, showFilter: Binding<Bool>, activities: [ActivityEntity],
+         maintenance: [MaintenanceEventEntity], gear: [GearEntity], names: ActivityGearNames) {
+        _filter = filter
+        _showFilter = showFilter
+        self.activities = activities
+        self.maintenance = maintenance
+        self.gear = gear
+        self.names = names
+        // Ohne Ausrüstungsfilter braucht der Verlauf kein Ledger: eine ID, die es nicht gibt, liefert nichts.
+        let gearID = filter.wrappedValue.gearID ?? UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+        _ledger = Query(filter: #Predicate<LedgerEntryEntity> { $0.gearID == gearID })
+    }
+
+    var body: some View {
+        let gearItems = gear.map(\.value)
+        let result = HistoryQuery.run(filter, activities: activities.map(\.value), maintenance: maintenance.map(\.value),
+                                      gear: gearItems, ledger: ledger.map(\.value), now: Date(), calendar: .current)
+        if result.entries.isEmpty {
+            ContentUnavailableView {
+                Label("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle")
+            } description: {
+                Text("Für „\(filterDescription)“ gibt es nichts im Verlauf.")
+            } actions: {
+                Button("Filter zurücksetzen") { filter = HistoryFilter() }.buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("historyEmptyReset")
+                Button("Filter ändern") { showFilter = true }
+                    .accessibilityIdentifier("historyEmptyChange")
+            }
+        } else {
+            let byID = Dictionary(activities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let gearNames = Dictionary(gearItems.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            List {
+                HistorySummarySection(summary: result.summary, filterDescription: filter.isActive ? filterDescription : nil) {
+                    filter = HistoryFilter()
+                }
+                Section {
+                    ForEach(result.entries) { entry in
+                        switch entry {
+                        case .activity(let a):
+                            if let activity = byID[a.id] {
+                                ActivityRow(activity: activity, gearNames: names.text(for: a.id), linked: true)
+                            }
+                        case .maintenance(let m):
+                            MaintenanceHistoryRow(event: m, gearName: gearNames[m.gearID])
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("historyList")
+        }
+    }
+
+    private var filterDescription: String {
+        [filter.category.map { DisplayNames.name(for: $0) },
+         filter.period == .all ? nil : DisplayNames.name(for: filter.period),
+         filter.gearID.flatMap { id in gear.first { $0.id == id }?.name },
+         filter.eventType.map { DisplayNames.name(for: $0) }]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 }
 
