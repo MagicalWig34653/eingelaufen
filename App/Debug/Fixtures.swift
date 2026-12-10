@@ -27,6 +27,9 @@ enum Fixtures {
         case "maintenance":
             try? await persistence.load(maintenance)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling], health: .later)), now: at(day: 0))
+        case "history":
+            try? await persistence.load(history)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
         case "large":
             try? await persistence.load(large)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
@@ -177,6 +180,34 @@ enum Fixtures {
                                endAt: at(day: 2).addingTimeInterval(5_400), distanceMeters: 42_300, durationSeconds: 5_400)
         d.activities = [a]
         d.assignments = [ActivityGearAssignment(activityID: a.id, gearID: bike.id, origin: .manual, createdAt: at(day: 2))]
+        return d
+    }
+
+    /// Verlauf (M9.1): Rennrad mit montierter Kette, Laufschuhe; zwei Fahrten (eine ohne Distanz), ein Lauf,
+    /// Kette geschmiert, Teil am Rad ersetzt, Schuhe gereinigt.
+    static var history: GearDataset {
+        let bike = GearItem(name: "Canyon Endurace", createdAt: at(day: 0), category: .cycling, subtype: .roadBike)
+        let chain = GearItem(name: "Kette", createdAt: at(day: 0), category: .cycling)
+        let run = GearItem(name: "Laufschuhe Pegasus", createdAt: at(day: 0), category: .running, subtype: .roadRunning)
+        var d = GearDataset()
+        d.gear = [bike, chain, run]
+        d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: 0)) }
+        d.installations = [Installation(parentGearID: bike.id, childGearID: chain.id, startedAt: at(day: 0))]
+        func activity(_ category: SportCategory, day: Double, minutes: Double, km: Double?, gear: GearItem) {
+            let a = ActivityRecord(source: .manual, sportType: category.defaultSportType, startAt: at(day: day),
+                                   endAt: at(day: day).addingTimeInterval(minutes * 60),
+                                   distanceMeters: km.map { $0 * 1_000 }, durationSeconds: minutes * 60)
+            d.activities.append(a)
+            d.assignments.append(ActivityGearAssignment(activityID: a.id, gearID: gear.id, origin: .manual, createdAt: at(day: day)))
+        }
+        activity(.cycling, day: 2, minutes: 95, km: 42.3, gear: bike)
+        activity(.running, day: 4, minutes: 40, km: 7.5, gear: run)
+        activity(.cycling, day: 8, minutes: 60, km: nil, gear: bike)
+        d.maintenanceEvents = [
+            MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3)),
+            MaintenanceEvent(gearID: bike.id, kind: .partReplaced, performedAt: at(day: 6)),
+            MaintenanceEvent(gearID: run.id, kind: .cleaned, performedAt: at(day: 9)),
+        ]
         return d
     }
 

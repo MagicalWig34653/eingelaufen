@@ -1,0 +1,91 @@
+import XCTest
+
+/// Verlauf (SPEC S06, M9.1) Ende zu Ende. Bestand „history“: Canyon Endurace mit montierter Kette, Laufschuhe Pegasus.
+/// Neueste zuerst: Schuhe gereinigt (10.11.), Fahrt ohne Distanz (9.11.), Teil ersetzt (7.11.), Lauf 7,5 km (5.11.),
+/// Kette geschmiert (4.11.), Fahrt 42,3 km (3.11.).
+@MainActor
+final class HistoryUITests: XCTestCase {
+    private func openHistory() -> XCUIApplication {
+        let app = launch("history")
+        app.tabBars.buttons["Verlauf"].tapWhenReady()
+        XCTAssertTrue(app.element(id: "historyList").waitForExistence(timeout: 8))
+        return app
+    }
+
+    private func choose(_ app: XCUIApplication, _ picker: String, _ option: String) {
+        app.buttons["historyFilter"].tapWhenReady()
+        app.buttons[picker].tapWhenReady()
+        app.buttons[option].tapWhenReady()
+        app.buttons["filterDone"].tapWhenReady()
+        XCTAssertTrue(app.buttons["filterDone"].waitForNonExistence(timeout: 5))
+    }
+
+    private func reset(_ app: XCUIApplication) {
+        app.buttons["historyFilterReset"].tapWhenReady()
+        XCTAssertTrue(app.buttons["historyFilterReset"].waitForNonExistence(timeout: 5))
+    }
+
+    private func shows(_ app: XCUIApplication, _ text: String, _ message: String = "", line: UInt = #line) {
+        XCTAssertTrue(app.element(labelContaining: text).waitForExistence(timeout: 8), "\(text) fehlt. \(message)", line: line)
+    }
+
+    private func row(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.buttons[id].firstMatch }
+
+    func testTimelineMixesActivitiesAndMaintenanceNewestFirst() {
+        let app = openHistory()
+        let cleaned = row(app, "maintenanceRow.cleaned"), ride = row(app, "activityRow.Canyon Endurace"),
+            swap = row(app, "maintenanceRow.partReplaced")
+        for element in [cleaned, ride, swap] { XCTAssertTrue(element.waitForExistence(timeout: 8), "\(element)") }
+        XCTAssertLessThan(cleaned.frame.minY, ride.frame.minY, "10.11. steht über 9.11.")
+        XCTAssertLessThan(ride.frame.minY, swap.frame.minY, "9.11. steht über 7.11.")
+        shows(app, "3 Aktivitäten · 2 Wartungen · 1 Teilewechsel")
+        shows(app, "49,8 km (unvollständig)", "Eine Fahrt hat keine Distanz")
+
+        // Eine Wartung führt zu ihrem Gegenstand.
+        cleaned.tap()
+        XCTAssertTrue(app.navigationBars["Laufschuhe Pegasus"].waitForExistence(timeout: 8))
+    }
+
+    func testEveryFilterChangesListAndSums() {
+        let app = openHistory()
+
+        choose(app, "filterSport", "Laufen")
+        XCTAssertTrue(row(app, "activityRow.Canyon Endurace").waitForNonExistence(timeout: 5), "Radfahrten sind ausgeblendet")
+        shows(app, "1 Aktivität · 1 Wartung")
+        shows(app, "7,5 km")
+        XCTAssertTrue(row(app, "maintenanceRow.cleaned").exists)
+        reset(app)
+
+        choose(app, "filterGear", "Kette")
+        shows(app, "2 Aktivitäten · 1 Wartung", "Die Fahrten mit montierter Kette zählen mit")
+        shows(app, "42,3 km (unvollständig)")
+        XCTAssertTrue(row(app, "maintenanceRow.cleaned").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row(app, "maintenanceRow.lubricated").exists)
+        reset(app)
+
+        choose(app, "filterType", "Wartungen")
+        shows(app, "2 Wartungen")
+        XCTAssertTrue(row(app, "activityRow.Canyon Endurace").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.element(id: "historyDistance").exists, "Ohne Aktivitäten steht keine Distanz da, auch nicht 0")
+        XCTAssertFalse(row(app, "maintenanceRow.partReplaced").exists)
+
+        choose(app, "filterType", "Teilewechsel")
+        shows(app, "1 Teilewechsel")
+        XCTAssertTrue(row(app, "maintenanceRow.partReplaced").exists)
+        XCTAssertTrue(row(app, "maintenanceRow.lubricated").waitForNonExistence(timeout: 5))
+        reset(app)
+        shows(app, "3 Aktivitäten · 2 Wartungen · 1 Teilewechsel")
+    }
+
+    func testEmptyFilterResultExplainsAndLeadsBack() {
+        let app = openHistory()
+        // Der Bestand liegt fest im November 2026, die letzten 7 Tage sind seither immer leer.
+        choose(app, "filterPeriod", "Letzte 7 Tage")
+        shows(app, "Keine Treffer")
+        shows(app, "Letzte 7 Tage", "Der Zustand nennt den Filter")
+        XCTAssertFalse(app.element(id: "historyDistance").exists)
+        app.buttons["historyEmptyReset"].tapWhenReady()
+        XCTAssertTrue(row(app, "maintenanceRow.cleaned").waitForExistence(timeout: 8))
+        XCTAssertFalse(app.element(labelContaining: "Keine Treffer").exists)
+    }
+}
