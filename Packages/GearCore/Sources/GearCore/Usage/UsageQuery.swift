@@ -103,7 +103,7 @@ public struct UsageQuery: Sendable {
             durationSeconds: sum(entries.map(\.durationSeconds)))
     }
 
-    private static func sum(_ values: [Double?]) -> Metric<Double> {
+    static func sum(_ values: [Double?]) -> Metric<Double> {
         if values.isEmpty { return .measured(0, isComplete: true) }
         let known = values.compactMap { $0 }
         if known.isEmpty { return .noData }
