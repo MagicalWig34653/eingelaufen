@@ -272,5 +272,8 @@ final class ScreenshotUITests: XCTestCase {
         app.buttons["filterDone"].tapWhenReady()
         XCTAssertTrue(app.buttons["historyEmptyReset"].waitForExistence(timeout: 8))
         shot(app, "\(tag)-m9-5-keine-treffer")
+        app.buttons["historyEmptyReset"].tap()
+        XCTAssertTrue(app.element(id: "historyList").waitForExistence(timeout: 8))
+        shot(app, "\(tag)-m9-6-zurueckgesetzt")
     }
 }

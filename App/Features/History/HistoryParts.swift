@@ -10,11 +10,17 @@ struct HistorySummarySection: View {
 
     var body: some View {
         Section {
-            // Umbruch nur zwischen den Angaben: sonst trennt die Zeile „Teile-wechsel“ oder lässt die Zahl allein stehen.
-            Text(counts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " · "))
-                .font(.body.weight(.semibold))
-                .accessibilityLabel(counts.joined(separator: " · "))
-                .accessibilityIdentifier("historyCounts")
+            // Passt nicht alles in eine Zeile, steht jede Angabe für sich: sonst trennt iOS „Teile-wechsel“.
+            ViewThatFits(in: .horizontal) {
+                Text(counts.joined(separator: " · ")).fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(counts, id: \.self) { Text($0) }
+                }
+            }
+            .font(.body.weight(.semibold))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(counts.joined(separator: " · "))
+            .accessibilityIdentifier("historyCounts")
             if summary.activities > 0 {
                 LabeledContent("Distanz", value: DisplayNames.distance(summary.distanceMeters))
                     .accessibilityElement(children: .combine)

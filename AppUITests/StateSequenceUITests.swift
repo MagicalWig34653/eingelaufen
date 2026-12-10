@@ -117,7 +117,8 @@ final class StateSequenceUITests: XCTestCase {
         gone(openRow, "„Zuordnung offen“ verschwindet aus dem Verlauf")
         settledShot(app, "\(tag)-offen-verlauf-3-nachher")
         // Detail der zuletzt zugeordneten Fahrt: der Hinweis ist auch dort weg.
-        app.cells.firstMatch.tap()
+        // Oben im Verlauf stehen die Summen, darum die erste Aktivitätszeile statt der ersten Zelle.
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'activityRow.'")).firstMatch.tapWhenReady()
         let list = app.staticTexts["activityGearList"]
         there(list, "Detail")
         XCTAssertNotEqual(list.label, "Zuordnung offen")

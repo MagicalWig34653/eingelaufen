@@ -95,7 +95,7 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 
 | Nr | Inhalt | Aufwand (Worker-Läufe) | Nach |
 |---|---|---|---|
-| M9.1 | Verlauf S06: Timeline mit Wartungen, Filter Sport/Zeitraum/Ausrüstung/Ereignistyp, Summen (heute nur Aktivitätenliste) | ca. 1 | – |
+| M9.1 | Verlauf S06: Timeline mit Wartungen, Filter Sport/Zeitraum/Ausrüstung/Ereignistyp, Summen (**umgesetzt 10.12.**, Stand in STATUS.md) | ca. 1 | – |
 | M9.2 | Kostenansicht, Kosten/km nur mit gemessener Distanz | ca. 0,5 | M9.1 |
 | M9.3 | Performance 10.000 Aktivitäten / 1.000 Wartungen, Grenzwerte zuerst hier festlegen | ca. 1 | M9.1, M9.2 |
 | M9.4 | Lokalisierung en-US vollständig (Katalog hat heute nur „de“) | ca. 1–2 | M9.3 |

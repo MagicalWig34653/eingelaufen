@@ -1,0 +1,17 @@
+# Entscheidungen
+
+Kurze ADRs: vor neuer Arbeit lesen, keine zweite Lösung für ein schon gelöstes Problem bauen. Linos Entscheidungen E-01…E-04 stehen mit Wortlaut in [PLAN.md](PLAN.md) Abschnitt 6, Planungsannahmen P-xx in Abschnitt 5.
+
+| Datum | Entscheidung | Grund |
+|---|---|---|
+| 21.11.2026 | Deployment Target iOS 26+ (E-02, Lino). | Aktuelle SwiftData/ActivityKit. |
+| 23.11.2026 | Name „Eingelaufen“, Bundle-ID `de.linolaske.eingelaufen` (E-01, Lino). | Namensrecherche. |
+| 23.11.2026 | Repo `eingelaufen`, öffentlich, AGPL-3.0-or-later (E-03, Lino). | Wie CarbStock. |
+| 23.11.2026 | Rechenlogik in `GearCore`, ein Schreiber (`PersistenceActor`), Ledger ist abgeleitet. | Testbar ohne Simulator, keine widersprüchlichen Summen (ARCHITEKTUR.md). |
+| 30.11.2026 | Große Listen werden mit Bestand in echter Größe gemessen, je Schritt < 250 ms (`ResponsivenessUITests`). | TestFlight-Rückmeldung: Hänger. |
+| 10.12.2026 | Der Verlauf (S06) rechnet in `HistoryQuery` (GearCore): Timeline, Filter, Summen. | Eine Stelle für Liste und Summen; die Summen gelten immer genau für das, was die Liste zeigt. |
+| 10.12.2026 | Montagen, Ausbauten und Austausche kommen im Verlauf aus den vorhandenen Wartungsereignissen (`partInstalled`/`partRemoved`/`partReplaced`), nicht aus `Installation`. | `ComponentPlanner` schreibt sie schon; keine zweite Quelle. |
+| 10.12.2026 | Filter „Ausrüstung“: Aktivitäten über das Ledger (also auch die Nutzung montierter Teile, mit der Distanz des jeweiligen Segments), Wartungen nur die des Gegenstands selbst. | Die Kette hat Kilometer, ohne selbst zugeordnet zu sein; die Wartung des Rads ist keine Wartung der Kette. |
+| 10.12.2026 | Filter „Sport“ gilt für Wartungen über die Sportkategorie der Ausrüstung. | Wartungen haben keine eigene Sportart. |
+| 10.12.2026 | Zeitraum als feste Auswahl (7 Tage, 30 Tage, 12 Monate, dieses Jahr), kein freier Datumsbereich. | Deckt S06 ab, ein Tipp statt zwei Datumsrädern; freier Bereich bei Bedarf nachrüstbar. |
+| 10.12.2026 | Fehlt einer Aktivität die Distanz, heißt die Summe „unvollständig“; ohne Aktivitäten steht gar keine Distanz da. | Fehlende Werte sind `nil`, nie `0`. |

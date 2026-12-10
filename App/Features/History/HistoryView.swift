@@ -52,6 +52,10 @@ struct HistoryView: View {
                     .accessibilityIdentifier("historyAddButton")
             }
         }
+        // Gelöschte Ausrüstung kann nicht Filter bleiben: der Leerzustand hätte nicht einmal einen Namen dafür.
+        .onChange(of: gear.count) {
+            if let id = filter.gearID, !gear.contains(where: { $0.id == id }) { filter.gearID = nil }
+        }
         .sheet(isPresented: $showAddActivity) { ManualActivityView(preselectedGearID: nil) }
         .sheet(isPresented: $showFilter) {
             HistoryFilterSheet(filter: $filter, categories: categories, gear: gear.sorted { $0.name < $1.name })
