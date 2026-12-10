@@ -6,7 +6,7 @@ import SwiftUI
 /// Auswahl und Summen rechnet `HistoryQuery` im Kern.
 struct HistoryView: View {
     @Binding var showSettings: Bool
-    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil })
+    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil }, sort: \.startAt, order: .reverse)
     private var activities: [ActivityEntity]
     @Query private var maintenance: [MaintenanceEventEntity]
     @Query private var assignments: [AssignmentEntity]
@@ -93,7 +93,8 @@ private struct HistoryTimeline: View {
 
     var body: some View {
         let gearItems = gear.map(\.value)
-        let result = HistoryQuery.run(filter, activities: activities.map(\.value), maintenance: maintenance.map(\.value),
+        let (records, byID) = readActivities()
+        let result = HistoryQuery.run(filter, activities: records, maintenance: maintenance.map(\.value),
                                       gear: gearItems, ledger: ledger.map(\.value), now: Date(), calendar: .current)
         if result.entries.isEmpty {
             ContentUnavailableView {
@@ -107,7 +108,6 @@ private struct HistoryTimeline: View {
                     .accessibilityIdentifier("historyEmptyChange")
             }
         } else {
-            let byID = Dictionary(activities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let gearNames = Dictionary(gearItems.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             List {
                 HistorySummarySection(summary: result.summary, filterDescription: filter.isActive ? filterDescription : nil) {
@@ -115,19 +115,37 @@ private struct HistoryTimeline: View {
                 }
                 Section {
                     ForEach(result.entries) { entry in
-                        switch entry {
-                        case .activity(let a):
-                            if let activity = byID[a.id] {
-                                ActivityRow(activity: activity, gearNames: names.text(for: a.id), linked: true)
+                        // Genau eine Ansicht je Eintrag: bei einem `switch` direkt im `ForEach` baut die Liste alle Zeilen auf.
+                        VStack(alignment: .leading, spacing: 0) {
+                            switch entry {
+                            case .activity(let a):
+                                if let activity = byID[a.id] {
+                                    ActivityRow(activity: activity, gearNames: names.text(for: a.id), linked: true)
+                                }
+                            case .maintenance(let m):
+                                MaintenanceHistoryRow(event: m, gearName: gearNames[m.gearID])
                             }
-                        case .maintenance(let m):
-                            MaintenanceHistoryRow(event: m, gearName: gearNames[m.gearID])
                         }
                     }
                 }
             }
             .accessibilityIdentifier("historyList")
         }
+    }
+
+    /// Ein Durchgang über die Aktivitäten, nur die gerechneten Felder: jeder Zugriff auf ein SwiftData-Feld kostet,
+    /// und alle Felder von 1.500 Aktivitäten hielten das Öffnen auf (`ResponsivenessUITests`).
+    private func readActivities() -> ([ActivityRecord], [UUID: ActivityEntity]) {
+        var records: [ActivityRecord] = []
+        var byID = [UUID: ActivityEntity](minimumCapacity: activities.count)
+        records.reserveCapacity(activities.count)
+        for a in activities {
+            let id = a.id, start = a.startAt
+            byID[id] = a
+            records.append(ActivityRecord(id: id, sportType: SportType(rawValue: a.sportTypeRaw), startAt: start, endAt: start,
+                                          distanceMeters: a.distanceMeters, durationSeconds: a.durationSeconds))
+        }
+        return (records, byID)
     }
 
     private var filterDescription: String {

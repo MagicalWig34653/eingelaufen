@@ -245,4 +245,32 @@ final class ScreenshotUITests: XCTestCase {
         app.buttons["Zusammenführen, Bestand gewinnt"].firstMatch.tap()
         shot(app, "\(tag)-m8-7-vorschau-modus")
     }
+
+    /// M9.1: Verlauf gesamt, Filter, gefiltert und leerer Filter (hell/dunkel/XXL stellt der Aufrufer ein).
+    @MainActor
+    func testHistoryScreens() {
+        let tag = ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] ?? "light"
+        let app = launch("history")
+        app.tabBars.buttons["Verlauf"].tapWhenReady()
+        XCTAssertTrue(app.element(id: "historyList").waitForExistence(timeout: 10))
+        shot(app, "\(tag)-m9-1-verlauf")
+        app.swipeUp()
+        shot(app, "\(tag)-m9-2-verlauf-weiter")
+        app.buttons["historyFilter"].tapWhenReady()
+        XCTAssertTrue(app.buttons["filterGear"].waitForExistence(timeout: 8))
+        shot(app, "\(tag)-m9-3-filter")
+        app.buttons["filterGear"].tap()
+        app.buttons["Kette"].tapWhenReady()
+        app.buttons["filterDone"].tapWhenReady()
+        XCTAssertTrue(app.buttons["filterDone"].waitForNonExistence(timeout: 5))
+        app.swipeDown()
+        XCTAssertTrue(app.element(id: "historyCounts").waitForExistence(timeout: 8))
+        shot(app, "\(tag)-m9-4-gefiltert-kette")
+        app.buttons["historyFilter"].tapWhenReady()
+        app.buttons["filterPeriod"].tapWhenReady()
+        app.buttons["Letzte 7 Tage"].tapWhenReady()
+        app.buttons["filterDone"].tapWhenReady()
+        XCTAssertTrue(app.buttons["historyEmptyReset"].waitForExistence(timeout: 8))
+        shot(app, "\(tag)-m9-5-keine-treffer")
+    }
 }

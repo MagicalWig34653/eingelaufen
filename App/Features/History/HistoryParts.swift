@@ -10,7 +10,11 @@ struct HistorySummarySection: View {
 
     var body: some View {
         Section {
-            Text(counts).font(.body.weight(.semibold)).accessibilityIdentifier("historyCounts")
+            // Umbruch nur zwischen den Angaben: sonst trennt die Zeile „Teile-wechsel“ oder lässt die Zahl allein stehen.
+            Text(counts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " · "))
+                .font(.body.weight(.semibold))
+                .accessibilityLabel(counts.joined(separator: " · "))
+                .accessibilityIdentifier("historyCounts")
             if summary.activities > 0 {
                 LabeledContent("Distanz", value: DisplayNames.distance(summary.distanceMeters))
                     .accessibilityElement(children: .combine)
@@ -35,12 +39,12 @@ struct HistorySummarySection: View {
         }
     }
 
-    private var counts: String {
+    private var counts: [String] {
         var parts: [String] = []
         if summary.activities > 0 { parts.append(String(localized: "\(summary.activities) Aktivitäten")) }
         if summary.maintenance > 0 { parts.append(String(localized: "\(summary.maintenance) Wartungen")) }
         if summary.partChanges > 0 { parts.append(String(localized: "\(summary.partChanges) Teilewechsel")) }
-        return parts.joined(separator: " · ")
+        return parts
     }
 }
 
