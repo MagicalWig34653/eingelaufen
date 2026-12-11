@@ -27,19 +27,24 @@ import Testing
         let ledger = try await p.ledger()
         func history(_ filter: HistoryFilter) -> HistoryResult {
             HistoryQuery.run(filter, activities: data.activities, maintenance: data.maintenanceEvents, gear: data.gear,
-                             ledger: ledger, now: now, calendar: .current)
+                             installations: data.installations, ledger: ledger, now: now, calendar: .current)
         }
 
         let all = history(HistoryFilter())
         #expect(all.entries.map(\.type) == [.partChange, .activity, .maintenance, .activity, .partChange])
         #expect(all.summary.distanceMeters == .measured(30_000, isComplete: false))
 
+        // Im Verlauf der alten Kette: Einbau, Fahrten, Schmieren, Austausch.
         let oldChain = history(HistoryFilter(gearID: chain.id))
-        #expect(oldChain.entries.map(\.type) == [.activity, .maintenance, .activity])
+        #expect(oldChain.entries.map(\.type) == [.partChange, .activity, .maintenance, .activity, .partChange])
         #expect(oldChain.summary.activities == 2 && oldChain.summary.activitiesWithoutDistance == 1)
+        let swap = try #require(oldChain.entries.first)
+        #expect(oldChain.parts[swap.id] == PartChange(removed: chain.id, installed: new.id))
+        let mounting = try #require(oldChain.entries.last)
+        #expect(oldChain.parts[mounting.id] == PartChange(installed: chain.id))
 
-        // Die neue Kette ist noch nie gefahren: kein Eintrag, keine erfundene 0.
+        // Die neue Kette ist noch nie gefahren: nur ihr Einbau durch den Austausch, keine erfundene 0.
         let fresh = history(HistoryFilter(gearID: new.id))
-        #expect(fresh.entries.isEmpty && fresh.summary.distanceMeters == .noData)
+        #expect(fresh.entries.map(\.id) == [swap.id] && fresh.summary.distanceMeters == .noData)
     }
 }

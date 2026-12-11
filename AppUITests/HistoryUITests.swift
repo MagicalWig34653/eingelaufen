@@ -1,8 +1,8 @@
 import XCTest
 
 /// Verlauf (SPEC S06, M9.1) Ende zu Ende. Bestand „history“: Canyon Endurace mit montierter Kette, Laufschuhe Pegasus.
-/// Neueste zuerst: Schuhe gereinigt (10.11.), Fahrt ohne Distanz (9.11.), Teil ersetzt (7.11.), Lauf 7,5 km (5.11.),
-/// Kette geschmiert (4.11.), Fahrt 42,3 km (3.11.).
+/// Neueste zuerst: Schuhe gereinigt (10.11.), Fahrt ohne Distanz (9.11.), Reifen Conti durch Reifen Schwalbe ersetzt
+/// (7.11.), Lauf 7,5 km (5.11.), Kette geschmiert (4.11.), Fahrt 42,3 km (3.11.), Kette eingebaut (1.11.).
 @MainActor
 final class HistoryUITests: XCTestCase {
     private func openHistory() -> XCUIApplication {
@@ -38,7 +38,7 @@ final class HistoryUITests: XCTestCase {
         for element in [cleaned, ride, swap] { XCTAssertTrue(element.waitForExistence(timeout: 8), "\(element)") }
         XCTAssertLessThan(cleaned.frame.minY, ride.frame.minY, "10.11. steht über 9.11.")
         XCTAssertLessThan(ride.frame.minY, swap.frame.minY, "9.11. steht über 7.11.")
-        shows(app, "3 Aktivitäten · 2 Wartungen · 1 Teilewechsel")
+        shows(app, "3 Aktivitäten · 2 Wartungen · 2 Teilewechsel")
         shows(app, "49,8 km (unvollständig)", "Eine Fahrt hat keine Distanz")
 
         // Eine Wartung führt zu ihrem Gegenstand.
@@ -57,7 +57,7 @@ final class HistoryUITests: XCTestCase {
         reset(app)
 
         choose(app, "filterGear", "Kette")
-        shows(app, "2 Aktivitäten · 1 Wartung", "Die Fahrten mit montierter Kette zählen mit")
+        shows(app, "2 Aktivitäten · 1 Wartung · 1 Teilewechsel", "Die Fahrten mit montierter Kette zählen mit")
         shows(app, "42,3 km (unvollständig)")
         XCTAssertTrue(row(app, "maintenanceRow.cleaned").waitForNonExistence(timeout: 5))
         XCTAssertTrue(row(app, "maintenanceRow.lubricated").exists)
@@ -70,11 +70,31 @@ final class HistoryUITests: XCTestCase {
         XCTAssertFalse(row(app, "maintenanceRow.partReplaced").exists)
 
         choose(app, "filterType", "Teilewechsel")
-        shows(app, "1 Teilewechsel")
+        shows(app, "2 Teilewechsel")
         XCTAssertTrue(row(app, "maintenanceRow.partReplaced").exists)
         XCTAssertTrue(row(app, "maintenanceRow.lubricated").waitForNonExistence(timeout: 5))
         reset(app)
-        shows(app, "3 Aktivitäten · 2 Wartungen · 1 Teilewechsel")
+        shows(app, "3 Aktivitäten · 2 Wartungen · 2 Teilewechsel")
+    }
+
+    /// „Wann wurde die Kette eingebaut oder getauscht?“ (SPEC S06 „Montagen und Austausche“).
+    func testPartChangesNameThePartAndShowUpInItsHistory() {
+        let app = openHistory()
+        let swap = row(app, "maintenanceRow.partReplaced")
+        XCTAssertTrue(swap.waitForExistence(timeout: 8))
+        XCTAssertTrue(swap.label.contains("Reifen Conti ersetzt durch Reifen Schwalbe"), swap.label)
+
+        choose(app, "filterGear", "Kette")
+        let installed = row(app, "maintenanceRow.partInstalled")
+        XCTAssertTrue(installed.waitForExistence(timeout: 8), "Der Einbau der Kette steht in ihrem Verlauf")
+        XCTAssertTrue(installed.label.contains("Kette eingebaut"), installed.label)
+        XCTAssertTrue(installed.label.contains("Canyon Endurace"), "Wo eingebaut: \(installed.label)")
+        XCTAssertFalse(swap.exists, "Der Reifentausch betrifft die Kette nicht")
+        shows(app, "solange das Teil eingebaut war", "Erklärt, warum Fahrten des Rads unter der Kette stehen")
+        reset(app)
+
+        choose(app, "filterGear", "Reifen Schwalbe")
+        XCTAssertTrue(swap.waitForExistence(timeout: 8), "Der Austausch steht auch im Verlauf des neuen Teils")
     }
 
     func testEmptyFilterResultExplainsAndLeadsBack() {

@@ -12,6 +12,7 @@ struct HistoryView: View {
     @Query private var assignments: [AssignmentEntity]
     @Query private var pendings: [PendingEntity]
     @Query private var gear: [GearEntity]
+    @Query private var installations: [InstallationEntity]
     @State private var filter = HistoryFilter()
     @State private var showFilter = false
     @State private var showAddActivity = false
@@ -31,7 +32,8 @@ struct HistoryView: View {
                 }
             } else {
                 HistoryTimeline(filter: $filter, showFilter: $showFilter, activities: activities, maintenance: maintenance,
-                                gear: gear, names: ActivityGearNames(assignments: assignments, pendings: pendings, gear: gear))
+                                gear: gear, installations: installations,
+                                names: ActivityGearNames(assignments: assignments, pendings: pendings, gear: gear))
             }
         }
         .navigationTitle("Verlauf")
@@ -79,16 +81,19 @@ private struct HistoryTimeline: View {
     let activities: [ActivityEntity]
     let maintenance: [MaintenanceEventEntity]
     let gear: [GearEntity]
+    let installations: [InstallationEntity]
     let names: ActivityGearNames
     @Query private var ledger: [LedgerEntryEntity]
 
     init(filter: Binding<HistoryFilter>, showFilter: Binding<Bool>, activities: [ActivityEntity],
-         maintenance: [MaintenanceEventEntity], gear: [GearEntity], names: ActivityGearNames) {
+         maintenance: [MaintenanceEventEntity], gear: [GearEntity], installations: [InstallationEntity],
+         names: ActivityGearNames) {
         _filter = filter
         _showFilter = showFilter
         self.activities = activities
         self.maintenance = maintenance
         self.gear = gear
+        self.installations = installations
         self.names = names
         // Ohne Ausrüstungsfilter braucht der Verlauf kein Ledger: eine ID, die es nicht gibt, liefert nichts.
         let gearID = filter.wrappedValue.gearID ?? UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
@@ -99,7 +104,8 @@ private struct HistoryTimeline: View {
         let gearItems = gear.map(\.value)
         let (records, byID) = readActivities()
         let result = HistoryQuery.run(filter, activities: records, maintenance: maintenance.map(\.value),
-                                      gear: gearItems, ledger: ledger.map(\.value), now: Date(), calendar: .current)
+                                      gear: gearItems, installations: installations.map(\.value),
+                                      ledger: ledger.map(\.value), now: Date(), calendar: .current)
         if result.entries.isEmpty {
             ContentUnavailableView {
                 Label("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle")

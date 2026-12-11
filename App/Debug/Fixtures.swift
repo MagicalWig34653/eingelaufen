@@ -184,15 +184,22 @@ enum Fixtures {
     }
 
     /// Verlauf (M9.1): Rennrad mit montierter Kette, Laufschuhe; zwei Fahrten (eine ohne Distanz), ein Lauf,
-    /// Kette geschmiert, Teil am Rad ersetzt, Schuhe gereinigt.
+    /// Kette eingebaut und geschmiert, Reifen am Rad getauscht, Schuhe gereinigt.
     static var history: GearDataset {
         let bike = GearItem(name: "Canyon Endurace", createdAt: at(day: 0), category: .cycling, subtype: .roadBike)
         let chain = GearItem(name: "Kette", createdAt: at(day: 0), category: .cycling)
         let run = GearItem(name: "Laufschuhe Pegasus", createdAt: at(day: 0), category: .running, subtype: .roadRunning)
+        let oldTire = GearItem(name: "Reifen Conti", status: .retired, createdAt: at(day: 0), category: .cycling)
+        let newTire = GearItem(name: "Reifen Schwalbe", createdAt: at(day: 6), category: .cycling)
         var d = GearDataset()
-        d.gear = [bike, chain, run]
+        d.gear = [bike, chain, run, oldTire, newTire]
         d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: 0)) }
-        d.installations = [Installation(parentGearID: bike.id, childGearID: chain.id, startedAt: at(day: 0))]
+            + [GearStatusChange(gearID: oldTire.id, status: .retired, effectiveAt: at(day: 6))]
+        d.installations = [
+            Installation(parentGearID: bike.id, childGearID: chain.id, startedAt: at(day: 0)),
+            Installation(parentGearID: bike.id, childGearID: oldTire.id, startedAt: at(day: 0), endedAt: at(day: 6)),
+            Installation(parentGearID: bike.id, childGearID: newTire.id, startedAt: at(day: 6)),
+        ]
         func activity(_ category: SportCategory, day: Double, minutes: Double, km: Double?, gear: GearItem) {
             let a = ActivityRecord(source: .manual, sportType: category.defaultSportType, startAt: at(day: day),
                                    endAt: at(day: day).addingTimeInterval(minutes * 60),
@@ -204,6 +211,7 @@ enum Fixtures {
         activity(.running, day: 4, minutes: 40, km: 7.5, gear: run)
         activity(.cycling, day: 8, minutes: 60, km: nil, gear: bike)
         d.maintenanceEvents = [
+            MaintenanceEvent(gearID: bike.id, kind: .partInstalled, performedAt: at(day: 0)),
             MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3)),
             MaintenanceEvent(gearID: bike.id, kind: .partReplaced, performedAt: at(day: 6)),
             MaintenanceEvent(gearID: run.id, kind: .cleaned, performedAt: at(day: 9)),
