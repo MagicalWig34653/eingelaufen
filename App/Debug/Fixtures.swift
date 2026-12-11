@@ -184,7 +184,7 @@ enum Fixtures {
     }
 
     /// Verlauf (M9.1): Rennrad mit montierter Kette, Laufschuhe; zwei Fahrten (eine ohne Distanz), ein Lauf,
-    /// Kette eingebaut und geschmiert, Reifen am Rad getauscht, Schuhe gereinigt.
+    /// Kette und Reifen eingebaut, Kette geschmiert, Reifen getauscht, Schuhe gereinigt.
     static var history: GearDataset {
         let bike = GearItem(name: "Canyon Endurace", createdAt: at(day: 0), category: .cycling, subtype: .roadBike)
         let chain = GearItem(name: "Kette", createdAt: at(day: 0), category: .cycling)
@@ -211,6 +211,8 @@ enum Fixtures {
         activity(.running, day: 4, minutes: 40, km: 7.5, gear: run)
         activity(.cycling, day: 8, minutes: 60, km: nil, gear: bike)
         d.maintenanceEvents = [
+            // Je Montage genau ein Ereignis, wie `ComponentPlanner` es schreibt (Kette und Reifen zum selben Zeitpunkt).
+            MaintenanceEvent(gearID: bike.id, kind: .partInstalled, performedAt: at(day: 0)),
             MaintenanceEvent(gearID: bike.id, kind: .partInstalled, performedAt: at(day: 0)),
             MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3)),
             MaintenanceEvent(gearID: bike.id, kind: .partReplaced, performedAt: at(day: 6)),

@@ -6,6 +6,8 @@ struct SymbolBadge: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.title3)
+            // Schmuck im festen Feld: bei den Bedienungshilfen-Größen liefe das Symbol sonst darüber hinaus.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(.tint)
             .frame(width: 40, height: 40)
             .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))

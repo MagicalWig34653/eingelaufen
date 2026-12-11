@@ -2635,6 +2635,66 @@
           }
         }
       }
+    },
+    "%@ eingebaut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ eingebaut"
+          }
+        }
+      }
+    },
+    "%@ ausgebaut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ausgebaut"
+          }
+        }
+      }
+    },
+    "%@ ersetzt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ersetzt"
+          }
+        }
+      }
+    },
+    "%@ ersetzt durch %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ersetzt durch %2$@"
+          }
+        }
+      }
+    },
+    "Teil": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teil"
+          }
+        }
+      }
+    },
+    "Aktivitäten zählen mit, solange das Teil eingebaut war.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivitäten zählen mit, solange das Teil eingebaut war."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

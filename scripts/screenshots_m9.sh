@@ -1,5 +1,5 @@
 #!/bin/bash
-# Screenshots M9.1 (Verlauf) in hell, dunkel und XXL (systemweit per simctl ui) nach docs/screenshots/m9.
+# Screenshots M9.1 (Verlauf) in hell, dunkel, XXL und einer Bedienungshilfen-Größe (systemweit per simctl ui) nach docs/screenshots/m9.
 # Nutzung: scripts/screenshots_m9.sh   (Simulator „Eingelaufen iPhone“ muss existieren)
 set -eu
 cd "$(dirname "$0")/.."
@@ -19,4 +19,5 @@ run() { # tag appearance content_size
 run light light large
 run dark dark large
 run xxl light extra-extra-large
+run ax light accessibility-large
 xcrun simctl ui "$UDID" appearance light; xcrun simctl ui "$UDID" content_size large

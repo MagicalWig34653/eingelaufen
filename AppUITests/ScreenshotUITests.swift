@@ -266,6 +266,9 @@ final class ScreenshotUITests: XCTestCase {
         app.swipeDown()
         XCTAssertTrue(app.element(id: "historyCounts").waitForExistence(timeout: 8))
         shot(app, "\(tag)-m9-4-gefiltert-kette")
+        // Der Einbau der Kette ist der älteste Eintrag und steht unten.
+        app.swipeUp()
+        shot(app, "\(tag)-m9-4b-kette-einbau")
         app.buttons["historyFilter"].tapWhenReady()
         app.buttons["filterPeriod"].tapWhenReady()
         app.buttons["Letzte 7 Tage"].tapWhenReady()

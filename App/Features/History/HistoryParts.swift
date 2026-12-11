@@ -6,6 +6,8 @@ struct HistorySummarySection: View {
     let summary: HistorySummary
     /// `nil` = kein Filter aktiv.
     let filterDescription: String?
+    /// Gefiltert ist ein verbautes Teil: dann stehen Fahrten des Rads darunter, und das braucht einen Satz.
+    let isPart: Bool
     let reset: () -> Void
 
     var body: some View {
@@ -39,8 +41,13 @@ struct HistorySummarySection: View {
                 Text("Summen gesamt")
             }
         } footer: {
-            if summary.activitiesWithoutDistance > 0 {
-                Text("Ohne gemessene Distanz: \(summary.activitiesWithoutDistance) von \(summary.activities) Aktivitäten.")
+            VStack(alignment: .leading, spacing: 4) {
+                if isPart && summary.activities > 0 {
+                    Text("Aktivitäten zählen mit, solange das Teil eingebaut war.")
+                }
+                if summary.activitiesWithoutDistance > 0 {
+                    Text("Ohne gemessene Distanz: \(summary.activitiesWithoutDistance) von \(summary.activities) Aktivitäten.")
+                }
             }
         }
     }
@@ -57,6 +64,7 @@ struct HistorySummarySection: View {
 /// Wartung oder Teilewechsel in der Timeline; öffnet den Gegenstand.
 struct MaintenanceHistoryRow: View {
     let event: MaintenanceEvent
+    let title: String
     let gearName: String?
 
     var body: some View {
@@ -64,7 +72,7 @@ struct MaintenanceHistoryRow: View {
             HStack(spacing: 12) {
                 SymbolBadge(systemName: HistoryEntry.maintenance(event).type == .partChange ? "arrow.triangle.2.circlepath" : "wrench.and.screwdriver")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(DisplayNames.name(for: event.kind)).font(.body.weight(.semibold))
+                    Text(title).font(.body.weight(.semibold))
                     Text(event.performedAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
                     if let details { Text(details).font(.footnote).foregroundStyle(.secondary) }
                     if let gearName { Text(gearName).font(.footnote).foregroundStyle(.secondary) }
@@ -134,6 +142,25 @@ struct HistoryFilterSheet: View {
 }
 
 extension DisplayNames {
+    /// Ein Teilewechsel nennt das Teil. Ohne bekannte Montage (Teil gelöscht) bleibt die allgemeine Bezeichnung.
+    static func title(for kind: MaintenanceKind, parts: PartChange?, gearNames: [UUID: String]) -> String {
+        let old = parts?.removed.flatMap { gearNames[$0] }
+        let new = parts?.installed.flatMap { gearNames[$0] }
+        switch kind {
+        case .partInstalled:
+            if let new { return String(localized: "\(new) eingebaut") }
+        case .partRemoved:
+            if let old { return String(localized: "\(old) ausgebaut") }
+        case .partReplaced:
+            // „Ersetzen“ schlägt den alten Namen vor; „Kette ersetzt durch Kette“ sagt nichts.
+            if let new, new != old { return String(localized: "\(old ?? String(localized: "Teil")) ersetzt durch \(new)") }
+            if let old { return String(localized: "\(old) ersetzt") }
+        case .cleaned, .lubricated, .inspected, .wearMeasured, .repaired, .custom:
+            break
+        }
+        return name(for: kind)
+    }
+
     static func name(for period: HistoryPeriod) -> String {
         switch period {
         case .all: String(localized: "Gesamter Zeitraum")

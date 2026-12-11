@@ -120,7 +120,8 @@ private struct HistoryTimeline: View {
         } else {
             let gearNames = Dictionary(gearItems.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             List {
-                HistorySummarySection(summary: result.summary, filterDescription: filter.isActive ? filterDescription : nil) {
+                HistorySummarySection(summary: result.summary, filterDescription: filter.isActive ? filterDescription : nil,
+                                      isPart: filter.gearID.map { id in installations.contains { $0.childGearID == id } } ?? false) {
                     filter = HistoryFilter()
                 }
                 Section {
@@ -133,7 +134,9 @@ private struct HistoryTimeline: View {
                                     ActivityRow(activity: activity, gearNames: names.text(for: a.id), linked: true)
                                 }
                             case .maintenance(let m):
-                                MaintenanceHistoryRow(event: m, gearName: gearNames[m.gearID])
+                                MaintenanceHistoryRow(event: m, title: DisplayNames.title(for: m.kind, parts: result.parts[m.id],
+                                                                                          gearNames: gearNames),
+                                                      gearName: gearNames[m.gearID])
                             }
                         }
                     }
