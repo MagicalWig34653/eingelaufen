@@ -69,16 +69,29 @@ public struct HistorySummary: Equatable, Sendable {
     public var durationSeconds: Metric<Double> = .noData
 }
 
+/// Welche Teile ein Montage-Ereignis betrifft.
+public struct PartChange: Equatable, Sendable {
+    public var removed: UUID?
+    public var installed: UUID?
+    public init(removed: UUID? = nil, installed: UUID? = nil) {
+        self.removed = removed
+        self.installed = installed
+    }
+}
+
 public struct HistoryResult: Equatable, Sendable {
     /// Neueste zuerst.
     public var entries: [HistoryEntry] = []
     public var summary = HistorySummary()
+    /// Je Montage-Ereignis (Schlüssel: ID des Wartungsereignisses) die betroffenen Teile.
+    public var parts: [UUID: PartChange] = [:]
 }
 
 public enum HistoryQuery {
     /// - Parameter ledger: nur für den Ausrüstungsfilter nötig (Einträge mindestens dieses Gegenstands).
     public static func run(_ filter: HistoryFilter, activities: [ActivityRecord], maintenance: [MaintenanceEvent],
-                           gear: [GearItem], ledger: [UsageLedgerEntry], now: Date, calendar: Calendar) -> HistoryResult {
+                           gear: [GearItem], installations: [Installation], ledger: [UsageLedgerEntry],
+                           now: Date, calendar: Calendar) -> HistoryResult {
         let categories = Dictionary(gear.map { ($0.id, $0.category) }, uniquingKeysWith: { first, _ in first })
         // Ausrüstungsfilter über das Ledger: damit zählt auch ein montiertes Teil mit, und bei Mehrsport nur sein Segment.
         let usage = filter.gearID.map { id in Dictionary(grouping: ledger.filter { $0.gearID == id }, by: \.activityID) }
