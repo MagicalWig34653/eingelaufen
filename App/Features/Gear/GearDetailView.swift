@@ -13,6 +13,9 @@ struct GearDetailView: View {
     @Query(sort: \ActivityEntity.startAt, order: .reverse) private var activities: [ActivityEntity]
     @State private var showRename = false
     @State private var newName = ""
+    @State private var showPrice = false
+    @State private var priceText = ""
+    @Query private var maintenanceEvents: [MaintenanceEventEntity]
     @State private var confirmArchive = false
     @State private var confirmDelete = false
     @State private var showAddActivity = false
@@ -29,6 +32,7 @@ struct GearDetailView: View {
         self.gearID = gearID
         _rows = Query(filter: #Predicate { $0.id == gearID })
         _summaries = Query(filter: #Predicate { $0.gearID == gearID })
+        _maintenanceEvents = Query(filter: #Predicate { $0.gearID == gearID })
         _ledger = Query(filter: #Predicate { $0.gearID == gearID })
         _mounted = Query(filter: #Predicate { $0.childGearID == gearID && $0.endedAt == nil })
         _childInstallations = Query(filter: #Predicate { $0.parentGearID == gearID && $0.endedAt == nil })
@@ -88,6 +92,7 @@ struct GearDetailView: View {
                         .accessibilityIdentifier("sinceInstallation")
                 }
             }
+            costSection(gear, usage: usage)
             ComponentsSection(gearID: gearID, isArchived: status == .archived, sheet: $componentSheet)
             MaintenanceSection(gearID: gearID, isArchived: status == .archived,
                                components: childInstallations.compactMap { c in allGear.first { $0.id == c.childGearID }.map { (id: $0.id, name: $0.name) } },
@@ -98,6 +103,11 @@ struct GearDetailView: View {
                     .accessibilityIdentifier("detailAddActivity")
                 Button("Umbenennen", systemImage: "pencil") { newName = gear.name; showRename = true }
                     .accessibilityIdentifier("detailRename")
+                Button("Kaufpreis", systemImage: "eurosign.circle") {
+                    priceText = gear.purchasePriceMinor.map { CostText.plainAmount($0) } ?? ""
+                    showPrice = true
+                }
+                .accessibilityIdentifier("detailPurchasePrice")
                 statusActions(gear, status)
                 Button("Löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     .accessibilityIdentifier("detailDelete")
@@ -123,6 +133,15 @@ struct GearDetailView: View {
             Button("Speichern") { Task { await model.run(.renameGear(id: gearID, name: newName)) } }
             Button("Abbrechen", role: .cancel) {}
         }
+        .alert("Kaufpreis", isPresented: $showPrice) {
+            TextField("Betrag in € (leer = nicht erfasst)", text: $priceText).keyboardType(.decimalPad)
+            Button("Speichern") {
+                if let minor = CostText.parseAmount(priceText) {
+                    Task { await model.run(.setPurchasePrice(id: gearID, minor: minor)) }
+                }
+            }
+            Button("Abbrechen", role: .cancel) {}
+        }
         .confirmationDialog("„\(gear.name)“ archivieren?", isPresented: $confirmArchive, titleVisibility: .visible) {
             Button("Archivieren", role: .destructive) {
                 Task { if await model.run(.setGearStatus(id: gearID, status: .archived, effectiveAt: Date())) != nil { dismiss() } }
@@ -146,6 +165,27 @@ struct GearDetailView: View {
             case .replace(let id): ComponentActionSheet(mode: .replace, componentID: id)
             case .move(let id): ComponentActionSheet(mode: .move, componentID: id)
             case .unmount(let id): ComponentActionSheet(mode: .unmount, componentID: id)
+            }
+        }
+    }
+
+    /// Kosten dieses Gegenstands (SPEC 8.5); ohne jeden Betrag keine Zeile, nur der Weg zum Kaufpreis oben bei den Aktionen.
+    @ViewBuilder
+    private func costSection(_ gear: GearEntity, usage: UsageSummary) -> some View {
+        let result = CostSummary.run(gear: [gear.value], maintenance: maintenanceEvents.map(\.value),
+                                     distances: [gearID: usage.distanceMeters])
+        if let row = result.rows.first {
+            Section("Kosten") {
+                LabeledContent("Gesamt", value: CostText.money(row.totalMinor)).accessibilityIdentifier("detailCostTotal")
+                if let p = row.purchaseMinor {
+                    LabeledContent("Kaufpreis", value: CostText.money(p)).accessibilityIdentifier("detailPurchaseValue")
+                }
+                if let m = row.maintenanceMinor { LabeledContent("Wartung", value: CostText.money(m)) }
+                Text(CostText.perKilometer(row.perKilometer)).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("detailCostPerKm")
+                if row.isPurchasePriceMissing {
+                    Text("Ohne Kaufpreis gerechnet.").font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
     }

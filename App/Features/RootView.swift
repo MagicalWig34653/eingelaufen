@@ -38,6 +38,7 @@ struct MainTabs: View {
                     OverviewView(showSettings: $showSettings)
                         .navigationDestination(for: GearRoute.self) { GearDetailView(gearID: $0.id) }
                         .navigationDestination(for: InboxRoute.self) { _ in InboxView() }
+                        .navigationDestination(for: CostRoute.self) { _ in CostView() }
                 }
             }
             Tab("Ausrüstung", systemImage: "figure.outdoor.cycle", value: AppTab.gear) {

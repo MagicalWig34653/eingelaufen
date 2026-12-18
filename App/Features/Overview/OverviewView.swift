@@ -50,6 +50,10 @@ struct OverviewView: View {
                     Section("Status") {
                         LabeledContent("Ausrüstung", value: "\(activeGear.count)")
                         LabeledContent("Aktivitäten", value: "\(activities.count)")
+                        NavigationLink(value: CostRoute()) {
+                            Label("Kosten", systemImage: "eurosign.circle").frame(minHeight: 44, alignment: .leading)
+                        }
+                        .accessibilityIdentifier("costsLink")
                     }
                     if !hints.isEmpty {
                         Section {
