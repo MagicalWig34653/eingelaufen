@@ -122,11 +122,31 @@ enum TestMigrationPlan: SchemaMigrationPlan {
         #expect(before == after)
     }
 
-    @Test func productionPlanHasV1AndV2AndOpensAnOnDiskStoreTwice() throws {
+    @Test func productionPlanHasV1V2V3AndOpensAnOnDiskStoreTwice() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("prod-\(UUID().uuidString).store")
         defer { for suffix in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: url.path + suffix) } }
-        #expect(GearMigrationPlan.schemas.count == 2)
+        #expect(GearMigrationPlan.schemas.count == 3)
         _ = try Stores.makeContainer(inMemory: false, url: url)
         _ = try Stores.makeContainer(inMemory: false, url: url)
+    }
+
+    @Test("M9.2: Bestand aus SchemaV2 (Build 1–6) öffnet mit V3, Kaufpreis ist leer, dann speicherbar")
+    func v2StoreMigratesToV3WithoutPrice() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("v2-prod-\(UUID().uuidString).store")
+        defer { for suffix in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: url.path + suffix) } }
+        let gearID = UUID()
+        do {
+            let c = try ModelContainer(for: Schema(versionedSchema: SchemaV2.self), configurations: ModelConfiguration(url: url))
+            let ctx = ModelContext(c)
+            ctx.insert(SchemaV1.GearEntity(GearItem(id: gearID, name: "Altes Rad", createdAt: t0, category: .cycling)))
+            try ctx.save()
+        }
+        let p = PersistenceActor(modelContainer: try Stores.makeContainer(inMemory: false, url: url))
+        let before = try #require(try await p.dataset().gear.first)
+        #expect(before.id == gearID)
+        #expect(before.name == "Altes Rad")
+        #expect(before.purchasePriceMinor == nil)
+        _ = try await p.apply(.setPurchasePrice(id: gearID, minor: 50_000), now: t0)
+        #expect(try await p.dataset().gear.first?.purchasePriceMinor == 50_000)
     }
 }

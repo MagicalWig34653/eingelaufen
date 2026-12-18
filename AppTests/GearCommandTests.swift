@@ -68,6 +68,24 @@ import Testing
         }
     }
 
+    @Test func purchasePriceIsStoredClearedAndRejectsNegative() async throws {
+        let p = try makePersistence()
+        let g = GearItem(name: "Rad", createdAt: t0, category: .cycling)
+        _ = try await p.apply(.createGear(g), now: t0)
+        _ = try await p.apply(.setPurchasePrice(id: g.id, minor: 129_900), now: day(1))
+        #expect(try await p.dataset().gear.first?.purchasePriceMinor == 129_900)
+        _ = try await p.apply(.setPurchasePrice(id: g.id, minor: 0), now: day(2))
+        #expect(try await p.dataset().gear.first?.purchasePriceMinor == 0, "0 ist ein erfasster Preis")
+        _ = try await p.apply(.setPurchasePrice(id: g.id, minor: nil), now: day(3))
+        #expect(try await p.dataset().gear.first?.purchasePriceMinor == nil)
+        await #expect(throws: PersistenceError.invalidAmount) {
+            _ = try await p.apply(.setPurchasePrice(id: g.id, minor: -1), now: t0)
+        }
+        await #expect(throws: PersistenceError.gearNotFound(id(99))) {
+            _ = try await p.apply(.setPurchasePrice(id: id(99), minor: 1), now: t0)
+        }
+    }
+
     @Test func archivingKeepsGearAndHistoryAndIsReversible() async throws {
         let p = try makePersistence()
         let g = GearItem(name: "Alte Schuhe", createdAt: t0, category: .running)
