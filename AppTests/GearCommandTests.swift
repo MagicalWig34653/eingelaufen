@@ -81,8 +81,9 @@ import Testing
         await #expect(throws: PersistenceError.invalidAmount) {
             _ = try await p.apply(.setPurchasePrice(id: g.id, minor: -1), now: t0)
         }
-        await #expect(throws: PersistenceError.gearNotFound(id(99))) {
-            _ = try await p.apply(.setPurchasePrice(id: id(99), minor: 1), now: t0)
+        let missing = UUID(uuidString: "00000000-0000-0000-0000-000000000063")!
+        await #expect(throws: PersistenceError.gearNotFound(missing)) {
+            _ = try await p.apply(.setPurchasePrice(id: missing, minor: 1), now: t0)
         }
     }
 

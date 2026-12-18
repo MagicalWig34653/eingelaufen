@@ -12,6 +12,7 @@ enum PersistenceError: Error, Equatable {
     case activityAlreadyExists(UUID)
     case invalidDuration
     case invalidDistance
+    case invalidAmount
     case startsInFuture
     case component(ComponentPlanError)
     case maintenance(MaintenanceEntryError)
@@ -49,6 +50,8 @@ struct ManualActivityInput: Sendable, Equatable {
 enum GearCommand: Sendable {
     case createGear(GearItem)
     case renameGear(id: UUID, name: String)
+    /// Kaufpreis in Cent; `nil` löscht ihn (M9.2).
+    case setPurchasePrice(id: UUID, minor: Int?)
     case setGearStatus(id: UUID, status: GearStatus, effectiveAt: Date)
     case addManualActivity(ManualActivityInput)
     case completeOnboarding(OnboardingChoice)
@@ -272,6 +275,7 @@ actor PersistenceActor {
         switch command {
         case .createGear(let item): try createGear(item, now: now)
         case .renameGear(let id, let name): try renameGear(id, name, now: now)
+        case .setPurchasePrice(let id, let minor): try setPurchasePrice(id, minor, now: now)
         case .setGearStatus(let id, let status, let effectiveAt): try setStatus(id, status, effectiveAt: effectiveAt, now: now)
         case .addManualActivity(let input): try addManualActivity(input, now: now)
         case .completeOnboarding(let choice): try completeOnboarding(choice, now: now)
@@ -322,6 +326,14 @@ actor PersistenceActor {
         guard !name.isEmpty else { throw PersistenceError.emptyName }
         guard let row = try gear(id) else { throw PersistenceError.gearNotFound(id) }
         row.name = name
+        try enqueue(.gearChanged, [id], now: now)
+        return CommandOutcome(gearID: id)
+    }
+
+    private func setPurchasePrice(_ id: UUID, _ minor: Int?, now: Date) throws -> CommandOutcome {
+        if let minor, minor < 0 { throw PersistenceError.invalidAmount }
+        guard let row = try gear(id) else { throw PersistenceError.gearNotFound(id) }
+        row.purchasePriceMinor = minor
         try enqueue(.gearChanged, [id], now: now)
         return CommandOutcome(gearID: id)
     }

@@ -226,6 +226,7 @@ final class AppModel {
         case .gearAlreadyExists, .activityAlreadyExists: "Dieser Eintrag existiert bereits."
         case .invalidDuration: "Die Dauer muss größer als 0 sein."
         case .invalidDistance: "Die Distanz darf nicht negativ sein."
+        case .invalidAmount: "Der Betrag darf nicht negativ sein."
         case .startsInFuture: "Der Beginn darf nicht in der Zukunft liegen."
         case .component(let reason): Self.message(for: reason)
         case .maintenance(let reason): Self.message(for: reason)

@@ -494,7 +494,7 @@ enum SchemaV1: VersionedSchema {
     }
 }
 
-typealias GearEntity = SchemaV1.GearEntity
+typealias GearEntity = SchemaV3.GearEntity
 typealias GearStatusChangeEntity = SchemaV1.GearStatusChangeEntity
 typealias InstallationEntity = SchemaV1.InstallationEntity
 typealias GearPresetEntity = SchemaV1.GearPresetEntity
@@ -514,16 +514,20 @@ typealias GearUsageSummaryEntity = SchemaV1.GearUsageSummaryEntity
 typealias OutboxEntity = SchemaV1.OutboxEntity
 
 enum GearMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self] }
     /// V1 → V2 (M6, M8): Einstellungen für Benachrichtigungen, `ActivityEntity.removedByUser`; nur neue Attribute (leichtgewichtig).
     /// Die Testmigration V1 → V1_1 liegt im Testziel (SPEC 14.2).
-    static var stages: [MigrationStage] { [.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self)] }
+    /// V2 → V3 (M9.2): `GearEntity.purchasePriceMinor`, ebenfalls nur ein neues optionales Attribut.
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self),
+         .lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)]
+    }
 }
 
 enum Stores {
     /// `url == nil` und `inMemory == false`: Standardablage der App (Application Support).
     static func makeContainer(inMemory: Bool, url: URL? = nil) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: SchemaV2.self)
+        let schema = Schema(versionedSchema: SchemaV3.self)
         let configuration: ModelConfiguration
         if inMemory {
             configuration = ModelConfiguration("Eingelaufen", schema: schema, isStoredInMemoryOnly: true)
