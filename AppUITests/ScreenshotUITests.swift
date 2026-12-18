@@ -279,4 +279,26 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.element(id: "historyList").waitForExistence(timeout: 8))
         shot(app, "\(tag)-m9-6-zurueckgesetzt")
     }
+
+    /// M9.2: Kostenansicht, Kosten im Detail, Kaufpreis eintragen (hell/dunkel/XXL stellt der Aufrufer ein).
+    @MainActor
+    func testCostScreens() {
+        let tag = ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] ?? "light"
+        let app = launch("costs")
+        app.tapRevealed(app.buttons["costsLink"])
+        XCTAssertTrue(app.element(id: "costsList").waitForExistence(timeout: 10))
+        shot(app, "\(tag)-m92-1-kosten")
+        app.swipeUp()
+        shot(app, "\(tag)-m92-2-kosten-weiter")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.buttons["gear.Canyon Endurace"].tapWhenReady()
+        XCTAssertTrue(app.reveal(app.element(id: "detailCostTotal")), "Kosten im Detail")
+        shot(app, "\(tag)-m92-3-detail-kosten")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["gear.Helm"].tapWhenReady()
+        app.tapRevealed(app.buttons["detailPurchasePrice"])
+        XCTAssertTrue(app.alerts["Kaufpreis"].waitForExistence(timeout: 5))
+        shot(app, "\(tag)-m92-4-kaufpreis")
+    }
 }
