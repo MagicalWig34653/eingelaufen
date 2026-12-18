@@ -30,6 +30,9 @@ enum Fixtures {
         case "history":
             try? await persistence.load(history)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
+        case "costs":
+            try? await persistence.load(costs)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
         case "large":
             try? await persistence.load(large)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
@@ -217,6 +220,37 @@ enum Fixtures {
             MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3)),
             MaintenanceEvent(gearID: bike.id, kind: .partReplaced, performedAt: at(day: 6)),
             MaintenanceEvent(gearID: run.id, kind: .cleaned, performedAt: at(day: 9)),
+        ]
+        return d
+    }
+
+    /// Kosten (M9.2): Rennrad 1.299 € + 45 € Wartung mit 100 km (13,44 €/km), montierte Kette ohne Kaufpreis (20 € Wartung),
+    /// Laufschuhe 150 € mit 7,5 km, Radschuhe 80 € mit einer Fahrt ohne Distanz (Kosten/km unvollständig), Helm ganz ohne Kosten.
+    static var costs: GearDataset {
+        let bike = GearItem(name: "Canyon Endurace", createdAt: at(day: 0), category: .cycling, subtype: .roadBike, purchasePriceMinor: 129_900)
+        let chain = GearItem(name: "Kette", createdAt: at(day: 0), category: .cycling)
+        let run = GearItem(name: "Laufschuhe Pegasus", createdAt: at(day: 0), category: .running, subtype: .roadRunning, purchasePriceMinor: 15_000)
+        let shoes = GearItem(name: "Radschuhe", createdAt: at(day: 0), category: .cycling, purchasePriceMinor: 8_000)
+        let helmet = GearItem(name: "Helm", createdAt: at(day: 0), category: .cycling)
+        var d = GearDataset()
+        d.gear = [bike, chain, run, shoes, helmet]
+        d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: 0)) }
+        d.installations = [Installation(parentGearID: bike.id, childGearID: chain.id, startedAt: at(day: 0))]
+        func activity(_ category: SportCategory, day: Double, minutes: Double, km: Double?, gear: [GearItem]) {
+            let a = ActivityRecord(source: .manual, sportType: category.defaultSportType, startAt: at(day: day),
+                                   endAt: at(day: day).addingTimeInterval(minutes * 60),
+                                   distanceMeters: km.map { $0 * 1_000 }, durationSeconds: minutes * 60)
+            d.activities.append(a)
+            d.assignments += gear.map { ActivityGearAssignment(activityID: a.id, gearID: $0.id, origin: .manual, createdAt: at(day: day)) }
+        }
+        activity(.cycling, day: 2, minutes: 95, km: 42.3, gear: [bike])
+        activity(.cycling, day: 4, minutes: 120, km: 57.7, gear: [bike])
+        activity(.running, day: 5, minutes: 40, km: 7.5, gear: [run])
+        activity(.cycling, day: 6, minutes: 50, km: nil, gear: [shoes])
+        d.maintenanceEvents = [
+            MaintenanceEvent(gearID: bike.id, kind: .repaired, performedAt: at(day: 3), costMinor: 4_500),
+            MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3), costMinor: 2_000),
+            MaintenanceEvent(gearID: helmet.id, kind: .inspected, performedAt: at(day: 3)),
         ]
         return d
     }

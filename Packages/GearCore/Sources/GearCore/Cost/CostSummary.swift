@@ -38,6 +38,13 @@ public struct CostResult: Equatable, Sendable {
 
 public enum CostSummary {
     public static func run(gear: [GearItem], maintenance: [MaintenanceEvent], usage: UsageQuery) -> CostResult {
+        run(gear: gear, maintenance: maintenance,
+            distances: Dictionary(gear.map { ($0.id, usage.lifetime(of: $0.id).distanceMeters) }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    /// Mit schon berechneten Lebensdistanzen (die App liest sie aus den gespeicherten Summen, ohne das Ledger zu laden).
+    /// Ein Gegenstand ohne Eintrag gilt als „keine Daten“.
+    public static func run(gear: [GearItem], maintenance: [MaintenanceEvent], distances: [UUID: Metric<Double>]) -> CostResult {
         let events = Dictionary(grouping: maintenance, by: \.gearID)
         var result = CostResult()
         for item in gear {
@@ -48,7 +55,7 @@ public enum CostSummary {
                 continue
             }
             let total = (item.purchasePriceMinor ?? 0) + (maintenanceSum ?? 0)
-            let distance = usage.lifetime(of: item.id).distanceMeters
+            let distance = distances[item.id] ?? .noData
             result.rows.append(GearCost(gearID: item.id, purchaseMinor: item.purchasePriceMinor,
                                         maintenanceMinor: maintenanceSum, totalMinor: total,
                                         distanceMeters: distance, perKilometer: perKilometer(total, distance)))
