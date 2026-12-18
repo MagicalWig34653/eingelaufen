@@ -50,8 +50,14 @@ struct OverviewView: View {
                     Section("Status") {
                         LabeledContent("Ausrüstung", value: "\(activeGear.count)")
                         LabeledContent("Aktivitäten", value: "\(activities.count)")
+                    }
+                    Section {
                         NavigationLink(value: CostRoute()) {
-                            Label("Kosten", systemImage: "eurosign.circle").frame(minHeight: 44, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label("Kosten", systemImage: "eurosign.circle").font(.body.weight(.semibold))
+                                Text("Gesamtkosten und Kosten pro km").font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .frame(minHeight: 44, alignment: .leading)
                         }
                         .accessibilityIdentifier("costsLink")
                     }

@@ -280,16 +280,30 @@ final class ScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-m9-6-zurueckgesetzt")
     }
 
-    /// M9.2: Kostenansicht, Kosten im Detail, Kaufpreis eintragen (hell/dunkel/XXL stellt der Aufrufer ein).
+    /// M9.2: Übersicht mit Einstieg, Kostenansicht (Teile beim Rad, Distanz unvollständig), Filter, Leerzustand, Detail,
+    /// Kaufpreis und Fehlermeldung (hell/dunkel/XXL stellt der Aufrufer ein).
     @MainActor
     func testCostScreens() {
         let tag = ProcessInfo.processInfo.environment["SCREENSHOT_TAG"] ?? "light"
         let app = launch("costs")
-        app.tapRevealed(app.buttons["costsLink"])
+        XCTAssertTrue(app.reveal(app.buttons["costsLink"]))
+        shot(app, "\(tag)-m92-0-uebersicht")
+        app.buttons["costsLink"].tap()
         XCTAssertTrue(app.element(id: "costsList").waitForExistence(timeout: 10))
         shot(app, "\(tag)-m92-1-kosten")
         app.swipeUp()
         shot(app, "\(tag)-m92-2-kosten-weiter")
+        app.swipeDown()
+        app.buttons["costSport"].tapWhenReady()
+        app.buttons["Laufen"].tapWhenReady()
+        XCTAssertTrue(app.buttons["costRow.Laufschuhe Pegasus"].waitForExistence(timeout: 8))
+        shot(app, "\(tag)-m92-5-filter-laufen")
+        app.buttons["costSport"].tapWhenReady()
+        app.buttons["Alle Sportarten"].tapWhenReady()
+        app.buttons["costPeriod"].tapWhenReady()
+        app.buttons["Letzte 7 Tage"].tapWhenReady()
+        XCTAssertTrue(app.buttons["costFilterReset"].waitForExistence(timeout: 8))
+        shot(app, "\(tag)-m92-6-leer-im-zeitraum")
         app.navigationBars.buttons.firstMatch.tap()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Canyon Endurace"].tapWhenReady()
@@ -298,7 +312,13 @@ final class ScreenshotUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["gear.Helm"].tapWhenReady()
         app.tapRevealed(app.buttons["detailPurchasePrice"])
-        XCTAssertTrue(app.alerts["Kaufpreis"].waitForExistence(timeout: 5))
+        let alert = app.alerts["Kaufpreis"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
         shot(app, "\(tag)-m92-4-kaufpreis")
+        alert.textFields.firstMatch.tap()
+        alert.textFields.firstMatch.typeText("1,2,3")
+        alert.buttons["Speichern"].tap()
+        XCTAssertTrue(app.alerts["Hinweis"].waitForExistence(timeout: 5))
+        shot(app, "\(tag)-m92-7-fehlermeldung")
     }
 }

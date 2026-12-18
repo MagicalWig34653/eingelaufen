@@ -28,8 +28,9 @@ final class CostUITests: XCTestCase {
         XCTAssertTrue(plain(app.element(id: "costsTotal").label).contains("1.594,00 €"), "Summe aller Kosten: \(app.element(id: "costsTotal").label)")
 
         let bike = label(app, "Canyon Endurace")
-        XCTAssertTrue(bike.contains("1.344,00 €"), bike)
-        XCTAssertTrue(bike.contains("13,44 € pro km"), bike)
+        XCTAssertTrue(bike.contains("1.364,00 €"), "Rad samt Kette: \(bike)")
+        XCTAssertTrue(bike.contains("Teile 20,00 €"), bike)
+        XCTAssertTrue(bike.contains("13,64 € pro km"), bike)
 
         let run = label(app, "Laufschuhe Pegasus")
         XCTAssertTrue(run.contains("20,00 € pro km"), run)
@@ -37,15 +38,60 @@ final class CostUITests: XCTestCase {
         let shoes = label(app, "Radschuhe")
         XCTAssertTrue(shoes.contains("80,00 €"), shoes)
         XCTAssertFalse(shoes.contains("€ pro km"), "Keine Zahl ohne vollständige Distanz: \(shoes)")
-        XCTAssertTrue(shoes.contains("keine Distanz"), shoes)
+        XCTAssertTrue(shoes.contains("Distanz unvollständig"), shoes)
 
         let chain = label(app, "Kette")
+        XCTAssertTrue(chain.contains("Teil von Canyon Endurace"), "Die Kette gehört zum Rad: \(chain)")
         XCTAssertTrue(chain.contains("ohne Kaufpreis"), chain)
         XCTAssertTrue(chain.contains("0,20 € pro km"), chain)
 
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["1 Gegenstand ohne Kosten"].waitForExistence(timeout: 5), "Helm hat keine Kosten")
         XCTAssertFalse(app.buttons["costRow.Helm"].exists)
+    }
+
+    func testSportAndPeriodFiltersChangeTheSums() {
+        let app = openCosts()
+        app.buttons["costSport"].tapWhenReady()
+        app.buttons["Laufen"].tapWhenReady()
+        XCTAssertTrue(app.buttons["costRow.Laufschuhe Pegasus"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["costRow.Canyon Endurace"].waitForNonExistence(timeout: 5), "Räder sind ausgeblendet")
+        XCTAssertTrue(plain(app.element(id: "costsTotal").label).contains("150,00 €"), app.element(id: "costsTotal").label)
+
+        app.buttons["costSport"].tapWhenReady()
+        app.buttons["Alle Sportarten"].tapWhenReady()
+        app.buttons["costPeriod"].tapWhenReady()
+        app.buttons["Letzte 7 Tage"].tapWhenReady()
+        // Alle Kosten der Testdaten liegen im November: im Zeitraum bleibt nichts, mit Weg zurück.
+        XCTAssertTrue(app.buttons["costFilterReset"].waitForExistence(timeout: 8), "Leerzustand mit Zurücksetzen")
+        XCTAssertFalse(app.element(id: "costsTotal").exists)
+        app.buttons["costFilterReset"].tap()
+        XCTAssertTrue(plain(app.element(id: "costsTotal").label).contains("1.594,00 €"))
+    }
+
+    func testPartCostsAreIncludedInTheBikeDetail() {
+        let app = launch("costs")
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.buttons["gear.Canyon Endurace"].tapWhenReady()
+        XCTAssertTrue(app.reveal(app.element(id: "detailCostTotal")))
+        let total = plain(app.element(id: "detailCostTotal").label)
+        XCTAssertTrue(total.contains("1.364,00 €"), "Gesamt samt Teilen: \(total)")
+        XCTAssertTrue(app.element(id: "detailCostTotal").label.contains("mit Teilen"), total)
+        XCTAssertTrue(plain(app.element(id: "detailCostParts").label).contains("20,00 €"))
+    }
+
+    func testInvalidPurchasePriceShowsAMessage() {
+        let app = launch("costs")
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.buttons["gear.Helm"].tapWhenReady()
+        app.tapRevealed(app.buttons["detailPurchasePrice"])
+        let alert = app.alerts["Kaufpreis"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.textFields.firstMatch.tap()
+        alert.textFields.firstMatch.typeText("1,2,3")
+        alert.buttons["Speichern"].tap()
+        XCTAssertTrue(app.alerts["Hinweis"].waitForExistence(timeout: 5), "Ungültiger Betrag braucht eine Meldung")
+        XCTAssertTrue(app.alerts["Hinweis"].staticTexts["Bitte gib einen Betrag wie 129,90 ein."].exists)
     }
 
     func testEnteringAPurchasePriceAddsTheGearToTheCostView() {

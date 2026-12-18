@@ -225,7 +225,7 @@ enum Fixtures {
     }
 
     /// Kosten (M9.2): Rennrad 1.299 € + 45 € Wartung mit 100 km (13,44 €/km), montierte Kette ohne Kaufpreis (20 € Wartung),
-    /// Laufschuhe 150 € mit 7,5 km, Radschuhe 80 € mit einer Fahrt ohne Distanz (Kosten/km unvollständig), Helm ganz ohne Kosten.
+    /// Laufschuhe 150 € mit 7,5 km, Radschuhe 80 € mit einer Fahrt ohne und einer mit 20 km (Distanz unvollständig, keine Kosten/km), Helm ganz ohne Kosten.
     static var costs: GearDataset {
         let bike = GearItem(name: "Canyon Endurace", createdAt: at(day: 0), category: .cycling, subtype: .roadBike, purchasePriceMinor: 129_900)
         let chain = GearItem(name: "Kette", createdAt: at(day: 0), category: .cycling)
@@ -247,6 +247,7 @@ enum Fixtures {
         activity(.cycling, day: 4, minutes: 120, km: 57.7, gear: [bike])
         activity(.running, day: 5, minutes: 40, km: 7.5, gear: [run])
         activity(.cycling, day: 6, minutes: 50, km: nil, gear: [shoes])
+        activity(.cycling, day: 7, minutes: 30, km: 20, gear: [shoes])
         d.maintenanceEvents = [
             MaintenanceEvent(gearID: bike.id, kind: .repaired, performedAt: at(day: 3), costMinor: 4_500),
             MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3), costMinor: 2_000),

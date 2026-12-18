@@ -32,7 +32,6 @@ struct GearDetailView: View {
         self.gearID = gearID
         _rows = Query(filter: #Predicate { $0.id == gearID })
         _summaries = Query(filter: #Predicate { $0.gearID == gearID })
-        _maintenanceEvents = Query(filter: #Predicate { $0.gearID == gearID })
         _ledger = Query(filter: #Predicate { $0.gearID == gearID })
         _mounted = Query(filter: #Predicate { $0.childGearID == gearID && $0.endedAt == nil })
         _childInstallations = Query(filter: #Predicate { $0.parentGearID == gearID && $0.endedAt == nil })
@@ -138,6 +137,8 @@ struct GearDetailView: View {
             Button("Speichern") {
                 if let minor = CostText.parseAmount(priceText) {
                     Task { await model.run(.setPurchasePrice(id: gearID, minor: minor)) }
+                } else {
+                    model.errorMessage = CostText.invalidAmount
                 }
             }
             Button("Abbrechen", role: .cancel) {}
@@ -169,19 +170,23 @@ struct GearDetailView: View {
         }
     }
 
-    /// Kosten dieses Gegenstands (SPEC 8.5); ohne jeden Betrag keine Zeile, nur der Weg zum Kaufpreis oben bei den Aktionen.
+    /// Kosten dieses Gegenstands samt seiner Teile (SPEC 8.5); ohne jeden Betrag keine Zeile, der Weg zum Kaufpreis steht bei den Aktionen.
     @ViewBuilder
     private func costSection(_ gear: GearEntity, usage: UsageSummary) -> some View {
-        let result = CostSummary.run(gear: [gear.value], maintenance: maintenanceEvents.map(\.value),
-                                     distances: [gearID: usage.distanceMeters])
-        if let row = result.rows.first {
+        let result = CostSummary.run(gear: allGear.map(\.value), maintenance: maintenanceEvents.map(\.value),
+                                     installations: allInstallations.map(\.value), distances: [gearID: usage.distanceMeters])
+        if let row = result.row(for: gearID) {
             Section("Kosten") {
-                LabeledContent("Gesamt", value: CostText.money(row.totalMinor)).accessibilityIdentifier("detailCostTotal")
+                LabeledContent(row.componentsMinor == nil ? "Gesamt" : "Gesamt mit Teilen", value: CostText.money(row.grandTotalMinor))
+                    .accessibilityIdentifier("detailCostTotal")
                 if let p = row.purchaseMinor {
                     LabeledContent("Kaufpreis", value: CostText.money(p)).accessibilityIdentifier("detailPurchaseValue")
                 }
                 if let m = row.maintenanceMinor { LabeledContent("Wartung", value: CostText.money(m)) }
-                Text(CostText.perKilometer(row.perKilometer)).foregroundStyle(.secondary)
+                if let c = row.componentsMinor {
+                    LabeledContent("Teile", value: CostText.money(c)).accessibilityIdentifier("detailCostParts")
+                }
+                LabeledContent("Kosten pro km", value: CostText.perKilometerValue(row.perKilometer))
                     .accessibilityIdentifier("detailCostPerKm")
                 if row.isPurchasePriceMissing {
                     Text("Ohne Kaufpreis gerechnet.").font(.footnote).foregroundStyle(.secondary)
