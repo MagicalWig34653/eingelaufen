@@ -98,4 +98,81 @@ struct CostSummaryTests {
         let old = try JSONSerialization.data(withJSONObject: json)
         #expect(try JSONDecoder().decode(GearItem.self, from: old).purchasePriceMinor == nil)
     }
+
+    // MARK: Teile, Zeitraum, Sportart (Abnahme 18.12.)
+
+    private var utc: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }
+
+    @Test func mountedPartsCountTowardsTheirParentWithoutDoubleCounting() throws {
+        let gear = [GearItem(id: bike, name: "Rad", category: .cycling, purchasePriceMinor: 100_000),
+                    GearItem(id: chain, name: "Kette", category: .cycling)]
+        let r = CostSummary.run(gear: gear, maintenance: [cost(1, chain, 3_000)],
+                                installations: [mount(chain, in: bike, from: day(0))],
+                                distances: [bike: .measured(100_000, isComplete: true),
+                                            chain: .measured(100_000, isComplete: true)])
+        #expect(r.rows.map(\.gearID) == [bike], "Die Kette steht unter dem Rad, nicht daneben")
+        let row = try #require(r.rows.first)
+        #expect(row.totalMinor == 100_000)
+        #expect(row.componentsMinor == 3_000)
+        #expect(row.grandTotalMinor == 103_000)
+        #expect(row.components.map(\.gearID) == [chain])
+        #expect(row.components.first?.totalMinor == 3_000)
+        #expect(row.perKilometer == .value(minorPerKilometer: 1_030), "Kosten/km mit Teilen")
+        #expect(r.totalMinor == 103_000)
+        #expect(r.row(for: chain)?.totalMinor == 3_000)
+    }
+
+    @Test func parentWithoutOwnAmountsIsShownWhenAPartHasCosts() throws {
+        let gear = [GearItem(id: bike, name: "Rad", category: .cycling), GearItem(id: chain, name: "Kette", category: .cycling)]
+        let r = CostSummary.run(gear: gear, maintenance: [cost(1, chain, 3_000)],
+                                installations: [mount(chain, in: bike, from: day(0))], distances: [:])
+        let row = try #require(r.rows.first)
+        #expect(r.rows.map(\.gearID) == [bike])
+        #expect(row.totalMinor == nil, "Eigene Kosten fehlen, nie 0")
+        #expect(row.grandTotalMinor == 3_000)
+    }
+
+    @Test func periodCountsOnlyMaintenanceInsideAndLeavesOutPurchaseWithoutDate() throws {
+        let gear = [GearItem(id: bike, name: "Rad", category: .cycling, purchasePriceMinor: 100_000)]
+        let events = [cost(1, bike, 5_000, at: day(5)), cost(2, bike, 2_000, at: day(40))]
+        let all = CostSummary.run(gear: gear, maintenance: events, distances: [:], now: day(45), calendar: utc)
+        #expect(all.rows.first?.grandTotalMinor == 107_000)
+        let month = CostSummary.run(CostFilter(period: .last30Days), gear: gear, maintenance: events, distances: [:],
+                                    now: day(45), calendar: utc)
+        let row = try #require(month.rows.first)
+        #expect(row.maintenanceMinor == 2_000)
+        #expect(row.purchaseMinor == nil)
+        #expect(row.isPurchaseOutsidePeriod, "Kaufpreis ohne Kaufdatum zählt nicht in einen Zeitraum")
+        #expect(!row.isPurchasePriceMissing)
+        #expect(month.totalMinor == 2_000)
+    }
+
+    @Test func purchaseWithDateInsidePeriodCounts() throws {
+        let gear = [GearItem(id: bike, name: "Rad", purchaseDate: day(40), category: .cycling, purchasePriceMinor: 100_000)]
+        let month = CostSummary.run(CostFilter(period: .last30Days), gear: gear, maintenance: [], distances: [:],
+                                    now: day(45), calendar: utc)
+        #expect(month.rows.first?.purchaseMinor == 100_000)
+    }
+
+    @Test func periodDistancesSumOnlyLedgerEntriesInsideThePeriod() {
+        let ledger = LedgerBuilder.build(LedgerInput(
+            activities: [ride1, ride2], segments: [], assignments: [assign(ride1, bike), assign(ride2, bike)],
+            installations: [])).entries
+        // ride1 am Tag 10 (40 km), ride2 am Tag 20 (60 km); Zeitraum 30 Tage bis Tag 45 beginnt an Tag 16.
+        let d = CostSummary.distances(ledger: ledger, period: .last30Days, now: day(45), calendar: utc)
+        #expect(d[bike] == .measured(60_000, isComplete: true))
+        #expect(CostSummary.distances(ledger: ledger, period: .all, now: day(45), calendar: utc)[bike] == .measured(100_000, isComplete: true))
+    }
+
+    @Test func categoryFilterKeepsOnlyThatSport() {
+        let gear = [GearItem(id: bike, name: "Rad", category: .cycling, purchasePriceMinor: 100_000),
+                    GearItem(id: shoes, name: "Schuhe", category: .running, purchasePriceMinor: 12_000)]
+        let r = CostSummary.run(CostFilter(category: .running), gear: gear, maintenance: [], distances: [:])
+        #expect(r.rows.map(\.gearID) == [shoes])
+        #expect(r.totalMinor == 12_000)
+    }
 }
