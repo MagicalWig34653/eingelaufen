@@ -27,6 +27,13 @@ public struct IntervalStatus: Equatable, Sendable {
     public var value: Metric<Double>
     public var state: RuleState
 
+    public init(rule: MaintenanceRule, baseline: IntervalBaseline, value: Metric<Double>, state: RuleState) {
+        self.rule = rule
+        self.baseline = baseline
+        self.value = value
+        self.state = state
+    }
+
     /// Anteil am Intervall (1 = erreicht); `nil`, wenn kein Wert vorliegt.
     public var fractionUsed: Double? {
         guard rule.intervalValue > 0 else { return nil }

@@ -17,8 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 XCODE = Path(subprocess.check_output(["xcode-select", "-p"], text=True).strip()).parent
-# Von Lino gewählt (25.11.2026): A „Profil“. Die App nutzt eine unveränderte Kopie dieses Entwurfs.
-CHOSEN = ROOT / "1-profil" / "Profil.icon"
+# Chosen by Lino (22.12.2026): draft 5 "Bahn-E". The app uses an unchanged copy of it.
+CHOSEN = ROOT / "5-bahn" / "Bahn.icon"
 RESOURCES = ROOT.parents[1] / "App" / "Resources"
 ICTOOL = XCODE / "Applications/Icon Composer.app/Contents/Executables/ictool"
 APPEARANCES = ["Default", "Dark", "TintedLight", "TintedDark", "ClearLight", "ClearDark"]
@@ -139,7 +139,7 @@ def files(icon):
 def check_app_icon():
     adopted = RESOURCES / "AppIcon.icon"
     check(adopted.is_dir() and files(adopted) == files(CHOSEN),
-          "App/Resources/AppIcon.icon entspricht nicht dem gewählten Entwurf 1-profil")
+          "App/Resources/AppIcon.icon entspricht nicht dem gewählten Entwurf 5-bahn")
     check(not (RESOURCES / "Assets.xcassets" / "AppIcon.appiconset").exists(),
           "altes AppIcon.appiconset liegt noch im Projekt")
 

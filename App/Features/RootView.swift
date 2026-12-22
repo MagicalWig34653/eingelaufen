@@ -33,18 +33,18 @@ struct MainTabs: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("Übersicht", systemImage: "square.grid.2x2", value: AppTab.overview) {
+            Tab("Übersicht", image: "TabOverview", value: AppTab.overview) {
                 NavigationStack(path: $overviewPath) {
-                    OverviewView(showSettings: $showSettings)
+                    OverviewView(showSettings: $showSettings) { overviewPath.append(GearRoute(id: $0)) }
                         .navigationDestination(for: GearRoute.self) { GearDetailView(gearID: $0.id) }
                         .navigationDestination(for: InboxRoute.self) { _ in InboxView() }
                         .navigationDestination(for: CostRoute.self) { _ in CostView() }
                 }
             }
-            Tab("Ausrüstung", systemImage: "figure.outdoor.cycle", value: AppTab.gear) {
+            Tab("Ausrüstung", image: "TabGear", value: AppTab.gear) {
                 NavigationStack { GearListView(showSettings: $showSettings).navigationDestination(for: GearRoute.self) { GearDetailView(gearID: $0.id) } }
             }
-            Tab("Verlauf", systemImage: "clock.arrow.circlepath", value: AppTab.history) {
+            Tab("Verlauf", image: "TabHistory", value: AppTab.history) {
                 NavigationStack {
                     HistoryView(showSettings: $showSettings)
                         .navigationDestination(for: GearRoute.self) { GearDetailView(gearID: $0.id) }

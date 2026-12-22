@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "srgb:0.05882,0.52157,0.46667,1.00000",
-          "srgb:0.01176,0.23529,0.21569,1.00000"
+          "srgb:1.00000,0.96471,0.90980,1.00000",
+          "srgb:0.94902,0.88627,0.77647,1.00000"
         ],
         "orientation": {
           "start": {
@@ -22,8 +22,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "srgb:0.05490,0.18039,0.16863,1.00000",
-          "srgb:0.01569,0.06275,0.05882,1.00000"
+          "srgb:0.13725,0.10196,0.07843,1.00000",
+          "srgb:0.04314,0.03137,0.02353,1.00000"
         ],
         "orientation": {
           "start": {
@@ -41,8 +41,8 @@
       "appearance": "tinted",
       "value": {
         "linear-gradient": [
-          "srgb:0.16471,0.16471,0.16471,1.00000",
-          "srgb:0.04706,0.04706,0.04706,1.00000"
+          "srgb:0.14902,0.14902,0.14902,1.00000",
+          "srgb:0.03922,0.03922,0.03922,1.00000"
         ],
         "orientation": {
           "start": {
@@ -61,58 +61,58 @@
     {
       "layers": [
         {
-          "name": "verschleiss",
-          "image-name": "verschleiss.svg",
-          "glass": false,
+          "name": "stand",
+          "image-name": "stand.svg",
+          "glass": true,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,0.77255,0.23922,1.00000"
+                "solid": "srgb:0.05882,0.41961,0.38039,1.00000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:1.00000,0.77255,0.23922,1.00000"
+                "solid": "srgb:0.29804,0.79608,0.72157,1.00000"
               }
             },
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.54118,0.54118,0.54118,1.00000"
+                "solid": "srgb:0.70588,0.70588,0.70588,1.00000"
               }
             }
           ]
         },
         {
-          "name": "profil",
-          "image-name": "profil.svg",
+          "name": "spur",
+          "image-name": "spur.svg",
           "glass": false,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:0.04706,0.37255,0.34118,1.00000"
+                "solid": "srgb:1.00000,0.94510,0.86275,1.00000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.07059,0.25098,0.23137,1.00000"
+                "solid": "srgb:0.16471,0.07843,0.05098,1.00000"
               }
             },
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.14902,0.14902,0.14902,1.00000"
+                "solid": "srgb:0.20000,0.20000,0.20000,1.00000"
               }
             }
           ]
         }
       ],
-      "specular": false,
+      "specular": true,
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.0
+        "opacity": 0.4
       },
       "translucency": {
         "enabled": false,
@@ -122,19 +122,19 @@
     {
       "layers": [
         {
-          "name": "sohle",
-          "image-name": "sohle.svg",
+          "name": "bahn",
+          "image-name": "bahn.svg",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+                "solid": "srgb:0.83137,0.31373,0.17255,1.00000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.49804,0.89020,0.82353,1.00000"
+                "solid": "srgb:0.94118,0.43922,0.29020,1.00000"
               }
             },
             {

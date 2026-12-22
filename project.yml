@@ -35,6 +35,8 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Headline face "Anybody" (SIL OFL, licence file next to the font in the bundle).
+        UIAppFonts: [Anybody.ttf]
         CFBundleURLTypes:
           - CFBundleURLName: de.linolaske.eingelaufen
             CFBundleURLSchemes: [eingelaufen]

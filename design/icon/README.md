@@ -1,6 +1,6 @@
 # App-Icon: Entwürfe
 
-Stand 26.11.2026. **A „Profil“ ist das App-Icon** (Linos Wahl vom 25.11.): `App/Resources/AppIcon.icon`.
+Stand 23.12.2026. **Entwurf 5 „Bahn-E“ ist das App-Icon** (Linos Wahl vom 22.12., neues Design): `App/Resources/AppIcon.icon`.
 Übersicht aller Entwürfe: [`uebersicht.png`](uebersicht.png) (Stand der Auswahl, unten das damalige Icon).
 
 | Ordner | Idee | Stärke | Schwäche (aus den Kleingrößen) |
@@ -30,7 +30,7 @@ Türkis der App und ist bis 29 pt klar. Wer maximale Lesbarkeit in klein will, n
   `ictool` rendert alle Darstellungen und Größen, Mindestkontrast bei 20 pt, Entwürfe unterscheiden sich, Tafeln vorhanden.
 
 ## Übernahme (26.11.2026)
-- `App/Resources/AppIcon.icon` ist eine unveränderte Kopie von `1-profil/Profil.icon`; `pruefe.py` wird rot, wenn beide
+- `App/Resources/AppIcon.icon` ist eine unveränderte Kopie von `5-bahn/Bahn.icon` (bis 22.12.: `1-profil`); `pruefe.py` wird rot, wenn beide
   auseinanderlaufen. Änderungen also in `build.py`, dann neu erzeugen und kopieren.
 - `ASSETCATALOG_COMPILER_APPICON_NAME` bleibt `AppIcon`; `AppIcon.appiconset` und `scripts/make-icon.swift` sind entfernt.
   Das Deployment Target ist iOS 26, ein Ersatzbild für ältere Systeme ist nicht nötig.
