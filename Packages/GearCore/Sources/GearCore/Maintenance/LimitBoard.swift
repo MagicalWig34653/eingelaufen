@@ -43,3 +43,11 @@ public enum LimitBoard {
 
     public static func needingCheck(_ standings: [LimitStanding]) -> Int { standings.filter { $0.state >= .dueSoon }.count }
 }
+
+public extension LimitBoard {
+    /// The lane of a gear on a choice card: its own limit or the most urgent one of the parts mounted on it.
+    static func standing(of gearID: UUID, parts: [UUID], in reports: [GearMaintenanceReport]) -> LimitStanding? {
+        let ids = Set(parts).union([gearID])
+        return ranked(reports.filter { ids.contains($0.gearID) }).first
+    }
+}
