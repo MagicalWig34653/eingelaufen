@@ -11,6 +11,9 @@
 ## Neues Design (seit 23.12.2026, Karte BCDD7EF9)
 Teil 1 steht: Farben (`App/Design/Theme.swift`), Schrift Anybody (OFL, `App/Resources/Fonts`), Bahn (`Track.swift`), Relief-Bilder (`Relief.swift`), Übersicht, App-Icon „Bahn-E“, Build 7. Rechenlogik `GearCore/Maintenance/LimitBoard.swift`. Vorführbestand `-UITestFixture design`. Offen: die übrigen Ansichten.
 
+## Neues Design 2 (23.12.2026, Karte 056EFDDF): gebaut, noch nicht fertig geprüft
+Ausrüstungsliste, Detail-, Schuh- und Radseite im Bahn-Design (lokal committet, nicht gepusht). App-Tests (137 + 8) und `GearDesignUITests.testListShoeAndBikePages` grün **vor** den letzten drei Korrekturen (Radbild `GearArt`, Titelgröße bei großer Schrift, „gefahren“); diese sind noch nicht gebaut. Offen: bauen, volle UI-Suite, Bilder neu, Push, CI, TestFlight. Grund: keine freien Plätze für schwere Läufe.
+
 ## Was steht
 | Bereich | Stand |
 |---|---|
