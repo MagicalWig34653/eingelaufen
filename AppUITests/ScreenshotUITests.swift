@@ -211,7 +211,7 @@ final class ScreenshotUITests: XCTestCase {
 
         // Nach dem Export lokal umbenennen: die Vorschau zeigt dann einen abweichenden Eintrag.
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
-        app.buttons["gear.Tennisschläger"].tapWhenReady()
+        app.tapRevealed(app.buttons["gear.Tennisschläger"])
         app.tapMore("detailRename")
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
