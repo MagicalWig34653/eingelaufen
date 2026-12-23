@@ -11,8 +11,11 @@
 ## Neues Design (seit 23.12.2026, Karte BCDD7EF9)
 Teil 1 steht: Farben (`App/Design/Theme.swift`), Schrift Anybody (OFL, `App/Resources/Fonts`), Bahn (`Track.swift`), Relief-Bilder (`Relief.swift`), Übersicht, App-Icon „Bahn-E“, Build 7. Rechenlogik `GearCore/Maintenance/LimitBoard.swift`. Vorführbestand `-UITestFixture design`. Offen: die übrigen Ansichten.
 
-## Neues Design 2 (23.12.2026, Karte 056EFDDF): gebaut, noch nicht fertig geprüft
-Ausrüstungsliste, Detail-, Schuh- und Radseite im Bahn-Design (lokal committet, nicht gepusht). App-Tests (137 + 8) und `GearDesignUITests.testListShoeAndBikePages` grün **vor** den letzten drei Korrekturen (Radbild `GearArt`, Titelgröße bei großer Schrift, „gefahren“); diese sind noch nicht gebaut. Offen: bauen, volle UI-Suite, Bilder neu, Push, CI, TestFlight. Grund: keine freien Plätze für schwere Läufe.
+## „Geprüft“ fragt nach der nächsten Prüfung (23.12.2026, Karte C17F13FB): gebaut, nicht zusammengeführt
+Zweig `brain/next-check-distance` (auf Design 2). Blatt „Geprüft“ mit „Nächste Prüfung in … km“; Bahn und Profil zählen ab Beginn des Teils (SPEC 8.1). Keine Speicher-Migration. Offen: Zusammenführen mit `brain/design-integration-056efddf` (Konflikte nur in `Localizable.xcstrings` und `entscheidungen.md`); Profil zeigt laut Vorlage Orange erst ab 86 % je Stollen; TestFlight nicht angefasst.
+
+## Neues Design 2 (23.12.2026, Karte 056EFDDF): gebaut und auf GitHub geprüft, TestFlight offen
+Ausrüstungsliste, Detail-, Schuh- und Radseite im Bahn-Design, Zweig `brain/new-design-gear-056efddf`. Geprüft auf GitHubs Macs (Stand `20f93dc`): Kern und App-Tests grün, 85 UI-Tests, 77 grün. 3 der 8 roten beim gezielten Nachlauf grün; 5 bleiben rot wie auf `main` in derselben Umgebung (4 Mitteilungstests, `ResponsivenessUITests.testNoHangWithLargeStock`). Bilder hell, dunkel, größte Schrift angesehen. Offen: mit „Design 3“ (Karte C5DDFD99, ebenfalls geändert: `Localizable.xcstrings`, `entscheidungen.md`) zusammenführen und daraus einen TestFlight-Build machen (Build 8 ist dort vergeben); Schuh- und Radzeichnungen aus Karte CAAF3035/92CE56D8 statt Relief.
 
 ## Was steht
 | Bereich | Stand |
