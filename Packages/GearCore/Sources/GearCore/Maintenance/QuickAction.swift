@@ -19,12 +19,12 @@ public enum QuickAction: String, CaseIterable, Sendable {
         }
     }
 
-    /// `true`: ein Tipp speichert sofort, ohne Formular (SPEC S07). Messen braucht einen Wert, Frei eine Bezeichnung,
-    /// Teilewechsel läuft über den Komponentenablauf.
+    /// `true`: one tap saves without a form (SPEC S07). A check asks for the next distance, a measurement needs a value,
+    /// a custom entry a name, and a part change runs through the component flow.
     public var savesImmediately: Bool {
         switch self {
-        case .cleaned, .lubricated, .inspected, .repaired: true
-        case .wearMeasured, .partChange, .custom: false
+        case .cleaned, .lubricated, .repaired: true
+        case .inspected, .wearMeasured, .partChange, .custom: false
         }
     }
 }
@@ -36,6 +36,24 @@ public enum MaintenanceEntryError: Error, Equatable, Sendable {
 public enum MaintenanceEntry {
     /// Toleranz für Uhrenabweichung; „später heute“ ist keine Wartung, die schon stattgefunden hat.
     private static let clockTolerance: TimeInterval = 300
+
+    /// Rules to store after a check with "next check in `distanceMeters`": every distance check rule of the gear takes
+    /// that step (and is switched on); without one, a new rule. Empty for a distance that is not a positive number.
+    public static func nextCheckRules(gearID: UUID, distanceMeters: Double, rules: [MaintenanceRule],
+                                      newRuleID: UUID) -> [MaintenanceRule] {
+        guard distanceMeters.isFinite, distanceMeters > 0 else { return [] }
+        let own = rules.filter { $0.gearID == gearID && $0.kind == .inspected && $0.metric == .distance }
+        guard !own.isEmpty else {
+            return [MaintenanceRule(id: newRuleID, gearID: gearID, kind: .inspected, metric: .distance, intervalValue: distanceMeters)]
+        }
+        return own.map { rule in
+            var next = rule
+            next.intervalValue = distanceMeters
+            next.warningLeadValue = rule.warningLeadValue.map { min($0, distanceMeters) }
+            next.enabled = true
+            return next
+        }
+    }
 
     /// Prüft die Eingaben und erzeugt das Ereignis. Datum = `now`, wenn nicht angegeben. Fehlende Werte bleiben `nil`.
     public static func make(kind: MaintenanceKind, gearID: UUID, performedAt: Date?, now: Date,

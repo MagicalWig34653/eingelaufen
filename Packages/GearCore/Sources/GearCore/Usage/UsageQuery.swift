@@ -73,6 +73,21 @@ public struct UsageQuery: Sendable {
         return .value(Self.summarize(inWindow))
     }
 
+    /// Known usage up to and including `date`, the counterpart of `sinceMaintenance`; missing values add nothing.
+    /// Calendar age is not usage and yields 0.
+    func usage(of gearID: UUID, through date: Date, metric: UsageMetricKind) -> Double {
+        let summary = Self.summarize((entriesByGear[gearID] ?? []).filter { $0.occurredAt <= date })
+        let value: Metric<Double>
+        switch metric {
+        case .distance: value = summary.distanceMeters
+        case .duration: value = summary.durationSeconds
+        case .uses: return Double(summary.uses)
+        case .calendarAge: return 0
+        }
+        if case let .measured(v, _) = value { return v }
+        return 0
+    }
+
     /// Kalenderalter in vollen Tagen. Ab Kaufdatum gemessen, sonst ab erster Montage/Nutzung als Schätzung gekennzeichnet.
     public func calendarAgeDays(of gearID: UUID, now: Date) -> Metric<Int> {
         func days(from start: Date) -> Int { max(0, Int(now.timeIntervalSince(start) / 86_400)) }
