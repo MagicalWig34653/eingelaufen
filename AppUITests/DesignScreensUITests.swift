@@ -43,6 +43,14 @@ final class DesignScreensUITests: XCTestCase {
         shot(app, "\(tag)-settings-3")
     }
 
+    /// Checked on the pictures of light and dark. The choice card is one element of relief, lane and name, so its
+    /// contrast is measured across the drawing (the name is `Theme.text` on the panel). The Health footer shows all
+    /// three lines and is still reported as cut off.
+    private static let falsePositives: [(XCUIAccessibilityAuditType, String)] = [
+        (.contrast, "Trailschuhe"),
+        (.textClipped, "Eingelaufen liest nur Trainings"),
+    ]
+
     /// Cut-off text and weak contrast of anything fully on screen fail the run. Everything else is printed (`AUDIT`
     /// lines): "Dynamic Type partially unsupported" comes from the size caps on headlines and buttons, on purpose.
     /// Contrast without an element or of rows under the translucent bars measures the blur, not the text.
@@ -59,7 +67,10 @@ final class DesignScreensUITests: XCTestCase {
                     let frame = issue.element?.frame
                     print("AUDIT \(screen): \(issue.compactDescription) | \(issue.element?.label ?? "-") | \(frame.map { "\($0)" } ?? "-")")
                     let counts = issue.auditType == .textClipped || issue.auditType == .contrast
-                    return !(counts && frame.map(visible.contains) == true)
+                    let known = Self.falsePositives.contains { type, label in
+                        issue.auditType == type && issue.element?.label.hasPrefix(label) == true
+                    }
+                    return !(counts && !known && frame.map(visible.contains) == true)
                 }
                 return
             } catch {
