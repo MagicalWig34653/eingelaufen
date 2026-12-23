@@ -14,6 +14,7 @@ Teil 3 (Karte C5DDFD99): Zuordnung, Verlauf (Filter-Chips, Zeitraum und Ausrüst
 
 ## Neues Design 2 (23.12.2026, Karte 056EFDDF): gebaut und auf GitHub geprüft, TestFlight offen
 Ausrüstungsliste, Detail-, Schuh- und Radseite im Bahn-Design, Zweig `brain/new-design-gear-056efddf`. Geprüft auf GitHubs Macs (Stand `20f93dc`): Kern und App-Tests grün, 85 UI-Tests, 77 grün. 3 der 8 roten beim gezielten Nachlauf grün; 5 bleiben rot wie auf `main` in derselben Umgebung (4 Mitteilungstests, `ResponsivenessUITests.testNoHangWithLargeStock`). Bilder hell, dunkel, größte Schrift angesehen. Offen: mit „Design 3“ (Karte C5DDFD99, ebenfalls geändert: `Localizable.xcstrings`, `entscheidungen.md`) zusammenführen und daraus einen TestFlight-Build machen (Build 8 ist dort vergeben); Schuh- und Radzeichnungen aus Karte CAAF3035/92CE56D8 statt Relief.
+**Zusammenführung mit Design 3** (Zweig `brain/design-integration-056efddf`, Stand `6638b11`): auf GitHubs Macs 231 App- und UI-Tests, 226 grün; rot nur 3 `NotificationUITests`, `testNotificationScreens` und `testNoHangWithLargeStock` (auch ohne diese Änderungen rot, Ausnahme beim Brain angefragt). Kern grün. Vor dem Merge nach `main` muss Design 3 abgenommen sein; TestFlight-Build offen.
 
 ## Was steht
 | Bereich | Stand |
