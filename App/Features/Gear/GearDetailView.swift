@@ -162,7 +162,9 @@ struct GearDetailView: View {
             Text("Die Ausrüstung wird ausgeblendet, nicht gelöscht. Ihr Verlauf bleibt erhalten.")
         }
         .sheet(isPresented: $showAddActivity) { ManualActivityView(preselectedGearID: gearID) }
-        .sheet(item: $maintenanceForm) { MaintenanceFormView(gearID: gearID, kind: $0.kind) }
+        .sheet(item: $maintenanceForm) { form in
+            if form.kind == .inspected { InspectionSheet(gearID: gearID) } else { MaintenanceFormView(gearID: gearID, kind: form.kind) }
+        }
         .sheet(item: $ruleSheet) { RuleFormView(gearID: gearID, editing: $0.rule) }
         .confirmationDialog("Teil wechseln", isPresented: $partDialog, titleVisibility: .visible) {
             Button("Teil einbauen") { componentSheet = .add }
@@ -211,9 +213,8 @@ struct GearDetailView: View {
             let status = LimitTexts.status(standing)
             var value: String?, limit: String?
             if case let .interval(i) = standing.source {
-                if case let .measured(v, _) = i.value { value = LimitTexts.amount(v, i.rule.metric) }
-                if case let .estimate(v, _) = i.value { value = LimitTexts.amount(v, i.rule.metric) }
-                let amount = LimitTexts.amount(i.rule.intervalValue, i.rule.metric)
+                value = i.total.map { LimitTexts.amount($0, i.rule.metric) }
+                let amount = LimitTexts.amount(i.target, i.rule.metric)
                 limit = i.rule.kind == .lubricated ? String(localized: "Schmieren alle \(amount)") : String(localized: "Prüfen bei \(amount)")
             }
             return AnyView(VStack(alignment: .leading, spacing: 8) {

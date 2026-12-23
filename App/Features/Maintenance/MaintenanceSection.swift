@@ -109,9 +109,10 @@ struct MaintenanceSection: View {
 
     private func perform(_ action: QuickAction) {
         switch action {
-        case .cleaned, .lubricated, .inspected, .repaired:
+        case .cleaned, .lubricated, .repaired:
             // Ein Tipp speichert sofort, ohne Formular (SPEC S07).
             Task { await model.run(.recordMaintenance(MaintenanceInput(gearID: gearID, kind: action.kinds[0]))) }
+        case .inspected: form = MaintenanceFormKind(kind: .inspected)
         case .wearMeasured: form = MaintenanceFormKind(kind: .wearMeasured)
         case .custom: form = MaintenanceFormKind(kind: .custom)
         case .partChange: partDialog = true
