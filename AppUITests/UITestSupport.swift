@@ -116,6 +116,14 @@ extension XCUIApplication {
         start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
+    /// The actions of the detail page sit in the "Mehr" menu of its navigation bar.
+    func openMore() { buttons["detailMore"].firstMatch.tapWhenReady() }
+
+    func tapMore(_ id: String) {
+        openMore()
+        buttons[id].firstMatch.tapWhenReady()
+    }
+
     func tapRevealed(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(reveal(element), "Element fehlt: \(element)", file: file, line: line)
         element.tap()

@@ -54,9 +54,10 @@ enum Fixtures {
         }
         let blue = item("Blaue Laufschuhe", .running, .roadRunning), trail = item("Trailschuhe", .running, .trailRunning)
         let bike = item("Rennrad", .cycling, .roadBike)
+        let boots = item("Alte Wanderschuhe", .walkingHiking, .hiking)
         let chain = item("Kette", .cycling, nil), tire = item("Hinterreifen", .cycling, nil), cassette = item("Kassette", .cycling, nil)
         var d = GearDataset()
-        d.gear = [blue, trail, bike, chain, tire, cassette]
+        d.gear = [blue, trail, boots, bike, chain, tire, cassette]
         d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: 0)) }
         d.installations = [chain, tire, cassette].map { Installation(parentGearID: bike.id, childGearID: $0.id, startedAt: at(day: 0)) }
         for (day, km, gear, sport) in [(2.0, 2_808.0, bike, SportCategory.cycling), (4, 312, bike, .cycling),

@@ -69,4 +69,29 @@ final class DesignTests: XCTestCase {
         XCTAssertEqual(LimitTexts.status(standing(730_000, .due, kind: .inspected, baseline: .sinceTracking)),
                        "Prüfen, 30 km über deiner Grenze")
     }
+
+    private func standing(ratio: Double, state: RuleState, value: Double, limit: Double, kind: MaintenanceKind = .inspected) -> LimitStanding {
+        let rule = MaintenanceRule(gearID: UUID(), kind: kind, metric: .distance, intervalValue: limit)
+        let status = IntervalStatus(rule: rule, baseline: .sinceTracking, value: .measured(value, isComplete: true), state: state)
+        return LimitStanding(gearID: rule.gearID, ratio: ratio, state: state, source: .interval(status))
+    }
+
+    func testPartTileSaysWhatIsLeftOrWhatToDo() {
+        XCTAssertEqual(LimitTexts.short(standing(ratio: 0.5, state: .belowInterval, value: 350_000, limit: 700_000)), "in 350 km")
+        XCTAssertEqual(LimitTexts.short(standing(ratio: 1.1, state: .due, value: 770_000, limit: 700_000)), "Prüfen")
+        XCTAssertEqual(LimitTexts.short(standing(ratio: 1, state: .due, value: 312_000, limit: 300_000, kind: .lubricated)), "Schmieren")
+        XCTAssertEqual(LimitTexts.short(nil), "Nicht beurteilbar")
+    }
+
+    /// A bike card never reads as fine while a part cannot be judged (T-09).
+    func testBikeCardCountsDueAndUnjudgeableParts() {
+        let due = standing(ratio: 1, state: .due, value: 1, limit: 1)
+        let fine = standing(ratio: 0.2, state: .belowInterval, value: 1, limit: 5)
+        XCTAssertEqual(LimitTexts.parts([]), "Noch keine Teile")
+        XCTAssertEqual(LimitTexts.parts([due, fine, nil]), "1 Teil prüfen")
+        XCTAssertEqual(LimitTexts.parts([due, due]), "2 Teile prüfen")
+        XCTAssertEqual(LimitTexts.parts([fine, fine]), "2 Teile, kein Hinweis fällig")
+        XCTAssertEqual(LimitTexts.parts([fine, nil]), "2 Teile, 1 nicht beurteilbar")
+        XCTAssertEqual(LimitTexts.parts([nil]), "Nicht beurteilbar")
+    }
 }

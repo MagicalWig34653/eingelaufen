@@ -9,7 +9,7 @@ final class DataUITests: XCTestCase {
         let app = launch("basic")
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Tennisschläger"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailDelete"])
+        app.tapMore("detailDelete")
         app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.tapWhenReady()   // Bestätigungsdialog (Aktionsblatt)
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8), "Zurück in der Liste")
         XCTAssertFalse(app.buttons["gear.Tennisschläger"].exists)
@@ -88,7 +88,7 @@ final class DataUITests: XCTestCase {
         // Nach dem Export ein Teil löschen: Ersetzen brächte es zurück, Abbrechen nicht.
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Tennisschläger"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailDelete"])
+        app.tapMore("detailDelete")
         app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["gear.Tennisschläger"].exists)

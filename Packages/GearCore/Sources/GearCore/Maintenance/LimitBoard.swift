@@ -13,6 +13,13 @@ public struct LimitStanding: Equatable, Sendable {
     public var ratio: Double
     public var state: RuleState
     public var source: Source
+
+    public init(gearID: UUID, ratio: Double, state: RuleState, source: Source) {
+        self.gearID = gearID
+        self.ratio = ratio
+        self.state = state
+        self.source = source
+    }
 }
 
 public extension GearMaintenanceReport {

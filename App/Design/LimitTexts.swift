@@ -54,6 +54,38 @@ enum LimitTexts {
         }
     }
 
+    /// Short form on a part tile: what to do, or how much is left of the own limit.
+    static func short(_ standing: LimitStanding?) -> String {
+        guard let standing else { return String(localized: "Nicht beurteilbar") }
+        guard case let .interval(interval) = standing.source else {
+            return standing.state == .due ? String(localized: "Prüfen") : String(localized: "Kein Hinweis fällig")
+        }
+        if standing.state == .due {
+            return interval.rule.kind == .lubricated ? String(localized: "Schmieren") : String(localized: "Prüfen")
+        }
+        switch interval.value {
+        case .noData: return String(localized: "Nicht beurteilbar")
+        case let .measured(value, complete):
+            let left = String(localized: "in \(amount(max(0, interval.rule.intervalValue - value), interval.rule.metric))")
+            return complete ? left : left + " " + String(localized: "(unvollständig)")
+        case let .estimate(value, _):
+            let left = String(localized: "in \(amount(max(0, interval.rule.intervalValue - value), interval.rule.metric))")
+            return left + " " + String(localized: "(Schätzung)")
+        }
+    }
+
+    /// Line under a bike: how many parts ask for a check, and never "fine" while one cannot be judged (T-09).
+    static func parts(_ standings: [LimitStanding?]) -> String {
+        let count = standings.count
+        if count == 0 { return String(localized: "Noch keine Teile") }
+        let due = standings.compactMap { $0 }.filter { $0.state >= .dueSoon }.count
+        if due > 0 { return due == 1 ? String(localized: "1 Teil prüfen") : String(localized: "\(due) Teile prüfen") }
+        let unknown = standings.filter { $0 == nil }.count
+        if unknown == count { return String(localized: "Nicht beurteilbar") }
+        if unknown > 0 { return String(localized: "\(count) Teile, \(unknown) nicht beurteilbar") }
+        return count == 1 ? String(localized: "1 Teil, kein Hinweis fällig") : String(localized: "\(count) Teile, kein Hinweis fällig")
+    }
+
     static func amount(_ value: Double, _ metric: UsageMetricKind) -> String {
         switch metric {
         case .distance: DisplayNames.lengthText(value)

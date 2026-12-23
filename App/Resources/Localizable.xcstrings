@@ -1,6 +1,17 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "%@ gefahren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gefahren"
+          }
+        }
+      }
+    },
     "Neue Aktivität": {
       "localizations": {
         "de": {
@@ -3022,6 +3033,292 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Bahnen"
+          }
+        }
+      }
+    },
+    "in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %@"
+          }
+        }
+      }
+    },
+    "Prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen"
+          }
+        }
+      }
+    },
+    "Schmieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmieren"
+          }
+        }
+      }
+    },
+    "Noch keine Teile": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Teile"
+          }
+        }
+      }
+    },
+    "1 Teil prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Teil prüfen"
+          }
+        }
+      }
+    },
+    "%lld Teile prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Teile prüfen"
+          }
+        }
+      }
+    },
+    "%lld Teile, %lld nicht beurteilbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Teile, %2$lld nicht beurteilbar"
+          }
+        }
+      }
+    },
+    "1 Teil, kein Hinweis fällig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Teil, kein Hinweis fällig"
+          }
+        }
+      }
+    },
+    "%lld Teile, kein Hinweis fällig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Teile, kein Hinweis fällig"
+          }
+        }
+      }
+    },
+    "Noch nicht verwendet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht verwendet"
+          }
+        }
+      }
+    },
+    "Schmieren alle %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmieren alle %@"
+          }
+        }
+      }
+    },
+    "Prüfen bei %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen bei %@"
+          }
+        }
+      }
+    },
+    "Für deine Grenze fehlen noch Daten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für deine Grenze fehlen noch Daten."
+          }
+        }
+      }
+    },
+    "Ohne Grenze können wir nichts sagen. Leg fest, nach wie vielen Kilometern du prüfen willst.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Grenze können wir nichts sagen. Leg fest, nach wie vielen Kilometern du prüfen willst."
+          }
+        }
+      }
+    },
+    "Grenze festlegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grenze festlegen"
+          }
+        }
+      }
+    },
+    "Teil wechseln": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teil wechseln"
+          }
+        }
+      }
+    },
+    "Teil hinzufügen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teil hinzufügen"
+          }
+        }
+      }
+    },
+    "Teile": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teile"
+          }
+        }
+      }
+    },
+    "Frühere Teile": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frühere Teile"
+          }
+        }
+      }
+    },
+    "Das ist in Ordnung, alles ist optional.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist in Ordnung, alles ist optional."
+          }
+        }
+      }
+    },
+    "seit %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seit %@"
+          }
+        }
+      }
+    },
+    "Zuletzt unterwegs": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt unterwegs"
+          }
+        }
+      }
+    },
+    "Nutzung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzung"
+          }
+        }
+      }
+    },
+    "Mehr": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        }
+      }
+    },
+    "Unbekannt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannt"
+          }
+        }
+      }
+    },
+    "Regel hinzufügen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel hinzufügen"
           }
         }
       }

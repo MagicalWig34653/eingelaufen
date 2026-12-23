@@ -116,7 +116,7 @@ final class HistoryUITests: XCTestCase {
         let app = openHistory()
         choose(app, "filterGear", "Laufschuhe Pegasus")
         row(app, "maintenanceRow.cleaned").tapWhenReady()
-        app.tapRevealed(app.buttons["detailDelete"])
+        app.tapMore("detailDelete")
         app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.tapWhenReady()
         XCTAssertTrue(row(app, "activityRow.Canyon Endurace").waitForExistence(timeout: 8),
                       "Der Verlauf zeigt wieder alles statt eines Filters auf Gelöschtes")

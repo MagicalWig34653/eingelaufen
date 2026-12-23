@@ -75,7 +75,7 @@ struct OverviewView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("overviewHeadline")
                 if lanes.isEmpty {
-                    card {
+                    Card {
                         Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst.")
                             .foregroundStyle(Theme.muted)
                             .padding(.vertical, 13)
@@ -89,8 +89,8 @@ struct OverviewView: View {
                 }
                 if openAssignments > 0 { inboxCard(openAssignments) }
                 if !lanes.isEmpty {
-                    sectionTitle("Als Nächstes prüfen")
-                    card {
+                    SectionTitle("Als Nächstes prüfen")
+                    Card {
                         ForEach(Array(lanes.enumerated()), id: \.element.id) { index, entry in
                             if index > 0 { Divider() }
                             NavigationLink(value: GearRoute(id: entry.id)) { row(entry, number: index + 1) }
@@ -103,8 +103,8 @@ struct OverviewView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 if !recentGear.isEmpty {
-                    sectionTitle("Zuletzt verwendet")
-                    card {
+                    SectionTitle("Zuletzt verwendet")
+                    Card {
                         ForEach(Array(recentGear.enumerated()), id: \.element.id) { index, g in
                             if index > 0 { Divider() }
                             NavigationLink(value: GearRoute(id: g.id)) { disclosure { GearRow(gear: g) } }
@@ -113,10 +113,10 @@ struct OverviewView: View {
                     }
                 }
                 if let last = activities.first {
-                    sectionTitle("Letzte Aktivität")
-                    card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
+                    SectionTitle("Letzte Aktivität")
+                    Card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
                 }
-                card {
+                Card {
                     NavigationLink(value: CostRoute()) {
                         disclosure {
                             VStack(alignment: .leading, spacing: 2) {
@@ -138,13 +138,6 @@ struct OverviewView: View {
 
     // MARK: Parts
 
-    private func card(@ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0, content: content)
-            .padding(.horizontal, 15)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.cardRadius))
-    }
-
     private func disclosure(@ViewBuilder _ content: () -> some View) -> some View {
         HStack(spacing: 8) {
             content()
@@ -154,13 +147,6 @@ struct OverviewView: View {
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())
-    }
-
-    private func sectionTitle(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .displayFont(18, relativeTo: .title3, maximum: 32)
-            .padding(.top, 12)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private func inboxCard(_ count: Int) -> some View {
