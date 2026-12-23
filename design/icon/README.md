@@ -1,5 +1,8 @@
 # App-Icon: Entwürfe
 
+**Seit 23.12.2026 ist 5 „Bahn-E“ das App-Icon** (flach, ohne Glas und Schatten): `App/Resources/AppIcon.icon` ist die Kopie von
+`5-bahn/Bahn.icon`. Der Stand darunter beschreibt die Auswahl vom November.
+
 Stand 26.11.2026. **A „Profil“ ist das App-Icon** (Linos Wahl vom 25.11.): `App/Resources/AppIcon.icon`.
 Übersicht aller Entwürfe: [`uebersicht.png`](uebersicht.png) (Stand der Auswahl, unten das damalige Icon).
 
