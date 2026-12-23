@@ -3025,6 +3025,1469 @@
           }
         }
       }
+    },
+    "picture.shoe.daily": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufschuh Alltag"
+          }
+        }
+      }
+    },
+    "picture.shoe.maxCushion": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufschuh mit viel Dämpfung"
+          }
+        }
+      }
+    },
+    "picture.shoe.racePlate": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wettkampfschuh mit Platte"
+          }
+        }
+      }
+    },
+    "picture.shoe.tempo": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter Tempotrainer"
+          }
+        }
+      }
+    },
+    "picture.shoe.stability": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stabilschuh"
+          }
+        }
+      }
+    },
+    "picture.shoe.barefoot": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barfußschuh"
+          }
+        }
+      }
+    },
+    "picture.shoe.trackSpike": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahn-Spikes"
+          }
+        }
+      }
+    },
+    "picture.shoe.crossSpike": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crosslauf-Spikes"
+          }
+        }
+      }
+    },
+    "picture.shoe.trailLight": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter Trailschuh"
+          }
+        }
+      }
+    },
+    "picture.shoe.trailRugged": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grober Trailschuh"
+          }
+        }
+      }
+    },
+    "picture.shoe.trailHigh": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoher Trailschuh"
+          }
+        }
+      }
+    },
+    "picture.shoe.winter": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winterschuh, wasserdicht"
+          }
+        }
+      }
+    },
+    "picture.shoe.hikingBoot": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wanderstiefel"
+          }
+        }
+      }
+    },
+    "picture.shoe.roadCycling": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radschuh Straße"
+          }
+        }
+      }
+    },
+    "picture.shoe.offroadCycling": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radschuh Gelände"
+          }
+        }
+      }
+    },
+    "picture.shoe.indoor": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallenschuh"
+          }
+        }
+      }
+    },
+    "picture.shoe.cutoutPlate": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit offener Zwischensohle"
+          }
+        }
+      }
+    },
+    "picture.shoe.carbonFrame": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit Rahmen um die Sohle"
+          }
+        }
+      }
+    },
+    "picture.shoe.splitToe": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit geteilter Zehenplatte"
+          }
+        }
+      }
+    },
+    "picture.shoe.rocker": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit starker Wippe"
+          }
+        }
+      }
+    },
+    "picture.shoe.bevelHeel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit abgeschrägter Ferse"
+          }
+        }
+      }
+    },
+    "picture.shoe.flareHeel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit überstehender Ferse"
+          }
+        }
+      }
+    },
+    "picture.shoe.twoStage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit zweistufiger Sohle"
+          }
+        }
+      }
+    },
+    "picture.shoe.airHeel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuh mit Luftspalt in der Ferse"
+          }
+        }
+      }
+    },
+    "picture.bike.road": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rennrad klassisch"
+          }
+        }
+      }
+    },
+    "picture.bike.aero": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rennrad Aero"
+          }
+        }
+      }
+    },
+    "picture.bike.endurance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rennrad Langstrecke"
+          }
+        }
+      }
+    },
+    "picture.bike.climbing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichtes Bergrennrad"
+          }
+        }
+      }
+    },
+    "picture.bike.timeTrial": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitfahrrad"
+          }
+        }
+      }
+    },
+    "picture.bike.triathlon": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triathlonrad ohne Sitzrohr"
+          }
+        }
+      }
+    },
+    "picture.bike.track": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahnrad"
+          }
+        }
+      }
+    },
+    "picture.bike.cyclocross": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyclocrossrad"
+          }
+        }
+      }
+    },
+    "picture.bike.gravel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravelrad"
+          }
+        }
+      }
+    },
+    "picture.bike.gravelSuspension": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravelrad gefedert"
+          }
+        }
+      }
+    },
+    "picture.bike.hardtail": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mountainbike Hardtail"
+          }
+        }
+      }
+    },
+    "picture.bike.trail": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fully Tour"
+          }
+        }
+      }
+    },
+    "picture.bike.enduro": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enduro mit hohem Drehpunkt"
+          }
+        }
+      }
+    },
+    "picture.bike.downhill": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downhillrad"
+          }
+        }
+      }
+    },
+    "picture.bike.bmx": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirt- und BMX-Rad"
+          }
+        }
+      }
+    },
+    "picture.bike.city": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stadtrad Diamant"
+          }
+        }
+      }
+    },
+    "picture.bike.stepThrough": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefeinsteiger"
+          }
+        }
+      }
+    },
+    "picture.bike.electric": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Bike"
+          }
+        }
+      }
+    },
+    "picture.bike.cargo": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lastenrad"
+          }
+        }
+      }
+    },
+    "picture.bike.folding": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltrad"
+          }
+        }
+      }
+    },
+    "picture.bike.recumbent": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liegerad"
+          }
+        }
+      }
+    },
+    "picture.bike.tandem": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tandem"
+          }
+        }
+      }
+    },
+    "picture.part.wheelShallow": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufrad flach"
+          }
+        }
+      }
+    },
+    "picture.part.wheelMid": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufrad mittelhoch"
+          }
+        }
+      }
+    },
+    "picture.part.wheelDeep": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufrad hoch"
+          }
+        }
+      }
+    },
+    "picture.part.wheelDisc": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheibenrad"
+          }
+        }
+      }
+    },
+    "picture.part.wheelTriSpoke": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dreispeichenrad"
+          }
+        }
+      }
+    },
+    "picture.part.wheelFiveSpoke": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fünfspeichenrad"
+          }
+        }
+      }
+    },
+    "picture.part.wheelWavy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufrad mit Wellenfelge"
+          }
+        }
+      }
+    },
+    "picture.part.wheelGravel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravel-Laufrad, breite Felge"
+          }
+        }
+      }
+    },
+    "picture.part.wheelMountain": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MTB-Laufrad"
+          }
+        }
+      }
+    },
+    "picture.part.wheelBrakeTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alu-Laufrad mit Bremsflanke"
+          }
+        }
+      }
+    },
+    "picture.part.wheelDynamo": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufrad mit Nabendynamo"
+          }
+        }
+      }
+    },
+    "picture.part.rimHooked": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felgenprofil mit Haken"
+          }
+        }
+      }
+    },
+    "picture.part.rimHookless": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felgenprofil hakenlos"
+          }
+        }
+      }
+    },
+    "picture.part.rimTubular": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felgenprofil für Schlauchreifen"
+          }
+        }
+      }
+    },
+    "picture.part.hub": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nabe"
+          }
+        }
+      }
+    },
+    "picture.part.bbExternal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tretlager, verschraubte Außenschalen"
+          }
+        }
+      }
+    },
+    "picture.part.bbSquareTaper": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierkant-Patronenlager"
+          }
+        }
+      }
+    },
+    "picture.part.bbPressFit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressfit-Lager"
+          }
+        }
+      }
+    },
+    "picture.part.bbPressIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingepresste Lager ohne Schalen"
+          }
+        }
+      }
+    },
+    "picture.part.bbThreadedPressFit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschraubtes Pressfit"
+          }
+        }
+      }
+    },
+    "picture.part.bbT47": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tretlager T47"
+          }
+        }
+      }
+    },
+    "picture.part.cranksetSingle": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurbel einfach"
+          }
+        }
+      }
+    },
+    "picture.part.cranksetDouble": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurbel zweifach"
+          }
+        }
+      }
+    },
+    "picture.part.cranksetTriple": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurbel dreifach"
+          }
+        }
+      }
+    },
+    "picture.part.cranksetPower": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurbel mit Leistungsmesser"
+          }
+        }
+      }
+    },
+    "picture.part.chainringRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kettenblatt rund"
+          }
+        }
+      }
+    },
+    "picture.part.chainringOval": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kettenblatt oval"
+          }
+        }
+      }
+    },
+    "picture.part.cassetteClose": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kassette eng gestuft"
+          }
+        }
+      }
+    },
+    "picture.part.cassetteWide": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kassette weit gestuft"
+          }
+        }
+      }
+    },
+    "picture.part.sprocket": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einzelritzel"
+          }
+        }
+      }
+    },
+    "picture.part.chain": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kette"
+          }
+        }
+      }
+    },
+    "picture.part.belt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riemen"
+          }
+        }
+      }
+    },
+    "picture.part.derailleurShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltwerk kurz"
+          }
+        }
+      }
+    },
+    "picture.part.derailleurLong": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltwerk lang"
+          }
+        }
+      }
+    },
+    "picture.part.frontDerailleur": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umwerfer"
+          }
+        }
+      }
+    },
+    "picture.part.hubGear": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nabenschaltung"
+          }
+        }
+      }
+    },
+    "picture.part.shifter": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalthebel"
+          }
+        }
+      }
+    },
+    "picture.part.cable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zug mit Hülle"
+          }
+        }
+      }
+    },
+    "picture.part.rotorRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsscheibe rund"
+          }
+        }
+      }
+    },
+    "picture.part.rotorWave": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsscheibe in Wellenform"
+          }
+        }
+      }
+    },
+    "picture.part.caliperTwo": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremssattel, zwei Kolben"
+          }
+        }
+      }
+    },
+    "picture.part.caliperFour": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremssattel, vier Kolben"
+          }
+        }
+      }
+    },
+    "picture.part.rimBrake": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felgenbremse"
+          }
+        }
+      }
+    },
+    "picture.part.vBrake": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V-Brake"
+          }
+        }
+      }
+    },
+    "picture.part.discPad": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsbelag Scheibe"
+          }
+        }
+      }
+    },
+    "picture.part.rimPad": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsbelag Felge"
+          }
+        }
+      }
+    },
+    "picture.part.roadTire": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reifen glatt"
+          }
+        }
+      }
+    },
+    "picture.part.gravelTire": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reifen Gravel"
+          }
+        }
+      }
+    },
+    "picture.part.mountainTire": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reifen MTB grob"
+          }
+        }
+      }
+    },
+    "picture.part.studTire": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winterreifen mit Spikes"
+          }
+        }
+      }
+    },
+    "picture.part.innerTube": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlauch"
+          }
+        }
+      }
+    },
+    "picture.part.sealant": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dichtmilch"
+          }
+        }
+      }
+    },
+    "picture.part.valve": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventil"
+          }
+        }
+      }
+    },
+    "picture.part.roadBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rennlenker"
+          }
+        }
+      }
+    },
+    "picture.part.flaredBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravellenker ausgestellt"
+          }
+        }
+      }
+    },
+    "picture.part.flatBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flachlenker"
+          }
+        }
+      }
+    },
+    "picture.part.aeroBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufleger"
+          }
+        }
+      }
+    },
+    "picture.part.stem": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorbau"
+          }
+        }
+      }
+    },
+    "picture.part.headset": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuersatz"
+          }
+        }
+      }
+    },
+    "picture.part.fork": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Federgabel"
+          }
+        }
+      }
+    },
+    "picture.part.shock": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dämpfer"
+          }
+        }
+      }
+    },
+    "picture.part.saddleLong": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sattel lang"
+          }
+        }
+      }
+    },
+    "picture.part.saddleShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sattel kurz"
+          }
+        }
+      }
+    },
+    "picture.part.seatpost": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sattelstütze starr"
+          }
+        }
+      }
+    },
+    "picture.part.dropper": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sattelstütze absenkbar"
+          }
+        }
+      }
+    },
+    "picture.part.cleat": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuhplatte"
+          }
+        }
+      }
+    },
+    "picture.part.computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radcomputer"
+          }
+        }
+      }
+    },
+    "picture.part.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht"
+          }
+        }
+      }
+    },
+    "picture.part.bottleCage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaschenhalter"
+          }
+        }
+      }
+    },
+    "picture.part.mudguard": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schutzblech"
+          }
+        }
+      }
+    },
+    "picture.part.battery": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku"
+          }
+        }
+      }
+    },
+    "picture.part.barTape": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenkerband"
+          }
+        }
+      }
+    },
+    "picture.part.grips": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Griffe"
+          }
+        }
+      }
+    },
+    "picture.part.brakeShifter": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsschaltgriff"
+          }
+        }
+      }
+    },
+    "picture.part.pedalRoad": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rennrad-Pedal"
+          }
+        }
+      }
+    },
+    "picture.part.pedalMountain": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MTB-Pedal"
+          }
+        }
+      }
+    },
+    "picture.part.pedalPlatform": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plattformpedal"
+          }
+        }
+      }
+    },
+    "pictureGroup.runningShoes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufschuhe"
+          }
+        }
+      }
+    },
+    "pictureGroup.carbonShoes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbonschuhe"
+          }
+        }
+      }
+    },
+    "pictureGroup.otherShoes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Schuhe"
+          }
+        }
+      }
+    },
+    "pictureGroup.bikes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rahmen"
+          }
+        }
+      }
+    },
+    "pictureGroup.wheels": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufräder und Felgen"
+          }
+        }
+      }
+    },
+    "pictureGroup.bottomBrackets": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tretlager"
+          }
+        }
+      }
+    },
+    "pictureGroup.drivetrain": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antrieb"
+          }
+        }
+      }
+    },
+    "pictureGroup.brakes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsen"
+          }
+        }
+      }
+    },
+    "pictureGroup.tires": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reifen"
+          }
+        }
+      }
+    },
+    "pictureGroup.accessories": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cockpit, Sattel, Pedale und Anbau"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
