@@ -142,6 +142,7 @@ final class GearDesignUITests: XCTestCase {
         app.buttons["inspectionCancel"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
+        for _ in 0..<6 { app.swipeDown() } // the list is still scrolled to the boots, the bike sits above
         app.tapRevealed(app.buttons["gear.Rennrad"])
         app.tapRevealed(app.buttons["component.Kassette"])
         XCTAssertTrue(app.reveal(app.buttons["quick.cleaned"]))
