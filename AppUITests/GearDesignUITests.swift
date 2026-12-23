@@ -73,7 +73,15 @@ final class GearDesignUITests: XCTestCase {
         XCTAssertTrue(app.element(id: "detailStanding").waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 2) // reliefs render off the main thread
         shot(app, "\(tag)-shoe-before")
-        app.tapRevealed(app.buttons["quick.inspected"])
+        XCTAssertTrue(app.reveal(app.buttons["quick.cleaned"]))
+        // At large text sizes the button sits beside the screen in the horizontal row: drag the row until it shows.
+        let check = app.buttons["quick.inspected"]
+        let row = app.buttons["quick.cleaned"].frame.midY / app.frame.height
+        for _ in 0..<6 where check.frame.midX > app.frame.width - 40 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: row))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: row)))
+        }
+        check.tap()
         let field = app.textFields["inspectionDistance"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         for _ in 0..<8 { app.buttons["inspectionLess"].tap() }
