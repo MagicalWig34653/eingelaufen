@@ -39,6 +39,53 @@ final class GearDesignUITests: XCTestCase {
         XCTAssertTrue(app.buttons["componentReplace.Kette"].waitForExistence(timeout: 8))
     }
 
+    /// "Geprüft" asks for the next check in km; the page shows it and the distance on the shoe stays (card C17F13FB).
+    @MainActor
+    func testCheckAsksForNextDistanceAndShowsItOnTheShoe() {
+        let app = launch("design")
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.buttons["gear.Blaue Laufschuhe"].tapWhenReady()
+        let standing = app.element(id: "detailStanding")
+        XCTAssertTrue(standing.waitForExistence(timeout: 8))
+        app.tapRevealed(app.buttons["quick.inspected"])
+        let field = app.textFields["inspectionDistance"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "700", "Prefilled with the current step")
+        for _ in 0..<8 { app.buttons["inspectionLess"].tap() }
+        XCTAssertEqual(field.value as? String, "300")
+        XCTAssertEqual(app.staticTexts["inspectionHint"].label, "Dann wieder bei 955 km.")
+        app.buttons["inspectionSave"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        let updated = NSPredicate(format: "label CONTAINS %@", "Prüfen bei 955 km")
+        expectation(for: updated, evaluatedWith: standing)
+        waitForExpectations(timeout: 8)
+        XCTAssertTrue(standing.label.contains("655 km"), standing.label)
+        XCTAssertTrue(standing.label.contains("noch 300 km"), standing.label)
+    }
+
+    /// Pictures for the review (the caller sets appearance and text size via `simctl ui`).
+    @MainActor
+    func testInspectionScreens() {
+        let tag = screenshotTag()
+        let app = launch("design")
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.buttons["gear.Blaue Laufschuhe"].tapWhenReady()
+        XCTAssertTrue(app.element(id: "detailStanding").waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 2) // reliefs render off the main thread
+        shot(app, "\(tag)-shoe-before")
+        app.tapRevealed(app.buttons["quick.inspected"])
+        let field = app.textFields["inspectionDistance"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        for _ in 0..<8 { app.buttons["inspectionLess"].tap() }
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "\(tag)-dialog")
+        app.tapRevealed(app.buttons["inspectionSave"])
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        for _ in 0..<3 { app.swipeDown() }
+        Thread.sleep(forTimeInterval: 2)
+        shot(app, "\(tag)-shoe-after")
+    }
+
     /// Pictures for the review (the caller sets appearance and text size via `simctl ui`).
     @MainActor
     func testGearScreens() {

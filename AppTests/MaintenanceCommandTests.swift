@@ -47,6 +47,31 @@ import Testing
         #expect(try await p.outbox(pendingOnly: false).filter { $0.kind == .maintenanceChanged }.isEmpty)
     }
 
+    @Test func checkWithDistanceRecordsEventAndRuleInOneCommit() async throws {
+        let p = try await setup()
+        _ = try await p.apply(.recordMaintenance(MaintenanceInput(gearID: bike.id, kind: .inspected, nextCheckMeters: 300_000)), now: now)
+        var data = try await p.dataset()
+        #expect(data.maintenanceEvents.map(\.kind) == [.inspected])
+        let rule = try #require(data.maintenanceRules.first)
+        #expect(data.maintenanceRules.count == 1 && rule.kind == .inspected && rule.metric == .distance && rule.intervalValue == 300_000)
+
+        _ = try await p.apply(.recordMaintenance(MaintenanceInput(gearID: bike.id, kind: .inspected, nextCheckMeters: 50_000)), now: now)
+        data = try await p.dataset()
+        #expect(data.maintenanceRules.map(\.id) == [rule.id])
+        #expect(data.maintenanceRules.map(\.intervalValue) == [50_000])
+
+        _ = try await p.apply(.recordMaintenance(MaintenanceInput(gearID: bike.id, kind: .inspected)), now: now)
+        #expect(try await p.dataset().maintenanceRules.map(\.intervalValue) == [50_000])
+    }
+
+    @Test func nonsenseCheckDistanceStoresNothing() async throws {
+        let p = try await setup()
+        await #expect(throws: PersistenceError.invalidRule) {
+            _ = try await p.apply(.recordMaintenance(MaintenanceInput(gearID: bike.id, kind: .inspected, nextCheckMeters: -1)), now: now)
+        }
+        #expect(try await p.dataset().maintenanceEvents.isEmpty)
+    }
+
     @Test func maintenanceDoesNotChangeUsageOrLifetime() async throws {
         let p = try await setup()
         _ = try await p.apply(.addManualActivity(ManualActivityInput(
