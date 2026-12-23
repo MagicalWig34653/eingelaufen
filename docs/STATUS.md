@@ -1,12 +1,18 @@
 # Status und Übergabe
 
-**Stand:** 11.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
+**Stand:** 23.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 **Name: Eingelaufen** (Bundle-ID `de.linolaske.eingelaufen`). Internes TestFlight vorbereitet (24.11.): signiertes Archiv baut (`scripts/archive.sh`, Team-ID nur in gitignorierter `.signing.local`), Icon, Privacy Manifest, Export-Compliance (`ITSAppUsesNonExemptEncryption=NO`). App-Eintrag in App Store Connect angelegt (Lino, SKU eingelaufen-1), interne Gruppe „intern“ nur Lino. Build 1 (0.1.0) archiviert von e932400, Nachweis `runtime/nachweise/eingelaufen-1`; **Hochgeladen 25.11., 17:29** über das Upload-Tor (Freigabe des Brains 17:14): Build 1 `VALID`, nur intern, `usesNonExemptEncryption=false`, „Was testen“ (de-DE) gesetzt, Gruppe „intern“ mit genau einem Tester (Account-Inhaber, eingeladen). Weitere Uploads wieder nur über `tools/testflight-upload.sh` nach Freigabe. **Echter Lauf (25.11.):** `scripts/echter-lauf.sh` (Schema `EingelaufenEcht`, `RealRunUITests`, nie in der normalen Suite) prüft ohne Fake-Schalter echten Dateispeicher (Neustart) und echtes Simulator-HealthKit (Lesedialog inkl. iOS-26-Seite „Wie viele Daten teilen?“, Import 1 Training, Anker, Neustart); das Training legt nur das Test-Hilfsziel `Tools/HealthSeeder` an (ad hoc signiert, kein Team). Grün.
 
 ## Entscheidungen von Lino (21.11.2026)
 - **E-02:** Deployment Target **iOS 26+** (Swift 6, aktuelle SwiftData/ActivityKit).
 - **E-01 (23.11.):** Name **Eingelaufen**, Bundle-ID `de.linolaske.eingelaufen` (Frage 3555E3BC). Recherche: `docs/NAMENSRECHERCHE.md`.
 - **E-03 (23.11., Frage BDCE15A9):** „Namen ändern und dann veröffentlichen“. Lesart des Brains: Repo in `eingelaufen` umbenennen, öffentlich, AGPL-3.0-or-later. Reihenfolge und Stand siehe PLAN.md E-03 und Abschnitt „Veröffentlichung“ unten.
+
+## Neues Design (seit 23.12.2026, Karte BCDD7EF9)
+Teil 1 steht: Farben (`App/Design/Theme.swift`), Schrift Anybody (OFL, `App/Resources/Fonts`), Bahn (`Track.swift`), Relief-Bilder (`Relief.swift`), Übersicht, App-Icon „Bahn-E“, Build 7. Rechenlogik `GearCore/Maintenance/LimitBoard.swift`. Vorführbestand `-UITestFixture design`. Offen: die übrigen Ansichten.
+
+## Neues Design 2 (23.12.2026, Karte 056EFDDF): gebaut und auf GitHub geprüft, TestFlight offen
+Ausrüstungsliste, Detail-, Schuh- und Radseite im Bahn-Design, Zweig `brain/new-design-gear-056efddf`. Geprüft auf GitHubs Macs (Stand `20f93dc`): Kern und App-Tests grün, 85 UI-Tests, 77 grün. 3 der 8 roten beim gezielten Nachlauf grün; 5 bleiben rot wie auf `main` in derselben Umgebung (4 Mitteilungstests, `ResponsivenessUITests.testNoHangWithLargeStock`). Bilder hell, dunkel, größte Schrift angesehen. Offen: mit „Design 3“ (Karte C5DDFD99, ebenfalls geändert: `Localizable.xcstrings`, `entscheidungen.md`) zusammenführen und daraus einen TestFlight-Build machen (Build 8 ist dort vergeben); Schuh- und Radzeichnungen aus Karte CAAF3035/92CE56D8 statt Relief.
 
 ## Was steht
 | Bereich | Stand |
