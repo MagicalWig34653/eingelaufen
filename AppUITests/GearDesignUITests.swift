@@ -137,6 +137,25 @@ final class GearDesignUITests: XCTestCase {
         app.buttons["keyboardDone"].tapWhenReady()
         Thread.sleep(forTimeInterval: 1)
         shot(app, "\(tag)-invalid")
+
+        // A part with a step of thousands of kilometres: the dialog and the page after "Eintragen".
+        app.buttons["inspectionCancel"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.tapRevealed(app.buttons["gear.Rennrad"])
+        app.tapRevealed(app.buttons["component.Kassette"])
+        XCTAssertTrue(app.reveal(app.buttons["quick.cleaned"]))
+        dragToCheck(app)
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "\(tag)-thousands-dialog")
+        app.buttons["inspectionSave"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        let rule = app.element(id: "ruleStatus.inspected")
+        XCTAssertTrue(app.reveal(rule))
+        XCTAssertTrue(rule.label.contains("von 9.000 km"), rule.label)
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "\(tag)-thousands-after")
     }
 
     /// Pictures for the review (the caller sets appearance and text size via `simctl ui`).

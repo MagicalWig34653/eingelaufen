@@ -169,8 +169,8 @@ struct RuleFormView: View {
         metric = r.metric
         enabled = r.enabled
         let f = r.kind == .wearMeasured ? 1 : (r.metric == .distance ? 1_000.0 : r.metric == .duration ? 3_600.0 : 1)
-        intervalText = DisplayNames.number(r.intervalValue / f)
-        leadText = r.warningLeadValue.map { DisplayNames.number($0 / f) } ?? ""
+        intervalText = DisplayNames.inputNumber(r.intervalValue / f)
+        leadText = r.warningLeadValue.map { DisplayNames.inputNumber($0 / f) } ?? ""
     }
 
     private func save() {

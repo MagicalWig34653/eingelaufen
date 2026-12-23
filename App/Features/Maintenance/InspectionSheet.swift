@@ -93,7 +93,7 @@ struct InspectionSheet: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            text = currentStepMeters.map { DisplayNames.number($0 / 1_000) } ?? ""
+            text = currentStepMeters.map { DisplayNames.inputNumber($0 / 1_000) } ?? ""
         }
     }
 
@@ -101,15 +101,18 @@ struct InspectionSheet: View {
         Button {
             focused = false
             let next = (kilometres ?? 0) + delta
-            if next > 0 { text = DisplayNames.number(next) }
+            if next > 0 { text = DisplayNames.inputNumber(next) }
         } label: {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1) // the symbol stays inside its circle
                 .frame(width: 48, height: 48)
                 .background(Theme.background, in: Circle())
         }
         .buttonStyle(.plain)
         .foregroundStyle(Theme.accent)
+        .disabled((kilometres ?? 0) + delta <= 0)
+        .opacity((kilometres ?? 0) + delta <= 0 ? 0.35 : 1)
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }
