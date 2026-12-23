@@ -21,6 +21,7 @@ struct NotificationSettingsSection: View {
                 Text("Nur Zuordnung").tag(NotificationLevel.assignmentOnly)
                 Text("Zuordnung und Wartung").tag(NotificationLevel.assignmentAndMaintenance)
             }
+            .wrappingPicker()
             .accessibilityIdentifier("notificationLevel")
 
             if preferences.level != .off {

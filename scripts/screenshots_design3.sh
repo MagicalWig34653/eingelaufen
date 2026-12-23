@@ -22,5 +22,5 @@ pictures="-only-testing:EingelaufenUITests/DesignScreensUITests/testScreens"
 activity="-only-testing:EingelaufenUITests/LiveActivityUITests/testLiveActivityAppearsAndConfirmBooksAndEndsIt"
 run light large $pictures $activity
 run dark large $pictures $activity
-run xxl accessibility-extra-extra-extra-large $pictures
+run xxl accessibility-extra-extra-extra-large $pictures $activity
 xcrun simctl ui "$UDID" content_size large

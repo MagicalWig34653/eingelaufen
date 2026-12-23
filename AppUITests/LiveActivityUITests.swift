@@ -30,6 +30,13 @@ final class LiveActivityUITests: XCTestCase {
         springboard.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
 
+    /// iOS asks once, below the Live Activity, whether the app may show them; the picture should show the activity alone.
+    @MainActor
+    private func allowLiveActivities() {
+        let allow = springboard.buttons["Erlauben"]
+        if allow.waitForExistence(timeout: 4) { allow.tap() }
+    }
+
     /// Mitteilungszentrale von oben herunterziehen.
     @MainActor
     private func openCoverSheet() {
@@ -82,6 +89,7 @@ final class LiveActivityUITests: XCTestCase {
         openCoverSheet()
         let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
         XCTAssertTrue(isInCoverSheet(confirm), "Live Activity mit Vorschlag erscheint")
+        allowLiveActivities()
         XCTAssertTrue(liveActivityButton("Wählen: Cube Agree").exists, "zweite Taste: Alternative")
         shotScreen("\(tag)-m7-2-waehrend-live-activity")
 

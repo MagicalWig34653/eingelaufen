@@ -244,7 +244,9 @@ private struct HistoryActivityRow: View {
 
     var body: some View {
         NavigationLink(value: ActivityRoute(id: activity.id)) {
-            TimelineRow(symbol: DisplayNames.symbol(for: category)) {
+            TimelineRow(symbol: DisplayNames.symbol(for: category),
+                        print: TrackPrint.of(category, distanceMeters: activity.distanceMeters),
+                        trail: category == .walkingHiking) {
                 BigValue(text: DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData),
                          size: 23)
                 Text("\(DisplayNames.name(for: category)), \(DisplayNames.durationText(activity.durationSeconds))")

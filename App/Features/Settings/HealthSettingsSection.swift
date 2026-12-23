@@ -42,6 +42,7 @@ struct HealthSettingsSection: View {
             Picker("Zeitraum", selection: Binding(get: { window }, set: { select($0) })) {
                 ForEach(ImportWindow.allCases, id: \.self) { Text(HealthTexts.window($0)).tag($0) }
             }
+            .wrappingPicker()
             .disabled(busy)
             .accessibilityIdentifier("healthWindow")
             if isConnected {

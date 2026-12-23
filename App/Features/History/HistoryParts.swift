@@ -128,21 +128,31 @@ extension HistoryFilter {
     var narrowsBySheet: Bool { period != .all || gearID != nil }
 }
 
-/// Mark on the left, text on the right; at the largest text sizes the mark would squeeze the words.
+/// Mark on the left (a print as long as the distance, otherwise a symbol), text on the right; at the largest text
+/// sizes the mark would squeeze the words.
 struct TimelineRow<Content: View>: View {
     let symbol: String
+    var print: TrackPrint?
+    var trail = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 16) {
             if !typeSize.isAccessibilitySize {
-                Image(systemName: symbol)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 44, height: 44)
-                    .background(Theme.panel, in: Circle())
-                    .accessibilityHidden(true)
+                Group {
+                    if let print {
+                        TrackPrintView(print: print, trail: trail)
+                    } else {
+                        Image(systemName: symbol)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .foregroundStyle(Theme.accent)
+                            .frame(width: 44, height: 44)
+                            .background(Theme.panel, in: Circle())
+                    }
+                }
+                .frame(width: 66)
+                .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -150,6 +160,41 @@ struct TimelineRow<Content: View>: View {
         .padding(.vertical, 6)
         .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The print of a run or ride, put together from the relief pictures of the parts (`Relief.swift`).
+private struct TrackPrintView: View {
+    let print: TrackPrint
+    let trail: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        switch print {
+        case .footprints(let count):
+            VStack(spacing: -4) {
+                ForEach(0..<count, id: \.self) { step in
+                    let left = step.isMultiple(of: 2)
+                    ReliefThumbnail(kind: trail ? .trailSole : .sole, ratio: 0, side: 50)
+                        .scaleEffect(x: left ? 1 : -1)
+                        .offset(x: left ? 11 : -11)
+                }
+            }
+            // The white rubber of the part would vanish on the paper; a print is darker than the sole.
+            .colorMultiply(scheme == .dark ? .white : Theme.muted)
+        case .tyre(let length):
+            // The middle of the square tyre picture repeats seamlessly (two tread blocks), without its rounded ends.
+            let segment = 48 * 0.4
+            VStack(spacing: 0) {
+                ForEach(0..<Int((length / segment).rounded()), id: \.self) { _ in
+                    ReliefThumbnail(kind: .tire, ratio: 0, side: 48)
+                        .rotationEffect(.degrees(90))
+                        .frame(width: 48, height: segment)
+                        .clipped()
+                }
+            }
+            .clipShape(Capsule())
+        }
     }
 }
 
@@ -197,11 +242,13 @@ struct HistoryFilterSheet: View {
                     Picker("Zeitraum", selection: $filter.period) {
                         ForEach(HistoryPeriod.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
                     }
+                    .wrappingPicker()
                     .accessibilityIdentifier("filterPeriod")
                     Picker("Ausrüstung", selection: $filter.gearID) {
                         Text("Alle Ausrüstung").tag(UUID?.none)
                         ForEach(gear, id: \.id) { Text(label(for: $0.value)).tag(Optional($0.id)) }
                     }
+                    .wrappingPicker()
                     .accessibilityIdentifier("filterGear")
                     if filter.isActive {
                         Button("Filter zurücksetzen") { filter = HistoryFilter() }.accessibilityIdentifier("filterResetSheet")

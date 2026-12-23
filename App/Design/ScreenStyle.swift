@@ -87,3 +87,20 @@ extension View {
             }
     }
 }
+
+/// At the largest text sizes the value of a menu picker is cut off; a picker that opens its own page wraps it.
+private struct WrappingPickerStyle: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        if typeSize.isAccessibilitySize {
+            content.pickerStyle(.navigationLink)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func wrappingPicker() -> some View { modifier(WrappingPickerStyle()) }
+}
