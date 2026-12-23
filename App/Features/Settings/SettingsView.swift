@@ -31,6 +31,7 @@ struct SettingsView: View {
                     SectionTitle("Über Eingelaufen")
                 } footer: {
                     Text("Alle Daten bleiben auf diesem Gerät. Kein Konto, kein Server, kein Tracking.")
+                        .foregroundStyle(Theme.muted)
                 }
                 .panelRows()
             }

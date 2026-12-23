@@ -21,6 +21,7 @@ struct AssignmentSettingsSection: View {
             SectionTitle("Zuordnung")
         } footer: {
             Text("Regeln und Sets ordnen neue Aktivitäten zu. Frühere Zuordnungen ändern sie nie.")
+                .foregroundStyle(Theme.muted)
         }
         .panelRows()
     }
@@ -80,6 +81,7 @@ struct RulesView: View {
                         }
                     } footer: {
                         Text("Regeln gelten nur für neue Aktivitäten. Frühere Zuordnungen bleiben, wie sie sind.")
+                            .foregroundStyle(Theme.muted)
                     }
                     .panelRows()
                 }
@@ -149,6 +151,7 @@ struct PresetsView: View {
                     SectionTitle("Standard-Set je Sportart")
                 } footer: {
                     Text("Ein Standard-Set ordnet neue Aktivitäten dieser Sportart ohne Nachfrage zu.")
+                        .foregroundStyle(Theme.muted)
                 }
                 .panelRows()
             }

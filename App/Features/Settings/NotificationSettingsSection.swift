@@ -44,6 +44,7 @@ struct NotificationSettingsSection: View {
             SectionTitle("Mitteilungen")
         } footer: {
             Text("In der Ruhezeit bleibt es still, Hinweise kommen danach. Mehrere offene Zuordnungen kommen als eine Mitteilung, an Wartung wird höchstens alle 7 Tage erinnert.")
+                .foregroundStyle(Theme.muted)
         }
         .panelRows()
         .task(id: scenePhase) { authorization = await model.notificationAuthorization() }

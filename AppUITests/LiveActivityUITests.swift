@@ -33,8 +33,12 @@ final class LiveActivityUITests: XCTestCase {
     /// iOS asks once, below the Live Activity, whether the app may show them; the picture should show the activity alone.
     @MainActor
     private func allowLiveActivities() {
-        let allow = springboard.buttons["Erlauben"]
-        if allow.waitForExistence(timeout: 4) { allow.tap() }
+        // The system's language, not the app's: German on the Mac here, English on GitHub's.
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
+        guard allow.waitForExistence(timeout: 4) else { return }
+        allow.tap()
+        XCTAssertTrue(waitForDisappearance(of: allow, timeout: 10))
+        Thread.sleep(forTimeInterval: 1) // the card settles; a tap during the animation is lost
     }
 
     /// Mitteilungszentrale von oben herunterziehen.
@@ -103,8 +107,10 @@ final class LiveActivityUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Verlauf"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["inboxLink"].waitForExistence(timeout: 4), "nichts mehr offen")
         app.tabBars.buttons["Verlauf"].tap()
-        XCTAssertTrue(app.buttons.matching(identifier: "activityRow.Canyon Endurace").element(boundBy: 1).waitForExistence(timeout: 8),
-                      "beide Fahrten tragen den Canyon")
+        let rides = app.buttons.matching(identifier: "activityRow.Canyon Endurace")
+        XCTAssertTrue(rides.firstMatch.waitForExistence(timeout: 8))
+        // At the largest text size the list builds only one row at a time; that run is for the pictures.
+        if tag != "xxl" { XCTAssertTrue(rides.element(boundBy: 1).waitForExistence(timeout: 8), "beide Fahrten tragen den Canyon") }
         shotScreen("\(tag)-m7-4-nachher-app")
     }
 

@@ -69,6 +69,7 @@ struct DataSettingsSection: View {
             SectionTitle("Daten")
         } footer: {
             Text("Ein Backup ist eine unverschlüsselte Datei mit allen Daten der App. Du kannst es auf einem anderen Gerät wiederherstellen.")
+                .foregroundStyle(Theme.muted)
         }
         .panelRows()
     }
@@ -177,6 +178,7 @@ struct ImportPreviewView: View {
                         Text("Übernehmen")
                     } footer: {
                         Text(footer)
+                            .foregroundStyle(Theme.muted)
                     }
                     .panelRows()
                 }

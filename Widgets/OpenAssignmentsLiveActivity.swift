@@ -74,7 +74,8 @@ private struct LockScreenView: View {
                 if let distance = state.distanceText {
                     Text(distance).displayFont(24, relativeTo: .title2, maximum: 28).lineLimit(1)
                 }
-                Text(state.timeText).font(.footnote).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+                Text(state.timeText).font(.footnote).foregroundStyle(Theme.muted)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             ButtonRow(state: state)

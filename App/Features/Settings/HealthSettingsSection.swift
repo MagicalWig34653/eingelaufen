@@ -56,6 +56,7 @@ struct HealthSettingsSection: View {
             SectionTitle("Apple Health")
         } footer: {
             Text("Eingelaufen liest nur Trainings und schreibt nichts nach Health. Wann neue Trainings im Hintergrund ankommen, entscheidet iOS.")
+                .foregroundStyle(Theme.muted)
         }
         .panelRows()
     }
