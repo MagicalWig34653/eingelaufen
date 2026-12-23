@@ -47,6 +47,8 @@ struct InboxView: View {
                 ScreenHeadline(text: "Womit warst du unterwegs?").inboxRow(top: 0, bottom: 0)
                 ForEach(offers, id: \.0.id) { entry, choices in
                     InboxEntryView(entry: entry, choices: choices, pictures: pictures, standings: standings, onChange: { editing = entry })
+                        // In a list row long lines were cut off at the largest text sizes; ask for the full height.
+                        .fixedSize(horizontal: false, vertical: true)
                         .inboxRow()
                 }
                 if rows.count > shown.count {
