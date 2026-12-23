@@ -104,17 +104,22 @@ enum BrakePictures {
     }
 
     private static let vBrake = brake("part.vBrake", [.black, .alu, .red], width: 320) { canvas, style in
-        for x in [45.0, 225] {
-            canvas.puff(PictureCanvas.rounded(x, 85, 50, 290, 22), 0.75, edge: 16, tone: style.tone, low: 0.35)
-            canvas.disk(x + 25, 362, 34, 0.9, tone: .steel)
-            canvas.disk(x + 25, 362, 13, 0.6, tone: .alu)
+        for x in [30.0, 238] {
+            canvas.puff(PictureCanvas.rounded(x, 75, 52, 310, 24), 0.75, edge: 16, tone: style.tone, low: 0.35)
+            canvas.disk(x + 26, 358, 36, 0.9, tone: .steel)
+            canvas.disk(x + 26, 358, 14, 0.6, tone: .alu)
         }
-        canvas.box(90, 215, 52, 40, radius: 8, 1, tone: .rubber)
-        canvas.box(178, 215, 52, 40, radius: 8, 1, tone: .rubber)
-        canvas.rope(SVGPath.path("M70 105C65 40 100 25 170 35"), width: 26, 0.95, tone: .alu)
-        canvas.stroke(PictureCanvas.line([(165, 35), (250, 105)]), width: 11, 0.8, tone: .steel)
-        canvas.disk(250, 110, 24, 1, tone: .steel)
-        canvas.rope(PictureCanvas.line([(170, 35), (300, 15)]), width: 24, 0.8, tone: .black)
+        // Rim cross section between the pads.
+        canvas.puff(SVGPath.path("M126 170L194 170L194 285L160 325L126 285Z"), 0.85, edge: 10, tone: .alu, low: 0.5)
+        canvas.hole(PictureCanvas.rounded(144, 192, 32, 70, 10))
+        canvas.box(74, 188, 50, 62, radius: 9, 1, tone: .rubber)
+        canvas.box(196, 188, 50, 62, radius: 9, 1, tone: .rubber)
+        // Cable housing, noodle and the bare cable across the top.
+        canvas.rope(SVGPath.path("M250 6C180 0 140 20 134 48"), width: 24, 0.8, tone: .black)
+        canvas.rope(SVGPath.path("M134 48C128 85 105 98 60 98"), width: 20, 0.95, tone: .alu)
+        canvas.stroke(PictureCanvas.line([(60, 98), (264, 98)]), width: 12, 0.8, tone: .steel)
+        canvas.disk(56, 98, 22, 1, tone: .steel)
+        canvas.disk(264, 98, 22, 1, tone: .steel)
     }
 
     // MARK: Pads

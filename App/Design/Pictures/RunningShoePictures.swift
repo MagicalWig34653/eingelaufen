@@ -450,22 +450,25 @@ enum RunningShoePictures {
 
     private static let maxCushionOutline = Outline(heel: 230, waistTop: 200, waistBottom: 190, fore: 260, toe: 0.7)
 
-    /// Maximum cushioning: very wide sole of large soft foam pods split by deep grooves.
-    private static let maxCushionTread = Tread(outline: maxCushionOutline, ring: false) { canvas, style in
-        let path = outline(maxCushionOutline)
-        canvas.fill(path, 0.2, tone: .calm)
-        let pods: [(Double, Double, Double, Double)] = [
-            (70, 40, 215, 222), (70, 298, 215, 222), (320, 40, 225, 222), (320, 298, 225, 222),
-            (580, 30, 175, 232), (580, 298, 175, 232), (790, 30, 170, 500),
-        ]
+    private static let maxCushionShape = "M50 280C50 130 120 40 250 40C370 40 400 140 500 140C600 140 630 20 770 20C900 20 975 150 975 270C975 400 900 540 760 540C630 540 590 420 500 420C400 420 370 520 250 520C120 520 50 420 50 280Z"
+
+    /// Maximum cushioning: wide heel and forefoot, narrower waist, thick foam rim around a few large pads.
+    private static let maxCushionTread = Tread(outline: maxCushionOutline, shape: maxCushionShape, ring: false) { canvas, style in
+        let path = SVGPath.path(maxCushionShape)
+        canvas.fill(path, 0.25, tone: .calm)
         let height: Double = 1 - 0.3 * min(style.wear, 1)
-        canvas.clip(path) {
-            for (x, y, w, h) in pods {
-                canvas.puff(PictureCanvas.rounded(x, y, w, h, 75), height, edge: 60, tone: .foam, low: 0.4,
-                            marker: style.wear > 0.86)
-            }
+        let pads: [CGPath] = [
+            PictureCanvas.ellipse(255, 280, 125, 160),
+            PictureCanvas.rounded(600, 125, 280, 140, 65),
+            PictureCanvas.rounded(600, 295, 280, 140, 65),
+        ]
+        for pod in pads {
+            canvas.puff(pod, height, edge: 40, tone: style.tone, low: 0.4, marker: style.wear > 0.86)
         }
-        drawRim(canvas, style, path, width: 88)
+        canvas.clip(path) {
+            canvas.stroke(path, width: 130, 0.9, tone: .foam)
+            canvas.stroke(path, width: 60, 1, tone: .foam)
+        }
     }
 
     /// Race shoe: full outline with a forked carbon plate visible through a large midfoot window.
@@ -484,23 +487,23 @@ enum RunningShoePictures {
         patch(canvas, style, "M760 140C880 160 930 220 935 280C930 340 880 400 760 420C800 360 800 200 760 140Z")
     }
 
-    /// Tempo trainer: narrow bare foam, flex grooves and a few small coloured pads, no edge ring.
+    private static let tempoShape = "M40 280C40 200 90 165 180 165C290 165 340 200 440 200C560 200 610 125 740 125C870 125 965 205 965 270C965 345 870 420 740 415C610 410 540 370 440 370C340 370 290 400 180 400C90 400 40 355 40 280Z"
+
+    /// Tempo trainer: slim filled outline, shallow flex grooves and a heel pad, no edge ring.
     private static let tempoTread = Tread(
-        outline: Outline(heel: 100, waistTop: 70, waistBottom: 58, fore: 130, toe: 0.2, start: 40, end: 965),
-        ring: false
+        outline: Outline(heel: 115, waistTop: 80, waistBottom: 90, fore: 150, toe: 0.3, start: 40, end: 965),
+        shape: tempoShape, ring: false
     ) { canvas, style in
-        for i in 0..<4 {
-            let x: Double = 520 + Double(i) * 90
-            canvas.stroke(SVGPath.path("M\(x) 100q70 180 0 360"), width: 24, 0.2, tone: .calm)
+        let path = SVGPath.path(tempoShape)
+        canvas.puff(path, 0.7, edge: 40, tone: style.tone, low: 0.35)
+        canvas.clip(path) {
+            for i in 0..<3 {
+                let x: Double = 580 + Double(i) * 105
+                canvas.stroke(SVGPath.path("M\(x) 100q55 180 0 360"), width: 22, 0.45, tone: .black)
+            }
         }
-        canvas.stroke(SVGPath.path("M140 280C300 260 380 300 480 280"), width: 24, 0.2, tone: .calm)
-        let pads: [[(Double, Double)]] = [
-            [(75, 240), (150, 200), (175, 250), (95, 285)], [(90, 320), (175, 325), (160, 370), (100, 350)],
-            [(545, 180), (600, 170), (625, 220), (570, 230)], [(545, 335), (600, 345), (580, 395), (535, 385)],
-            [(720, 165), (780, 175), (800, 230), (745, 230)], [(725, 330), (790, 335), (770, 390), (715, 395)],
-            [(880, 240), (945, 270), (930, 310), (880, 320)],
-        ]
-        for points in pads { canvas.lug(points, base: 0.6, wear: style.wear, tone: style.tone) }
+        canvas.lug([(80, 245), (120, 200), (250, 200), (290, 245), (290, 320), (250, 365), (120, 365), (80, 320)],
+                   base: 0.6, wear: style.wear, tone: .rubber)
     }
 
     /// Stability: normal shoe outline with a firm dark red wedge on the medial midfoot edge.

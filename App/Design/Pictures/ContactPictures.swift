@@ -56,13 +56,18 @@ enum ContactPictures {
     }
 
     private static let pedalRoad = Picture(id: "part.pedalRoad", group: .accessories, colorways: [.black, .red, .white],
-        side: PictureDrawing(width: 200, height: 180, relief: 0.85) { canvas, style in
-            spindle(canvas, from: 2, to: 60, y: 90)
-            canvas.puff(SVGPath.path("M46 22 Q46 6 64 8 L188 68 Q202 90 188 112 L64 172 Q46 174 46 158 Z"), 0.75, edge: 20,
-                        tone: style.tone, low: 0.3)
-            // Wide contact plate and rear binding claw.
-            canvas.puff(SVGPath.path("M78 54 L160 80 Q170 90 160 100 L78 126 Z"), 0.95, edge: 7, tone: .alu, low: 0.6)
-            canvas.box(58, 44, 14, 92, radius: 6, 1, tone: .steel)
+        side: PictureDrawing(width: 204, height: 180, relief: 0.85) { canvas, style in
+            spindle(canvas, from: 2, to: 76, y: 80)
+            // Wide teardrop body, its side wall showing below (three quarter view).
+            let body = SVGPath.path("M124 4C171 4 198 33 194 72C190 105 168 122 160 148L100 148C90 122 58 110 58 70C58 30 81 4 124 4Z")
+            canvas.at(6, 12) { canvas.puff(body, 0.45, edge: 10, tone: .calm, low: 0.3) }
+            canvas.puff(body, 0.75, edge: 18, tone: style.tone, low: 0.35)
+            canvas.puff(PictureCanvas.rounded(86, 34, 82, 68, 26), 0.95, edge: 8, tone: .alu, low: 0.6)
+            // Rear latch jaw.
+            canvas.puff(PictureCanvas.rounded(88, 138, 84, 36, 11), 1, edge: 10, tone: .steel, low: 0.45)
+            canvas.box(100, 136, 60, 9, radius: 3, 0.25, tone: .black)
+            canvas.disk(102, 159, 6, 0.4, tone: .calm)
+            canvas.disk(158, 159, 6, 0.4, tone: .calm)
         })
 
     private static let pedalMountain = Picture(id: "part.pedalMountain", group: .accessories, colorways: [.alu, .black, .orange],

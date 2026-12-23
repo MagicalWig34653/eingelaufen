@@ -143,16 +143,12 @@ enum CarbonShoePictures {
     }
 
     private static func splitSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let bottom: (Double) -> Double = { x in
-            x > 820 ? 575 - (x - 820) * 0.08 : x < 240 ? 575 - (240 - x) * 0.6 : 575
-        }
-        pads(canvas, style, 200, 880, bottom: bottom)
-        canvas.puff(band(135, 1025, top: { _ in 385 }, bottom: bottom), 0.95, edge: 26, tone: .foam, low: 0.45)
-        // Solid midsole, forked at the toe into two plate tips.
-        let gap = SVGPath.path("M570 474L1040 416L1040 534Z")
-        canvas.stroke(gap, width: 34, 1, tone: .black)
-        canvas.hole(gap)
-        upper(canvas, style, foot: 385)
+        let bottom: (Double) -> Double = { x in x < 240 ? 575 - (240 - x) * 0.6 : 575 }
+        pads(canvas, style, 200, 940, bottom: bottom)
+        // Midsole forked at the toe: upper and lower tip with a wide open slot between them.
+        let midsole = SVGPath.path("M135 350L960 350Q1035 355 1035 400L600 438Q560 460 600 482L1035 520Q1025 575 950 575L240 575C170 560 135 520 135 512Z")
+        canvas.puff(midsole, 0.95, edge: 22, tone: .foam, low: 0.45)
+        upper(canvas, style, foot: 350)
     }
 
     private static func rockerSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -190,15 +186,11 @@ enum CarbonShoePictures {
     }
 
     private static func stageSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let bottom: (Double) -> Double = { x in x > 740 ? 575 - (x - 740) * (x - 740) * 0.0017 : 575 }
-        pads(canvas, style, 230, 840, bottom: bottom)
-        canvas.puff(band(200, 900, top: { _ in 488 }, bottom: bottom), 0.92, edge: 24, tone: style.tone, low: 0.45)
-        canvas.puff(band(130, 985, top: { _ in 330 }, bottom: { x in x > 800 ? 420 - (x - 800) * 0.2 : 420 }), 0.95,
-                    edge: 28, tone: .foam, low: 0.45)
-        for x in [300.0, 690] {
-            canvas.rope(PictureCanvas.line([(x, 418), (x + 50, 492)]), width: 44, 0.9, tone: .black, low: 0.5)
-        }
-        canvas.rope(PictureCanvas.line([(150, 420), (940, 395)]), width: 20, 1, tone: .black, low: 0.55)
+        pads(canvas, style, 210, 510, bottom: { _ in 575 })
+        pads(canvas, style, 560, 860, bottom: { _ in 475 })
+        // One solid tall midsole with a single stair step along its bottom edge.
+        let midsole = SVGPath.path("M130 330L985 330L985 400Q965 470 870 475L525 475L525 575L210 575Q130 565 130 480Z")
+        canvas.puff(midsole, 0.95, edge: 30, tone: .foam, low: 0.45)
         upper(canvas, style, foot: 330)
     }
 
@@ -293,12 +285,12 @@ enum CarbonShoePictures {
     }
 
     private static func bevelSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        // Foot outline whose heel end is cut off diagonally.
-        let path = SVGPath.path("M250 85C310 95 360 122 440 125C540 128 610 50 730 48C880 46 975 130 975 215C975 310 880 385 750 395C640 405 560 330 440 325C330 320 290 375 180 375L40 375Z")
-        body(canvas, path, .foam)
+        let path = SVGPath.path(footOutline)
+        body(canvas, path, style.tone)
         canvas.clip(path) {
-            canvas.polygon([(250, 85), (450, 85), (240, 375), (40, 375)], 0.45, tone: style.tone)
-            canvas.rope(PictureCanvas.line([(465, 70), (245, 390)]), width: 30, 1, tone: .black, low: 0.5)
+            // Heel cut diagonally: a lighter, lower facet with a hard edge inside the outline.
+            canvas.polygon([(0, 0), (360, 0), (190, 460), (0, 460)], 0.45, tone: .foam)
+            canvas.stroke(PictureCanvas.line([(360, 0), (190, 460)]), width: 24, 1, tone: .black)
             pad(canvas, style, 450, 170, 100, 110)
             pad(canvas, style, 660, 100, 240, 240)
         }

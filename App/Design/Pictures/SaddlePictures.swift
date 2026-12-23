@@ -111,14 +111,21 @@ enum SaddlePictures {
     }
 
     private static func cage(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        canvas.rope(PictureCanvas.line([(52, 30), (52, 180)]), width: 14, 0.6, tone: .steel)
-        canvas.rope(SVGPath.path("M52 172L128 180C150 182 156 165 146 155"), width: 14, 0.9, tone: style.tone)
-        canvas.rope(SVGPath.path("M52 140C100 150 145 130 145 95C145 65 135 45 155 22"), width: 14, 1, tone: style.tone)
-        canvas.rope(SVGPath.path("M52 45C75 40 90 60 145 95"), width: 12, 0.85, tone: style.tone)
-        for y in [70.0, 120] {
-            canvas.disk(52, y, 13, 0.9, tone: .calm)
-            canvas.disk(52, y, 5, 0.4, tone: .alu)
+        // Bottle held by the cage.
+        canvas.puff(PictureCanvas.rounded(98, 2, 30, 20, 5), 0.6, edge: 6, tone: .black, low: 0.35)
+        canvas.puff(PictureCanvas.rounded(93, 17, 40, 24, 7), 0.6, edge: 8, tone: .white, low: 0.35)
+        canvas.puff(PictureCanvas.rounded(72, 32, 82, 148, 26), 0.7, edge: 34, tone: style.tone, low: 0.3)
+        // Back plate with two bolts.
+        canvas.rope(PictureCanvas.line([(56, 80), (56, 172)]), width: 24, 0.8, tone: .black)
+        for y in [96.0, 144] {
+            canvas.disk(56, y, 9, 0.95, tone: .alu)
+            canvas.disk(56, y, 3.5, 0.5, tone: .calm)
         }
+        // Two thick arms and the bottom cup.
+        canvas.rope(SVGPath.path("M58 112C85 140 135 132 166 96C170 78 164 68 148 70"), width: 17, 1, tone: .black)
+        canvas.rope(SVGPath.path("M162 174C172 145 172 120 164 98"), width: 17, 0.95, tone: .black)
+        canvas.puff(SVGPath.path("M50 156Q110 180 170 156L164 184Q148 199 112 199Q70 199 56 184Z"), 0.95, edge: 12,
+                    tone: .black, low: 0.45)
     }
 
     private static func guardArc(_ canvas: PictureCanvas, _ style: PictureStyle) {
