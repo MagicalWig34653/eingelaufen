@@ -171,7 +171,10 @@ struct OverviewView: View {
         }.joined(separator: ". ")
         return NavigationLink(value: InboxRoute()) {
             HStack(spacing: 14) {
-                Circle().fill(Theme.accent).frame(width: 14, height: 14).accessibilityHidden(true)
+                // At the largest text sizes dot and chevron would squeeze the words into a narrow column.
+                if !typeSize.isAccessibilitySize {
+                    Circle().fill(Theme.accent).frame(width: 14, height: 14).accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(count == 1 ? "1 Aktivität wartet auf Zuordnung" : "\(count) Aktivitäten warten auf Zuordnung")
                         .font(.body.weight(.semibold))
@@ -179,8 +182,10 @@ struct OverviewView: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
-                    .accessibilityHidden(true)
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 13)

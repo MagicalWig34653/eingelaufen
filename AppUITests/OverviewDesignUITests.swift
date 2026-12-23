@@ -23,7 +23,7 @@ final class OverviewDesignUITests: XCTestCase {
         // The lane itself is a button too: tap the outer lane at its left bend.
         let outer = app.buttons["lane.1"]
         XCTAssertTrue(outer.waitForExistence(timeout: 8))
-        while !outer.isHittable { app.swipeDown() }
+        for _ in 0..<2 { app.swipeDown() } // back to the top; the lane's centre is the empty infield, so not "hittable"
         outer.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
         XCTAssertTrue(app.element(id: "detailName").waitForExistence(timeout: 8))
     }
