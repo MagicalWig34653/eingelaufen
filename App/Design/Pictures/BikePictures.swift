@@ -62,14 +62,22 @@ enum BikePictures {
 
     private static let climbing = bike("bike.climbing", 300, 175) { c, t in
         c.at(0, -23) {
-            wheels(c, (64, 137), (236, 137), 58, width: 3)
-            crank(c, 134, 148, 11)
-            tube(c, [(64, 137), (134, 148), (120, 100), (64, 137)], 5, t)
-            tube(c, [(134, 148), (206, 86), (200, 62), (120, 100), (134, 148)], 7, t)
-            curve(c, "M206 86Q212 130 236 137", 6, t)
-            tube(c, [(120, 100), (102, 40)], 6, t)
-            saddle(c, 102, 38, t)
-            dropBar(c, 200, 60, t, 7)
+            // Shallow black rims, low compact frame in two colours, very long exposed seatpost.
+            let accent: Tone = t == .white ? .black : .white
+            for x in [64.0, 236.0] {
+                c.stroke(PictureCanvas.circle(x, 137, 56), width: 8, 0.45, tone: .black)
+                c.disk(x, 137, 6, 0.6, tone: .steel)
+            }
+            crank(c, 134, 148, 12)
+            tube(c, [(64, 137), (134, 148), (119, 98)], 9, t)
+            tube(c, [(64, 137), (119, 98)], 8, accent)
+            tube(c, [(119, 98), (200, 62), (208, 88), (134, 148)], 11, t)
+            tube(c, [(134, 148), (171, 118)], 14, accent)
+            curve(c, "M208 88Q212 130 236 137", 10, accent)
+            tube(c, [(119, 98), (101, 36)], 9, .black)
+            tube(c, [(121, 104), (117, 92)], 14, accent)
+            saddle(c, 101, 34, .black)
+            dropBar(c, 200, 60, .black, 8)
         }
     }
 
@@ -107,32 +115,47 @@ enum BikePictures {
     }
 
     private static let track = bike("bike.track", 290, 170) { c, t in
-        c.at(-5, -28) {
-            wheels(c, (64, 137), (232, 137), 58, width: 3)
-            crank(c, 132, 146, 22)
-            tube(c, [(62, 137), (132, 146), (112, 62), (62, 137)], 9, t)
-            tube(c, [(132, 146), (208, 88), (204, 62), (112, 62), (132, 146)], 10, t)
-            tube(c, [(208, 88), (232, 137)], 9, t)
-            tube(c, [(44, 137), (78, 137)], 12, .alu)
-            tube(c, [(112, 62), (108, 44)], 8, t)
-            saddle(c, 108, 43, t)
-            curve(c, "M204 62L230 80Q256 86 250 108Q244 120 224 114", 10, t)
+        c.at(-3, -28) {
+            // Deep rims, short steep frame, one big ring with a chain, bar far below the saddle, no brakes.
+            for x in [70.0, 222.0] {
+                c.stroke(PictureCanvas.circle(x, 137, 49), width: 18, 0.5, tone: .black)
+                c.stroke(PictureCanvas.circle(x, 137, 58), width: 4, 0.3, tone: .calm)
+                c.disk(x, 137, 8, 0.7, tone: .alu)
+            }
+            c.stroke(PictureCanvas.line([(70, 128), (136, 122)]), width: 5, 0.6, tone: .steel)
+            c.stroke(PictureCanvas.line([(70, 146), (136, 170)]), width: 5, 0.6, tone: .steel)
+            crank(c, 136, 146, 23)
+            tube(c, [(70, 137), (136, 146), (124, 72), (70, 137)], 11, t)
+            tube(c, [(136, 146), (198, 98), (193, 76), (124, 72)], 13, t)
+            tube(c, [(198, 98), (222, 137)], 11, t)
+            tube(c, [(124, 72), (119, 52)], 9, t)
+            saddle(c, 118, 50, .black)
+            curve(c, "M193 76L214 88Q246 90 244 108Q242 122 220 118", 11, .black)
         }
     }
 
     private static let cyclocross = bike("bike.cyclocross", 310, 175) { c, t in
-        c.at(5, -23) {
-            wheels(c, (60, 137), (240, 137), 56, width: 4, knob: 6)
-            crank(c, 134, 130, 13)
-            tube(c, [(60, 137), (134, 130), (114, 66), (60, 137)], 9, t)
-            tube(c, [(134, 130), (210, 90), (204, 64), (114, 66), (134, 130)], 12, t)
-            curve(c, "M210 90L218 116Q224 134 240 137", 10, t)
-            tube(c, [(88, 101), (72, 84)], 8, .alu)
-            tube(c, [(216, 108), (238, 94)], 8, .alu)
-            tube(c, [(114, 66), (108, 42)], 8, t)
-            saddle(c, 108, 41, t)
-            dropBar(c, 204, 58, t)
-            tube(c, [(204, 64), (204, 58)], 9, t)
+        c.at(3, -23) {
+            // Narrow knobbed tyres with mud room, high bottom bracket, level top tube, splayed cantilever brakes.
+            for x in [62.0, 244.0] {
+                c.stroke(PictureCanvas.circle(x, 137, 50), width: 4, 0.4, tone: .calm)
+                c.stroke(PictureCanvas.circle(x, 137, 54), width: 8, 0.5, tone: .black, dash: [5, 9.5], cap: .butt)
+                c.disk(x, 137, 6, 0.6, tone: .steel)
+            }
+            crank(c, 134, 124, 13)
+            tube(c, [(62, 137), (134, 124), (114, 56), (62, 137)], 9, t)
+            tube(c, [(134, 124), (212, 80), (207, 56), (114, 56)], 12, t)
+            curve(c, "M212 80L220 104Q228 132 244 137", 10, t)
+            tube(c, [(114, 56), (109, 38)], 8, t)
+            saddle(c, 109, 37, .black)
+            tube(c, [(207, 56), (207, 48)], 9, t)
+            dropBar(c, 207, 46, .black)
+            c.stroke(PictureCanvas.line([(62, 68), (112, 58)]), width: 4, 0.8, tone: .black)
+            tube(c, [(88, 95), (62, 68)], 10, .alu)
+            c.disk(88, 95, 7, 1, tone: .black)
+            c.stroke(PictureCanvas.line([(252, 70), (210, 58)]), width: 4, 0.8, tone: .black)
+            tube(c, [(222, 98), (252, 70)], 10, .alu)
+            c.disk(222, 98, 7, 1, tone: .black)
         }
     }
 
@@ -159,8 +182,7 @@ enum BikePictures {
             c.disk(112, 99, 13, 1, tone: .black)
             c.disk(112, 99, 5, 0.4, tone: .alu)
             tube(c, [(138, 146), (212, 96), (204, 62), (118, 84), (138, 146)], 13, t)
-            tube(c, [(212, 96), (232, 114)], 13, .alu)
-            tube(c, [(230, 112), (256, 137)], 24, t)
+            suspensionFork(c, (212, 96), (256, 137), t)
             tube(c, [(116, 84), (106, 48)], 8, t)
             saddle(c, 106, 47, t)
             tube(c, [(204, 62), (210, 44), (236, 46)], 10, t)
@@ -175,8 +197,7 @@ enum BikePictures {
             crank(c, 130, 148, 14)
             tube(c, [(58, 137), (130, 148), (116, 98), (58, 137)], 9, t)
             tube(c, [(130, 148), (208, 86), (200, 56), (118, 102), (130, 148)], 15, t)
-            tube(c, [(210, 82), (228, 108)], 12, .alu)
-            tube(c, [(225, 104), (250, 137)], 23, t)
+            suspensionFork(c, (208, 84), (250, 137), t)
             tube(c, [(118, 100), (104, 62)], 8, t)
             saddle(c, 104, 60, t)
             tube(c, [(200, 56), (200, 40), (188, 34)], 10, t)
@@ -186,38 +207,45 @@ enum BikePictures {
 
     private static let trail = bike("bike.trail", 310, 180) { c, t in
         c.at(0, -18) {
+            // Black rear triangle, big silver rocker link and a thick shock inside the main frame.
             wheels(c, (58, 137), (252, 137), 55, width: 5, knob: 6)
-            crank(c, 134, 148, 13)
-            tube(c, [(134, 148), (208, 88), (198, 58), (122, 80), (134, 148)], 15, t)
-            tube(c, [(58, 137), (142, 140)], 11, t)
-            tube(c, [(58, 137), (112, 100)], 10, t)
-            c.polygon([(104, 100), (128, 86), (142, 108)], 1, tone: .alu)
-            tube(c, [(136, 104), (170, 118)], 15, .black)
-            tube(c, [(150, 109), (170, 118)], 8, .alu)
-            c.disk(128, 98, 6, 0.4, tone: .steel)
-            tube(c, [(210, 84), (228, 108)], 13, .alu)
-            tube(c, [(225, 104), (252, 137)], 24, t)
-            tube(c, [(122, 80), (108, 52)], 8, t)
-            saddle(c, 108, 50, t)
-            tube(c, [(198, 58), (198, 42), (184, 36)], 10, t)
+            crank(c, 140, 148, 13)
+            tube(c, [(58, 137), (132, 148)], 12, .black)
+            tube(c, [(58, 137), (102, 92), (132, 148)], 11, .black)
+            tube(c, [(140, 148), (208, 88), (199, 58), (125, 66), (140, 148)], 14, t)
+            tube(c, [(128, 90), (160, 105)], 24, .black)
+            tube(c, [(160, 105), (184, 116)], 13, .alu)
+            c.disk(184, 116, 8, 1, tone: .black)
+            c.polygon([(92, 86), (138, 78), (134, 104)], 1, tone: .alu)
+            for (x, y) in [(102.0, 90.0), (129.0, 90.0)] {
+                c.disk(x, y, 7, 0.5, tone: .black)
+            }
+            c.disk(132, 148, 7, 1, tone: .alu)
+            suspensionFork(c, (208, 84), (252, 137), t)
+            tube(c, [(125, 66), (111, 46)], 8, t)
+            saddle(c, 111, 44, t)
+            tube(c, [(199, 58), (198, 42), (184, 36)], 10, t)
             tube(c, [(184, 36), (172, 36)], 15, .black)
         }
     }
 
     private static let enduro = bike("bike.enduro", 320, 180) { c, t in
         c.at(0, -18) {
+            // High pivot: swingarm runs up to the seat tube, the chain climbs over a large idler wheel.
             wheels(c, (54, 137), (262, 137), 55, width: 6, knob: 6)
-            crank(c, 140, 152, 12)
-            tube(c, [(140, 152), (214, 90), (202, 56), (132, 68), (140, 152)], 16, t)
-            tube(c, [(54, 137), (134, 98)], 15, t)
-            tube(c, [(54, 137), (116, 82), (136, 100)], 9, t)
-            c.stroke(PictureCanvas.line([(54, 137), (134, 116), (140, 164)]), width: 4, 0.7, tone: .steel)
-            c.disk(136, 116, 13, 1, tone: .alu)
-            c.disk(136, 116, 5, 0.4, tone: .steel)
-            coil(c, (118, 82), (180, 108))
-            tube(c, [(216, 86), (232, 106)], 14, .alu)
-            tube(c, [(229, 102), (262, 137)], 25, t)
-            tube(c, [(132, 70), (122, 56)], 9, t)
+            tube(c, [(140, 152), (214, 90), (202, 56), (132, 66), (140, 152)], 15, t)
+            tube(c, [(54, 137), (130, 108)], 16, t)
+            tube(c, [(82, 126), (132, 74)], 9, t)
+            tube(c, [(146, 80), (164, 96)], 17, .black)
+            tube(c, [(164, 96), (180, 112)], 9, .alu)
+            crank(c, 140, 152, 16)
+            c.disk(54, 137, 13, 0.8, tone: .steel)
+            c.cog(132, 100, 19, teeth: 14, depth: 5, 0.9, tone: .alu)
+            c.disk(132, 100, 8, 1, tone: .black)
+            c.stroke(SVGPath.path("M54 123L128 78Q156 72 158 102L158 152"), width: 6, 1, tone: .black)
+            c.stroke(PictureCanvas.line([(54, 149), (140, 171)]), width: 6, 0.8, tone: .black)
+            suspensionFork(c, (213, 82), (262, 137), t)
+            tube(c, [(132, 68), (122, 56)], 9, t)
             saddle(c, 122, 54, t)
             tube(c, [(202, 56), (204, 40), (192, 34)], 10, t)
             tube(c, [(192, 34), (180, 34)], 15, .black)
@@ -232,8 +260,7 @@ enum BikePictures {
             tube(c, [(54, 137), (116, 106), (140, 120)], 10, t)
             tube(c, [(140, 152), (216, 90), (200, 64), (126, 112), (140, 152)], 17, t)
             coil(c, (116, 108), (178, 118))
-            tube(c, [(196, 36), (232, 92)], 14, .alu)
-            tube(c, [(228, 84), (282, 137)], 24, t)
+            suspensionFork(c, (196, 36), (282, 137), t)
             tube(c, [(194, 52), (220, 46)], 15, .black)
             tube(c, [(212, 96), (240, 88)], 15, .black)
             tube(c, [(126, 112), (114, 94)], 9, t)
@@ -420,6 +447,20 @@ enum BikePictures {
         c.cog(x, y, r, teeth: 18, depth: 3, 0.7, tone: .steel)
         c.stroke(PictureCanvas.line([(x, y), (x + 8, y + r + 7)]), width: 6, 0.9, tone: .alu)
         c.disk(x, y, 5, 0.5, tone: .alu)
+    }
+
+    /// Fork leg: thin stanchion, dark seal, thicker lower down to the axle.
+    private static func suspensionFork(_ c: PictureCanvas, _ crown: (Double, Double), _ axle: (Double, Double), _ tone: Tone) {
+        let dx: Double = axle.0 - crown.0, dy: Double = axle.1 - crown.1
+        let length: Double = (dx * dx + dy * dy).squareRoot()
+        c.at(crown.0, crown.1, angle: atan2(dy, dx)) {
+            let seal: Double = length * 0.52
+            tube(c, [(0, 0), (seal, 0)], 9, .alu)
+            tube(c, [(seal + 6, 0), (length, 0)], 18, tone)
+            c.box(seal - 3, -11, 7, 22, radius: 2, 1, tone: .black)
+            c.box(-4, -9, 9, 18, radius: 3, 0.9, tone: .black)
+            c.disk(length, 0, 6, 0.5, tone: .steel)
+        }
     }
 
     /// Coil shock between two eyelets.

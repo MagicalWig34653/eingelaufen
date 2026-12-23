@@ -30,25 +30,32 @@ enum BottomBracketPictures {
         }
     }
 
-    /// Flange with tool notches bitten out of its outer edge; `dir` 1 has the outer edge left, -1 right.
-    private static func notchedFlange(_ canvas: PictureCanvas, x: Double, y: Double, w: Double, h: Double,
-                                      dir: Double, tone: Tone) {
-        canvas.puff(PictureCanvas.rounded(x, y, w, h, 4), 0.95, edge: 7, tone: tone, low: 0.5)
-        let depth: Double = w * 0.42
-        let left: Double = dir > 0 ? x - 1 : x + w - depth + 1
-        for k in [0.16, 0.39, 0.61, 0.84] {
-            canvas.hole(PictureCanvas.rounded(left, y + h * k - h * 0.055, depth, h * 0.11, 2))
+    /// Round tool ring of an outboard cup, seen at an angle: notches cut into the rim, not along a straight edge.
+    private static func toolRing(_ canvas: PictureCanvas, x: Double, tone: Tone) {
+        canvas.at(x + 10, 85, scaleX: 0.46) { canvas.disk(0, 0, 76, 0.55, tone: tone) }
+        canvas.at(x, 85, scaleX: 0.46) {
+            canvas.puff(PictureCanvas.circle(0, 0, 76), 0.95, edge: 12, tone: tone, low: 0.55)
+            for i in 0..<10 {
+                canvas.at(0, 0, angle: Double(i) / 10 * 2 * .pi) {
+                    canvas.hole(PictureCanvas.rounded(62, -10, 22, 20, 4))
+                }
+            }
+            canvas.disk(0, 0, 46, 0.35, tone: .calm)
+            canvas.disk(0, 0, 36, 0.8, tone: .alu)
         }
     }
 
     private static let external = Picture(id: "part.bbExternal", group: .bottomBrackets, colorways: [.red, .alu, .blue],
-        side: PictureDrawing(width: 200, height: 140, relief: 0.85) { canvas, style in
-            canvas.box(62, 52, 76, 36, radius: 3, 0.6, tone: .calm)
-            canvas.box(70, 56, 60, 8, radius: 3, 0.85, tone: .alu)
-            thread(canvas, x: 30, y: 30, w: 34, h: 80, pitch: 9, depth: 6, tone: .alu)
-            thread(canvas, x: 136, y: 30, w: 34, h: 80, pitch: 9, depth: 6, tone: .alu)
-            notchedFlange(canvas, x: 4, y: 8, w: 28, h: 124, dir: 1, tone: style.tone)
-            notchedFlange(canvas, x: 168, y: 8, w: 28, h: 124, dir: -1, tone: style.tone)
+        side: PictureDrawing(width: 230, height: 170, relief: 0.85) { canvas, style in
+            toolRing(canvas, x: 176, tone: style.tone)
+            canvas.rope(PictureCanvas.line([(178, 85), (218, 85)]), width: 24, 0.95, tone: .steel)
+            thread(canvas, x: 138, y: 36, w: 32, h: 98, pitch: 8, depth: 5, tone: .alu)
+            // Narrow frame shell between the two cups.
+            canvas.puff(PictureCanvas.rounded(88, 40, 52, 90, 5), 0.7, edge: 24, tone: .calm, low: 0.25)
+            thread(canvas, x: 58, y: 36, w: 32, h: 98, pitch: 8, depth: 5, tone: .alu)
+            toolRing(canvas, x: 46, tone: style.tone)
+            canvas.rope(PictureCanvas.line([(46, 85), (12, 85)]), width: 28, 1, tone: .steel)
+            canvas.disk(12, 85, 9, 0.35, tone: .calm)
         })
 
     private static let squareTaper = Picture(id: "part.bbSquareTaper", group: .bottomBrackets, colorways: [.steel, .black, .gold],
@@ -64,19 +71,24 @@ enum BottomBracketPictures {
             thread(canvas, x: 148, y: 16, w: 24, h: 88, pitch: 8, depth: 5, tone: .alu)
         })
 
-    /// Smooth cup with collar; `dir` 1 puts the shell right of the collar, -1 left of it.
-    private static func smoothCup(_ canvas: PictureCanvas, x: Double, y: Double, dir: Double, tone: Tone) {
-        canvas.at(x, y, scaleX: dir) {
-            canvas.puff(SVGPath.path("M10 8 L66 8 Q80 12 80 26 L80 66 Q80 80 66 84 L10 84 Z"), 0.75, edge: 26, tone: tone, low: 0.3)
-            canvas.box(0, 0, 16, 92, radius: 6, 0.95, tone: tone)
-            canvas.fill(PictureCanvas.ellipse(72, 46, 8, 25), 0.2, tone: .calm)
-        }
+    /// Flanged press-fit cup at an angle: flange on the left, open end with bearing on the right.
+    private static func flangedCup(_ canvas: PictureCanvas, tone: Tone) {
+        canvas.fill(PictureCanvas.ellipse(16, 80, 14, 76), 0.6, tone: tone)
+        canvas.box(16, 4, 12, 152, 0.7, tone: tone)
+        canvas.puff(PictureCanvas.ellipse(28, 80, 14, 76), 0.85, edge: 8, tone: tone, low: 0.45)
+        canvas.puff(PictureCanvas.rounded(28, 22, 50, 116, 3), 0.75, edge: 36, tone: tone, low: 0.3)
+        canvas.puff(PictureCanvas.ellipse(78, 80, 27, 58), 0.95, edge: 7, tone: tone, low: 0.55)
+        // Bearing ring and bore.
+        canvas.fill(PictureCanvas.ellipse(79, 80, 21, 47), 0.3, tone: .black)
+        canvas.fill(PictureCanvas.ellipse(79, 80, 17, 39), 0.9, tone: .alu)
+        canvas.fill(PictureCanvas.ellipse(80, 80, 12, 29), 0.3, tone: .calm)
+        canvas.hole(PictureCanvas.ellipse(80, 80, 8, 20))
     }
 
     private static let pressFit = Picture(id: "part.bbPressFit", group: .bottomBrackets, colorways: [.black, .red, .alu],
-        side: PictureDrawing(width: 200, height: 200, relief: 0.85) { canvas, style in
-            smoothCup(canvas, x: 6, y: 8, dir: 1, tone: style.tone)
-            smoothCup(canvas, x: 194, y: 100, dir: -1, tone: style.tone)
+        side: PictureDrawing(width: 226, height: 160, relief: 0.85) { canvas, style in
+            flangedCup(canvas, tone: style.tone)
+            canvas.at(226, 0, scaleX: -1) { flangedCup(canvas, tone: style.tone) }
         })
 
     private static func bearing(_ canvas: PictureCanvas, x: Double, y: Double, r: Double, tone: Tone) {
@@ -107,17 +119,24 @@ enum BottomBracketPictures {
             canvas.fill(PictureCanvas.ellipse(154, 60, 7, 30), 0.15, tone: .calm)
         })
 
-    private static func wideCup(_ canvas: PictureCanvas, x: Double, dir: Double, tone: Tone) {
-        canvas.at(x, 0, scaleX: dir) {
-            thread(canvas, x: 22, y: 14, w: 36, h: 172, pitch: 6, depth: 4, tone: .alu)
-            notchedFlange(canvas, x: 0, y: 2, w: 26, h: 196, dir: 1, tone: tone)
-            canvas.fill(PictureCanvas.ellipse(52, 100, 6, 66), 0.2, tone: .calm)
-        }
-    }
-
     private static let t47 = Picture(id: "part.bbT47", group: .bottomBrackets, colorways: [.gold, .black, .petrol],
         side: PictureDrawing(width: 200, height: 200, relief: 0.85) { canvas, style in
-            wideCup(canvas, x: 20, dir: 1, tone: style.tone)
-            wideCup(canvas, x: 180, dir: -1, tone: style.tone)
+            // Collar of the far cup, then the fat shell tube.
+            canvas.puff(PictureCanvas.ellipse(150, 100, 40, 86), 0.7, edge: 10, tone: style.tone, low: 0.4)
+            canvas.puff(PictureCanvas.rounded(64, 8, 82, 184, 4), 0.75, edge: 60, tone: .steel, low: 0.25)
+            canvas.puff(PictureCanvas.ellipse(64, 100, 52, 92), 0.9, edge: 8, tone: .alu, low: 0.55)
+            // Near cup sunk into the shell: notched ring, thread, very large bore.
+            canvas.fill(PictureCanvas.ellipse(64, 100, 43, 79), 0.25, tone: .calm)
+            canvas.puff(PictureCanvas.ellipse(65, 100, 39, 73), 0.75, edge: 8, tone: style.tone, low: 0.45)
+            canvas.at(65, 100, scaleX: 0.53) {
+                for i in 0..<8 {
+                    canvas.at(0, 0, angle: Double(i) / 8 * 2 * .pi) {
+                        canvas.box(56, -7, 16, 14, radius: 3, 0.25, tone: .calm)
+                    }
+                }
+            }
+            canvas.fill(PictureCanvas.ellipse(66, 100, 29, 55), 0.2, tone: .black)
+            canvas.stroke(PictureCanvas.ellipse(70, 100, 22, 47), width: 4, 0.6, tone: .alu)
+            canvas.stroke(PictureCanvas.ellipse(75, 100, 16, 39), width: 4, 0.5, tone: .alu)
         })
 }

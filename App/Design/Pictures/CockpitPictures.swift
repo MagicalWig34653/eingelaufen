@@ -41,31 +41,43 @@ enum CockpitPictures {
             for x in [99.0, 121.0] { canvas.disk(x, 71, 4, 0.4, tone: .alu) }
         })
 
-    /// Clip-on extensions from above: two prongs with bent-in tips and two arm pads.
+    /// Clip-on extensions in three quarter view: arm pads at the rear, base bar across, upturned tips with shifters.
     private static let aeroBar = Picture(id: "part.aeroBar", group: .accessories, colorways: tapes,
-        side: PictureDrawing(width: 200, height: 210, relief: 0.8, material: .metal) { canvas, style in
-            tube(canvas, "M14 150L186 150", 16, .black)
-            for side in [1.0, -1.0] {
-                canvas.at(100, 0, scaleX: side) {
-                    tube(canvas, "M34 184L34 54Q34 28 12 12", 14, nil)
-                    tube(canvas, "M34 66Q34 30 12 12", 18, style.tone)
-                    canvas.puff(PictureCanvas.rounded(22, 122, 54, 76, 24), 1, edge: 12, tone: style.tone, low: 0.45)
-                    canvas.puff(PictureCanvas.rounded(30, 132, 38, 56, 17), 0.9, edge: 10, tone: .black, low: 0.55)
+        side: PictureDrawing(width: 220, height: 180, relief: 0.8, material: .metal) { canvas, style in
+            tube(canvas, "M102 34L76 44L134 156Q138 166 170 154", 15, .black)
+            // Far extension first, then the near one.
+            for (x, y) in [(0.0, 0.0), (25.0, 45.0)] {
+                canvas.at(x, y) {
+                    tube(canvas, "M36 92L150 52", 13, .alu)
+                    tube(canvas, "M142 55Q180 44 182 18", 17, style.tone)
+                    canvas.box(172, 6, 20, 16, radius: 5, 1, tone: .black)
+                    tube(canvas, "M190 14L190 34", 6, .alu)
+                    canvas.at(52, 79, angle: -0.34) {
+                        canvas.puff(PictureCanvas.rounded(-30, -17, 60, 32, 15), 0.95, edge: 10, tone: style.tone, low: 0.45)
+                        canvas.puff(PictureCanvas.rounded(-23, -13, 46, 21, 10), 1, edge: 7, tone: .black, low: 0.6)
+                    }
                 }
             }
         })
 
-    /// Stem from the side: tall steerer clamp, angled shaft, round bar clamp with face plate.
+    /// Stem in three quarter view: steerer collar with two pinch bolts, thick tube, four bolt face plate on a bar stub.
     private static let stem = Picture(id: "part.stem", group: .accessories, colorways: [.black, .alu, .red, .gold],
-        side: PictureDrawing(width: 200, height: 150, material: .metal) { canvas, style in
-            tube(canvas, "M50 102L148 56", 34, style.tone)
-            canvas.puff(PictureCanvas.rounded(18, 64, 52, 76, 9), 0.95, edge: 10, tone: style.tone, low: 0.4)
-            canvas.disk(156, 52, 38, 0.9, tone: style.tone)
-            canvas.hole(156, 52, 19)
-            canvas.stroke(SVGPath.path("M160 14L160 32M160 72L160 90"), width: 5, 0.3, tone: .black)
-            for y in [86.0, 118.0] {
-                canvas.disk(34, y, 8, 1, tone: .steel)
-                canvas.disk(34, y, 3, 0.3, tone: .black)
+        side: PictureDrawing(width: 210, height: 160, material: .metal) { canvas, style in
+            let bar: Tone = style.tone == .black ? .alu : .black
+            tube(canvas, "M188 8L164 152", 30, bar)
+            tube(canvas, "M56 100L158 80", 42, style.tone)
+            canvas.puff(PictureCanvas.rounded(14, 62, 62, 82, 14), 0.95, edge: 11, tone: style.tone, low: 0.4)
+            canvas.puff(PictureCanvas.ellipse(45, 62, 31, 13), 1, edge: 6, tone: style.tone, low: 0.6)
+            canvas.fill(PictureCanvas.ellipse(45, 62, 20, 7), 0.2, tone: .black)
+            for y in [94.0, 122.0] {
+                canvas.disk(33, y, 10, 1, tone: .steel)
+                canvas.disk(33, y, 4, 0.3, tone: .black)
+            }
+            canvas.box(137, 39, 60, 82, radius: 14, 0.3, tone: .black)
+            canvas.puff(PictureCanvas.rounded(141, 43, 52, 74, 11), 1, edge: 8, tone: style.tone, low: 0.5)
+            for (x, y) in [(153.0, 57.0), (181.0, 57.0), (153.0, 103.0), (181.0, 103.0)] {
+                canvas.disk(x, y, 9, 0.8, tone: .steel)
+                canvas.disk(x, y, 4, 0.3, tone: .black)
             }
         })
 

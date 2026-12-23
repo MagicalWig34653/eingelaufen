@@ -56,15 +56,16 @@ enum DrivetrainPictures {
             crankArm(canvas, from: (124, 94), to: (150, 192), tone: style.tone)
         })
 
-    private static let cranksetTriple = Picture(id: "part.cranksetTriple", group: .drivetrain, colorways: [.black, .steel, .blue],
+    private static let cranksetTriple = Picture(id: "part.cranksetTriple", group: .drivetrain, colorways: [.black, .red, .blue],
         side: PictureDrawing(width: 210, height: 200, relief: 0.85) { canvas, style in
-            canvas.at(40, 100, scaleX: 0.36) { openRing(canvas, r: 90, height: 0.5, tone: .steel) }
-            canvas.at(105, 100, scaleX: 0.36) { openRing(canvas, r: 70, height: 0.65, tone: .alu) }
-            canvas.at(164, 100, scaleX: 0.36) {
-                openRing(canvas, r: 50, height: 0.8, tone: .steel)
-                spider(canvas, r: 50, height: 0.85, tone: style.tone)
+            // Three rings on one axle, seen at an angle: each smaller one sits further out and higher in relief.
+            canvas.at(70, 100, scaleX: 0.62) { openRing(canvas, r: 86, height: 0.45, tone: .steel) }
+            canvas.at(98, 100, scaleX: 0.62) { openRing(canvas, r: 64, height: 0.7, tone: .alu) }
+            canvas.at(124, 100, scaleX: 0.62) {
+                openRing(canvas, r: 42, height: 0.9, tone: style.tone)
+                spider(canvas, r: 42, height: 0.9, tone: style.tone)
             }
-            crankArm(canvas, from: (164, 100), to: (190, 18), tone: style.tone)
+            crankArm(canvas, from: (124, 100), to: (184, 180), tone: style.tone)
         })
 
     private static let cranksetPower = Picture(id: "part.cranksetPower", group: .drivetrain, colorways: [.red, .petrol, .orange],
@@ -249,34 +250,56 @@ enum DrivetrainPictures {
         })
 
     private static let hubGear = Picture(id: "part.hubGear", group: .drivetrain, colorways: [.alu, .black, .petrol],
-        side: PictureDrawing(width: 210, height: 180, relief: 0.85) { canvas, style in
-            canvas.box(6, 92, 198, 16, radius: 3, 0.6, tone: .steel)
-            canvas.box(14, 84, 14, 32, radius: 3, 0.85, tone: .alu)
-            canvas.box(182, 84, 14, 32, radius: 3, 0.85, tone: .alu)
-            canvas.puff(SVGPath.path("M52 48 C80 34 120 34 148 48 L148 152 C120 166 80 166 52 152 Z"), 0.85, edge: 44,
-                        tone: style.tone, low: 0.3)
-            for x in [46.0, 142.0] {
-                canvas.box(x, 24, 14, 152, radius: 6, 0.95, tone: style.tone)
-                for k in 0..<5 { canvas.disk(x + 7, 38 + Double(k) * 31, 4, 0.3, tone: .calm) }
+        side: PictureDrawing(width: 224, height: 190, relief: 0.85) { canvas, style in
+            // Spoke stubs leaving both flanges.
+            for x in [54.0, 126.0] {
+                for lean in [-18.0, 18.0] {
+                    canvas.rope(PictureCanvas.line([(x, 44), (x + lean, 6)]), width: 7, 0.6, tone: .steel)
+                    canvas.rope(PictureCanvas.line([(x, 156), (x + lean, 184)]), width: 7, 0.6, tone: .steel)
+                }
             }
-            canvas.box(28, 66, 14, 68, radius: 3, 0.7, tone: .steel)
-            // Shift cable stub.
-            canvas.box(160, 76, 20, 48, radius: 6, 0.9, tone: .black)
-            canvas.rope(SVGPath.path("M170 80 C170 40 176 20 202 8"), width: 11, 0.9, tone: .black)
+            canvas.box(4, 92, 214, 16, radius: 3, 0.6, tone: .steel)
+            canvas.puff(PictureCanvas.ellipse(54, 100, 13, 66), 0.8, edge: 8, tone: style.tone, low: 0.4)
+            canvas.puff(SVGPath.path("M54 58 C70 42 110 42 126 58 L126 142 C110 158 70 158 54 142 Z"), 0.85, edge: 42,
+                        tone: style.tone, low: 0.3)
+            canvas.puff(PictureCanvas.ellipse(126, 100, 15, 66), 0.95, edge: 8, tone: style.tone, low: 0.5)
+            for k in [-48.0, -24.0, 24.0, 48.0] { canvas.disk(126, 100 + k, 4.5, 0.3, tone: .calm) }
+            // Axle nuts.
+            canvas.box(12, 78, 20, 44, radius: 4, 0.9, tone: .alu)
+            canvas.box(202, 82, 16, 36, radius: 4, 0.9, tone: .alu)
+            // Sprocket, shift box and cable on the same side.
+            canvas.at(154, 100, scaleX: 0.42) {
+                canvas.cog(0, 0, 46, teeth: 14, depth: 13, 0.9, tone: .black)
+                canvas.disk(0, 0, 30, 0.7, tone: .steel)
+            }
+            canvas.box(172, 72, 26, 62, radius: 7, 1, tone: .black)
+            canvas.rope(SVGPath.path("M186 76 C186 44 190 24 216 10"), width: 11, 0.9, tone: .black)
         })
 
     private static let shifter = Picture(id: "part.shifter", group: .drivetrain, colorways: [.black, .red, .alu],
         side: PictureDrawing(width: 200, height: 200, relief: 0.85) { canvas, style in
-            canvas.rope(SVGPath.path("M104 62 C130 20 160 12 194 14"), width: 9, 0.6, tone: .calm)
-            // Handlebar clamp.
-            canvas.disk(48, 60, 40, 0.8, tone: .alu)
-            canvas.hole(48, 60, 24)
-            canvas.puff(SVGPath.path("M70 44 C110 30 162 44 168 76 C170 104 130 112 96 102 L70 88 Z"), 0.85, edge: 18,
+            // Cable leaving the pod, behind the bar.
+            canvas.rope(SVGPath.path("M140 80 C176 60 184 36 180 8"), width: 9, 0.5, tone: .black)
+            // Bar stub with cut end, grip on the left.
+            canvas.puff(PictureCanvas.rounded(30, 30, 164, 36, 4), 0.6, edge: 18, tone: .steel, low: 0.25)
+            canvas.fill(PictureCanvas.ellipse(192, 48, 6, 17), 0.3, tone: .calm)
+            canvas.puff(PictureCanvas.rounded(4, 25, 54, 46, 12), 0.8, edge: 20, tone: .rubber, low: 0.3)
+            // Clamp ring with its screw.
+            canvas.puff(PictureCanvas.rounded(88, 20, 32, 58, 7), 0.9, edge: 10, tone: .alu, low: 0.45)
+            canvas.disk(104, 34, 6, 0.3, tone: .calm)
+            // Two separate paddles: a short one to the left, a long one below.
+            canvas.rope(PictureCanvas.line([(90, 100), (54, 130)]), width: 13, 0.7, tone: .steel)
+            canvas.at(46, 136, angle: -0.5) {
+                canvas.puff(PictureCanvas.rounded(-32, -15, 64, 30, 13), 0.9, edge: 10, tone: .black, low: 0.45)
+            }
+            canvas.rope(PictureCanvas.line([(126, 104), (136, 160)]), width: 13, 0.75, tone: .steel)
+            canvas.at(132, 174, angle: -0.12) {
+                canvas.puff(PictureCanvas.rounded(-44, -17, 88, 34, 15), 1, edge: 11, tone: .black, low: 0.5)
+            }
+            // Compact pod under the clamp.
+            canvas.puff(SVGPath.path("M74 68 L146 68 Q168 80 160 100 Q146 122 108 118 Q76 114 70 96 Z"), 0.95, edge: 16,
                         tone: style.tone, low: 0.45)
-            canvas.disk(128, 72, 14, 1, tone: .alu)
-            // Two trigger paddles.
-            canvas.rope(SVGPath.path("M100 100 C92 130 70 150 30 152"), width: 20, 0.95, tone: style.tone)
-            canvas.rope(SVGPath.path("M138 104 C146 140 140 168 112 190"), width: 24, 1, tone: .black)
+            canvas.disk(128, 92, 10, 0.4, tone: .alu)
         })
 
     private static let cable = Picture(id: "part.cable", group: .drivetrain, colorways: [.black, .red, .blue],

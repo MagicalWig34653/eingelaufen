@@ -53,14 +53,25 @@ enum SaddlePictures {
     }
 
     private static func dropperPost(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        canvas.rope(PictureCanvas.line([(80, 40), (80, 100)]), width: 24, 0.8, tone: .alu)
-        canvas.box(52, 102, 56, 88, radius: 8, 0.75, tone: style.tone)
-        canvas.box(46, 92, 68, 22, radius: 8, 1, tone: .black)
-        canvas.box(48, 30, 64, 18, radius: 7, 0.85, tone: .calm)
-        canvas.box(36, 14, 90, 18, radius: 8, 1, tone: .steel)
-        canvas.rope(SVGPath.path("M95 188C115 205 160 195 165 155C170 115 140 85 150 55C158 35 180 35 192 45"), width: 9, 1,
-                    tone: .black)
-        canvas.box(182, 36, 16, 30, radius: 5, 0.9, tone: .alu)
+        // Short cable leaving the bottom.
+        canvas.rope(SVGPath.path("M82 170C82 196 96 198 126 192"), width: 9, 0.8, tone: .black)
+        canvas.box(122, 184, 16, 15, radius: 4, 0.9, tone: .alu)
+        // Thin shiny stanchion, thick lower tube, collar.
+        canvas.rope(PictureCanvas.line([(82, 40), (82, 104)]), width: 30, 0.9, tone: .alu)
+        canvas.rope(PictureCanvas.line([(76, 45), (76, 92)]), width: 6, 1, tone: .white)
+        canvas.box(52, 102, 60, 72, radius: 9, 0.8, tone: style.tone)
+        canvas.box(44, 92, 76, 24, radius: 8, 1, tone: .black)
+        // Saddle clamp with both rails.
+        canvas.box(56, 30, 52, 20, radius: 6, 0.8, tone: .calm)
+        canvas.box(46, 16, 72, 18, radius: 8, 0.95, tone: .steel)
+        for x in [58.0, 106] {
+            canvas.disk(x, 16, 9, 1, tone: .black)
+            canvas.disk(x, 40, 5, 1, tone: .alu)
+        }
+        // Up and down arrow.
+        canvas.stroke(PictureCanvas.line([(154, 62), (154, 128)]), width: 12, 0.9, tone: .calm)
+        canvas.polygon([(154, 38), (174, 66), (134, 66)], 0.9, tone: .calm)
+        canvas.polygon([(154, 152), (174, 124), (134, 124)], 0.9, tone: .calm)
     }
 
     private static func shoeCleat(_ canvas: PictureCanvas, _ style: PictureStyle) {

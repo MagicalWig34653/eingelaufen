@@ -88,19 +88,27 @@ enum TirePictures {
         drop(canvas, 320, 265, 52, style.tone)
     }
 
-    /// One large Presta valve with lock ring and tip nut.
-    private static let valve = tire("part.valve", [.red, .gold, .blue], width: 220, material: .metal) { canvas, style in
-        canvas.puff(SVGPath.path("M20 390Q35 355 75 335L145 335Q185 355 200 390Z"), 0.75, edge: 22, tone: .rubber)
-        canvas.rope(PictureCanvas.line([(110, 140), (110, 335)]), width: 66, 0.85, tone: style.tone)
-        for i in 0..<5 {
-            let y: Double = 150 + Double(i) * 20
-            canvas.stroke(PictureCanvas.line([(80, y), (140, y + 6)]), width: 8, 0.5, tone: .steel)
+    /// Slim metal Presta stem with thread, knurled tip nut, lock ring and rubber base on a piece of tube.
+    private static let valve = tire("part.valve", [.alu, .red, .blue], width: 220, material: .metal) { canvas, style in
+        canvas.puff(PictureCanvas.rounded(2, 344, 216, 52, 26), 0.6, edge: 22, tone: .rubber)
+        canvas.puff(SVGPath.path("M28 350Q45 310 80 306L140 306Q175 310 192 350Q110 335 28 350Z"), 0.8, edge: 14,
+                    tone: .black)
+        canvas.puff(PictureCanvas.rounded(91, 80, 38, 232, 6), 0.8, edge: 14, tone: .alu, low: 0.5)
+        for i in 0..<9 {
+            let y: Double = 128 + Double(i) * 15
+            canvas.stroke(PictureCanvas.line([(93, y), (127, y + 5)]), width: 5, 0.5, tone: .steel)
         }
-        canvas.box(48, 260, 124, 38, radius: 8, 1, tone: .alu)
-        canvas.box(94, 122, 32, 26, 0.9, tone: .steel)
-        canvas.box(101, 45, 18, 85, 0.75, tone: .alu)
-        canvas.box(76, 45, 68, 34, radius: 12, 1, tone: style.tone)
-        canvas.box(101, 12, 18, 36, radius: 6, 0.8, tone: .alu)
+        canvas.box(60, 268, 100, 34, radius: 7, 1, tone: style.tone)
+        for x in [88.0, 132] {
+            canvas.stroke(PictureCanvas.line([(x, 273), (x, 297)]), width: 5, 0.6, tone: .calm)
+        }
+        canvas.box(101, 48, 18, 36, radius: 3, 0.7, tone: .steel)
+        canvas.box(76, 32, 68, 42, radius: 12, 0.95, tone: style.tone)
+        for i in 0..<5 {
+            let x: Double = 87 + Double(i) * 11.5
+            canvas.stroke(PictureCanvas.line([(x, 38), (x, 68)]), width: 5, 0.5, tone: .calm)
+        }
+        canvas.box(103, 6, 14, 30, radius: 6, 0.8, tone: .alu)
     }
 
     private static func drop(_ canvas: PictureCanvas, _ x: Double, _ y: Double, _ r: Double, _ tone: Tone) {
