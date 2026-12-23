@@ -63,6 +63,30 @@ final class GearDesignUITests: XCTestCase {
         XCTAssertTrue(standing.label.contains("noch 300 km"), standing.label)
     }
 
+    /// A step of 1,000 km and more must survive "Geprüft" and "Eintragen" untouched, and count on correctly.
+    @MainActor
+    func testCheckKeepsAnExistingStepOfThousandsOfKilometres() {
+        let app = launch("design")
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.tapRevealed(app.buttons["gear.Rennrad"])
+        app.tapRevealed(app.buttons["component.Kassette"])
+        app.tapRevealed(app.buttons["quick.inspected"])
+        let field = app.textFields["inspectionDistance"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "9000", "No grouping separator in an editable field")
+        app.buttons["inspectionSave"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        let rule = app.element(id: "ruleStatus.inspected")
+        XCTAssertTrue(app.reveal(rule))
+        XCTAssertTrue(rule.label.contains("von 9.000 km"), rule.label)
+
+        app.tapRevealed(app.buttons["quick.inspected"])
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "9000")
+        app.buttons["inspectionMore"].tap()
+        XCTAssertEqual(field.value as? String, "9050")
+    }
+
     /// At large text sizes "Geprüft" sits beside the screen in the horizontal row: drag the row until it shows.
     @MainActor
     private func dragToCheck(_ app: XCUIApplication) {
