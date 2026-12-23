@@ -74,8 +74,9 @@ private struct LockScreenView: View {
                 if let distance = state.distanceText {
                     Text(distance).displayFont(24, relativeTo: .title2, maximum: 28).lineLimit(1)
                 }
-                Text(state.timeText).font(.footnote).foregroundStyle(Theme.muted)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                // Date and duration on their own lines, smaller rather than cut off: the height is fixed.
+                Text(state.timeParts.joined(separator: "\n")).font(.footnote).foregroundStyle(Theme.muted)
+                    .lineLimit(2).minimumScaleFactor(0.7)
             }
             .accessibilityElement(children: .combine)
             ButtonRow(state: state)
@@ -99,10 +100,11 @@ private struct ActivitySummary: View {
 }
 
 private extension LiveActivityContent {
-    var timeText: String {
+    var timeText: String { timeParts.joined(separator: " · ") }
+
+    var timeParts: [String] {
         [startAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()),
          Duration.seconds(durationSeconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))]
-            .joined(separator: " · ")
     }
 
     var distanceText: String? {

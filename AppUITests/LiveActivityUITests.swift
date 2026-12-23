@@ -30,11 +30,11 @@ final class LiveActivityUITests: XCTestCase {
         springboard.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
 
-    /// iOS asks once, below the Live Activity, whether the app may show them; the picture should show the activity alone.
+    /// iOS asks below the Live Activity, whether the app may (still) show them; the picture should show the activity alone.
     @MainActor
     private func allowLiveActivities() {
         // The system's language, not the app's: German on the Mac here, English on GitHub's.
-        let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Immer erlauben", "Allow", "Always Allow"])).firstMatch
         guard allow.waitForExistence(timeout: 4) else { return }
         allow.tap()
         XCTAssertTrue(waitForDisappearance(of: allow, timeout: 10))
