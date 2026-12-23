@@ -32,13 +32,14 @@ final class LiveActivityUITests: XCTestCase {
 
     /// iOS asks below the Live Activity, whether the app may (still) show them; the picture should show the activity alone.
     @MainActor
-    private func allowLiveActivities() {
+    private func allowLiveActivities() -> Bool {
         // The system's language, not the app's: German on the Mac here, English on GitHub's.
         let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Immer erlauben", "Allow", "Always Allow"])).firstMatch
-        guard allow.waitForExistence(timeout: 4) else { return }
+        guard allow.waitForExistence(timeout: 4) else { return false }
         allow.tap()
         XCTAssertTrue(waitForDisappearance(of: allow, timeout: 10))
         Thread.sleep(forTimeInterval: 1) // the card settles; a tap during the animation is lost
+        return true
     }
 
     /// Mitteilungszentrale von oben herunterziehen.
@@ -93,11 +94,13 @@ final class LiveActivityUITests: XCTestCase {
         openCoverSheet()
         let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
         XCTAssertTrue(isInCoverSheet(confirm), "Live Activity mit Vorschlag erscheint")
-        allowLiveActivities()
+        let asked = allowLiveActivities()
         XCTAssertTrue(liveActivityButton("Wählen: Cube Agree").exists, "zweite Taste: Alternative")
         shotScreen("\(tag)-m7-2-waehrend-live-activity")
 
         confirm.tap()
+        // Right after the system question iOS sometimes drops the first tap (seen twice on GitHub's Macs).
+        if asked, !waitForDisappearance(of: confirm, timeout: 8) { confirm.tap() }
         XCTAssertTrue(waitForDisappearance(of: confirm, timeout: 20), "Live Activity verschwindet nach der Auflösung")
         XCTAssertFalse(isInCoverSheet(confirm, swipes: 1), "auch nicht im Verlauf der Mitteilungszentrale")
         shotScreen("\(tag)-m7-3-nachher-mitteilungszentrale")

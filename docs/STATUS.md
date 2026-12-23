@@ -10,7 +10,7 @@
 
 ## Neues Design (seit 23.12.2026, Karte BCDD7EF9)
 Teil 1 steht: Farben (`App/Design/Theme.swift`), Schrift Anybody (OFL, `App/Resources/Fonts`), Bahn (`Track.swift`), Relief-Bilder (`Relief.swift`), Übersicht, App-Icon „Bahn-E“, Build 7. Rechenlogik `GearCore/Maintenance/LimitBoard.swift`. Vorführbestand `-UITestFixture design`.
-Teil 3 (Karte C5DDFD99): Zuordnung, Verlauf (Filter-Chips, Zeitraum und Ausrüstung im Filterblatt), Einstellungen samt Unterseiten, Aktivität, „Neue Aktivität“ und Live-Aktivität im neuen Design (`App/Design/ScreenStyle.swift`). Bilder `docs/screenshots/design3/` (`scripts/screenshots_design3.sh`). Offen: Ausrüstung/Detail (Karte 056EFDDF), neue Grafiken (Karte CAAF3035); Onboarding, Kosten, Wartungsformular haben noch das alte Aussehen.
+Teil 3 (Karte C5DDFD99): Zuordnung, Verlauf (Filter-Chips, Zeitraum und Ausrüstung im Filterblatt), Einstellungen samt Unterseiten, Aktivität, „Neue Aktivität“ und Live-Aktivität im neuen Design (`App/Design/ScreenStyle.swift`). Bilder `docs/screenshots/design3/` (`scripts/screenshots_design3.sh`). Offen: Ausrüstung/Detail (Karte 056EFDDF), neue Grafiken (Karte CAAF3035); Onboarding, Kosten, Wartungsformular haben noch das alte Aussehen. Voller Lauf auf GitHubs Macs (Stand `868f8e7`): 137 App-Tests grün, 85 UI-Tests, rot nur `ResponsivenessUITests.testNoHangWithLargeStock` (auch auf `main` rot). Build 8 noch nicht archiviert.
 
 ## Was steht
 | Bereich | Stand |
