@@ -24,8 +24,10 @@ struct InspectionSheet: View {
     }
 
     private var currentStepMeters: Double? {
-        rules.map(\.value).filter { $0.kind == .inspected && $0.metric == .distance }
-            .min { $0.id.uuidString < $1.id.uuidString }?.intervalValue
+        let all: [MaintenanceRule] = rules.map { $0.value }
+        let checks = all.filter { $0.kind == MaintenanceKind.inspected && $0.metric == UsageMetricKind.distance }
+        let first: MaintenanceRule? = checks.min { $0.id.uuidString < $1.id.uuidString }
+        return first?.intervalValue
     }
     private var trimmed: String { text.trimmingCharacters(in: .whitespaces) }
     private var kilometres: Double? { ManualActivityView.number(trimmed).flatMap { $0 > 0 ? $0 : nil } }
