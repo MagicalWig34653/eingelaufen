@@ -62,3 +62,27 @@ struct LimitBoardTests {
         #expect(LimitBoard.needingCheck(all) == 2)
     }
 }
+
+/// A choice card shows one lane per gear: its own, or the most urgent one of the parts mounted on it.
+struct ChoiceStandingTests {
+    private let bike = UUID(uuidString: "00000000-0000-0000-0000-00000000000A")!
+    private let chain = UUID(uuidString: "00000000-0000-0000-0000-00000000000B")!
+    private let shoe = UUID(uuidString: "00000000-0000-0000-0000-00000000000C")!
+
+    private func report(_ id: UUID, _ value: Double, _ state: RuleState) -> GearMaintenanceReport {
+        GearMaintenanceReport(gearID: id, intervals: [
+            IntervalStatus(rule: MaintenanceRule(gearID: id, kind: .inspected, metric: .distance, intervalValue: 100),
+                           baseline: .sinceTracking, value: .measured(value, isComplete: true), state: state),
+        ])
+    }
+
+    @Test func mountedPartCanBeTheMostUrgentLane() {
+        let reports = [report(bike, 20, .belowInterval), report(chain, 120, .due), report(shoe, 50, .belowInterval)]
+        #expect(LimitBoard.standing(of: bike, parts: [chain], in: reports)?.gearID == chain)
+        #expect(LimitBoard.standing(of: shoe, parts: [], in: reports)?.gearID == shoe)
+    }
+
+    @Test func noLimitAnywhereMeansNoLane() {
+        #expect(LimitBoard.standing(of: bike, parts: [chain], in: [report(shoe, 50, .belowInterval)]) == nil)
+    }
+}
