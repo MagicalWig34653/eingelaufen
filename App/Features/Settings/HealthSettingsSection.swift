@@ -42,6 +42,7 @@ struct HealthSettingsSection: View {
             Picker("Zeitraum", selection: Binding(get: { window }, set: { select($0) })) {
                 ForEach(ImportWindow.allCases, id: \.self) { Text(HealthTexts.window($0)).tag($0) }
             }
+            .wrappingPicker()
             .disabled(busy)
             .accessibilityIdentifier("healthWindow")
             if isConnected {
@@ -52,10 +53,12 @@ struct HealthSettingsSection: View {
                     .disabled(busy).accessibilityIdentifier("healthConnect")
             }
         } header: {
-            Text("Apple Health")
+            SectionTitle("Apple Health")
         } footer: {
             Text("Eingelaufen liest nur Trainings und schreibt nichts nach Health. Wann neue Trainings im Hintergrund ankommen, entscheidet iOS.")
+                .foregroundStyle(Theme.muted)
         }
+        .panelRows()
     }
 
     private func select(_ new: ImportWindow) {

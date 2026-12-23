@@ -38,7 +38,7 @@ struct ManualActivityView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Aktivität") {
+                Section {
                     Picker("Sportart", selection: $category) {
                         ForEach(SportCategory.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
                     }
@@ -50,7 +50,10 @@ struct ManualActivityView: View {
                     TextField("Distanz in km (optional)", text: $distanceText)
                         .keyboardType(.decimalPad).focused($numberFocused)
                         .accessibilityIdentifier("activityDistance")
+                } header: {
+                    SectionTitle("Aktivität")
                 }
+                .panelRows()
                 Section {
                     if candidates.isEmpty {
                         Text("Noch keine Ausrüstung. Die Aktivität wird ohne Ausrüstung gespeichert.").foregroundStyle(.secondary)
@@ -67,11 +70,13 @@ struct ManualActivityView: View {
                         .accessibilityIdentifier("pick.\(g.name)")
                     }
                 } header: {
-                    Text("Ausrüstung")
+                    SectionTitle("Ausrüstung")
                 } footer: {
                     Text("Wähle alles, was du benutzt hast. Ohne Auswahl wird nur die Aktivität gespeichert.")
                 }
+                .panelRows()
             }
+            .paperList()
             .navigationTitle("Neue Aktivität")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {

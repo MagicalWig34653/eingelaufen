@@ -14,7 +14,7 @@ settings:
     # Nur lokal/automatisch für den Simulator: kein Team, keine App-ID im Developer-Portal (E-01, CLAUDE.md).
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "7"
+    CURRENT_PROJECT_VERSION: "8"
     SWIFT_EMIT_LOC_STRINGS: YES
     SWIFT_STRICT_CONCURRENCY: complete
 targets:
@@ -73,6 +73,9 @@ targets:
     sources:
       - Widgets
       - Shared
+      # Colours and headline face of the app, with the font and its licence in the extension bundle.
+      - App/Design/Theme.swift
+      - App/Resources/Fonts
     dependencies:
       - package: GearCore
         product: GearCore
@@ -81,6 +84,7 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Anybody.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
