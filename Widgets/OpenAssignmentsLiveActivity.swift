@@ -22,6 +22,9 @@ struct OpenAssignmentsLiveActivity: Widget {
         ActivityConfiguration(for: OpenAssignmentsAttributes.self) { context in
             LockScreenView(state: context.state)
                 .padding(16)
+                .foregroundStyle(Theme.text)
+                .activityBackgroundTint(Theme.background)
+                .activitySystemActionForegroundColor(Theme.text)
                 .widgetURL(EingelaufenLinks.inbox)
         } dynamicIsland: { context in
             let state = context.state
@@ -34,7 +37,8 @@ struct OpenAssignmentsLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 2) {
-                        Text("Ausrüstung zuordnen").font(.headline)
+                        Text("Womit warst du unterwegs?").displayFont(15, relativeTo: .headline, maximum: 17)
+                            .lineLimit(2).multilineTextAlignment(.center)
                         ActivitySummary(state: state).font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -51,19 +55,31 @@ struct OpenAssignmentsLiveActivity: Widget {
     }
 }
 
+/// Lock screen in the track design: the question, the distance large, up to two one-tap answers.
+/// The system limits the height to 160 points, so text sizes are capped.
 private struct LockScreenView: View {
     let state: LiveActivityContent
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Label("Ausrüstung zuordnen", systemImage: state.sport.symbolName).font(.headline)
-                Spacer()
-                OpenCountText(count: state.openCount).font(.subheadline).foregroundStyle(.secondary)
+                Text("Womit warst du unterwegs?")
+                    .displayFont(16, relativeTo: .headline, maximum: 20)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                Spacer(minLength: 6)
+                OpenCountText(count: state.openCount).font(.footnote).foregroundStyle(Theme.muted)
             }
-            ActivitySummary(state: state).font(.subheadline)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: state.sport.symbolName).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                if let distance = state.distanceText {
+                    Text(distance).displayFont(24, relativeTo: .title2, maximum: 28).lineLimit(1)
+                }
+                Text(state.timeText).font(.footnote).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .accessibilityElement(children: .combine)
             ButtonRow(state: state)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
@@ -77,17 +93,22 @@ private struct ActivitySummary: View {
     let state: LiveActivityContent
 
     var body: some View {
-        Text(parts.joined(separator: " · ")).lineLimit(1)
+        Text([state.timeText, state.distanceText].compactMap { $0 }.joined(separator: " · ")).lineLimit(1)
+    }
+}
+
+private extension LiveActivityContent {
+    var timeText: String {
+        [startAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()),
+         Duration.seconds(durationSeconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))]
+            .joined(separator: " · ")
     }
 
-    private var parts: [String] {
-        var parts = [state.startAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())]
-        parts.append(Duration.seconds(state.durationSeconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
-        if let meters = state.distanceMeters {
-            parts.append(Measurement(value: meters / 1_000, unit: UnitLength.kilometers)
-                .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1)))))
+    var distanceText: String? {
+        distanceMeters.map {
+            Measurement(value: $0 / 1_000, unit: UnitLength.kilometers)
+                .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
         }
-        return parts
     }
 }
 
@@ -105,8 +126,7 @@ private struct ButtonRow: View {
                         .minimumScaleFactor(0.7) // zwei Tasten teilen sich die Breite: Radname lieber kleiner als gekürzt
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(button.kind == .confirm ? .accentColor : .gray)
+                .buttonStyle(PillStyle(filled: button.kind == .confirm))
                 .accessibilityLabel(button.kind == .confirm ? Text("Übernehmen: \(button.title)") : Text("Wählen: \(button.title)"))
             }
             if state.hasMore {
@@ -114,8 +134,25 @@ private struct ButtonRow: View {
                     Text("Weitere").padding(.horizontal, 4)
                 }
                 .font(.subheadline)
+                .foregroundStyle(Theme.accent)
             }
         }
+    }
+}
+
+/// The app's pill button, sized for a Live Activity.
+private struct PillStyle: ButtonStyle {
+    let filled: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(filled ? Theme.panel : Theme.accent)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 40)
+            .background {
+                if filled { Capsule().fill(Theme.accent) } else { Capsule().strokeBorder(Theme.accent, lineWidth: 1.5) }
+            }
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

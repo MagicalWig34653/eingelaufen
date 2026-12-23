@@ -52,10 +52,11 @@ struct HealthSettingsSection: View {
                     .disabled(busy).accessibilityIdentifier("healthConnect")
             }
         } header: {
-            Text("Apple Health")
+            SectionTitle("Apple Health")
         } footer: {
             Text("Eingelaufen liest nur Trainings und schreibt nichts nach Health. Wann neue Trainings im Hintergrund ankommen, entscheidet iOS.")
         }
+        .panelRows()
     }
 
     private func select(_ new: ImportWindow) {

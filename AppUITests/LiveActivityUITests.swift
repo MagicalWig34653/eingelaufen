@@ -113,7 +113,7 @@ final class LiveActivityUITests: XCTestCase {
         XCTAssertTrue(isInCoverSheet(confirm), "Live Activity erscheint")
         shotScreen("\(tag)-m7-5-abbruch-1-live-activity")
         // Auf den Kopf der Aktivität tippen, nicht auf eine Taste.
-        let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Ausrüstung zuordnen")).firstMatch
+        let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Womit warst du unterwegs?")).firstMatch
         XCTAssertTrue(header.exists)
         header.tap()
         XCTAssertTrue(app.navigationBars["Zuordnung"].waitForExistence(timeout: 15), "Posteingang ist offen")

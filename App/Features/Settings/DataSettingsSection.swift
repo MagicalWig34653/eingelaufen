@@ -24,10 +24,10 @@ struct DataSettingsSection: View {
             if !gearWithPhotos.isEmpty {
                 Toggle("Fotos einschließen", isOn: $includePhotos).accessibilityIdentifier("exportPhotos")
             }
-            Button("Backup exportieren", systemImage: "square.and.arrow.up") { confirmExport = true }
+            Button("Backup sichern", systemImage: "square.and.arrow.up") { confirmExport = true }
                 .accessibilityIdentifier("exportBackup")
-                .confirmationDialog("Backup exportieren?", isPresented: $confirmExport, titleVisibility: .visible) {
-                    Button("Exportieren") {
+                .confirmationDialog("Backup sichern?", isPresented: $confirmExport, titleVisibility: .visible) {
+                    Button("Sichern") {
                         Task {
                             if let data = await model.exportBackup(includePhotos: includePhotos && !gearWithPhotos.isEmpty) {
                                 exportFile = BackupFile(data: data)
@@ -44,7 +44,7 @@ struct DataSettingsSection: View {
                               defaultFilename: Self.fileName(for: Date())) { _ in
                     exportFile = nil
                 }
-            Button("Backup importieren", systemImage: "square.and.arrow.down") {
+            Button("Backup einspielen", systemImage: "square.and.arrow.down") {
                 #if DEBUG
                 if let url = DebugImport.next() { preview(url); return }
                 #endif
@@ -63,13 +63,14 @@ struct DataSettingsSection: View {
                         .accessibilityIdentifier("confirmDeleteAll")
                     Button("Abbrechen", role: .cancel) {}
                 } message: {
-                    Text("Ausrüstung, Aktivitäten, Wartungen, Regeln, Fotos und Einstellungen werden endgültig von diesem Gerät gelöscht. In Apple Health bleibt alles erhalten. Exportiere vorher ein Backup, wenn du die Daten behalten willst.")
+                    Text("Ausrüstung, Aktivitäten, Wartungen, Regeln, Fotos und Einstellungen werden endgültig von diesem Gerät gelöscht. In Apple Health bleibt alles erhalten. Sichere vorher ein Backup, wenn du die Daten behalten willst.")
                 }
         } header: {
-            Text("Daten")
+            SectionTitle("Daten")
         } footer: {
             Text("Ein Backup ist eine unverschlüsselte Datei mit allen Daten der App. Du kannst es auf einem anderen Gerät wiederherstellen.")
         }
+        .panelRows()
     }
 }
 
@@ -133,6 +134,7 @@ struct ImportPreviewView: View {
                 Section {
                     LabeledContent("Erstellt am", value: candidate.document.exportedAt.formatted(date: .long, time: .shortened))
                 }
+                .panelRows()
                 Section("Inhalt") {
                     ForEach(BackupEntity.allCases.filter { preview.summary[$0] != nil }, id: \.self) { entity in
                         let change = preview.summary[entity]!
@@ -146,17 +148,20 @@ struct ImportPreviewView: View {
                         .accessibilityIdentifier("previewCount.\(entity.rawValue)")
                     }
                 }
+                .panelRows()
                 if !errors.isEmpty {
                     Section("Nicht übernehmbar") {
                         Label("Das Backup enthält widersprüchliche Daten (\(errors.count)). Dein Bestand bleibt unverändert.",
                               systemImage: "exclamationmark.octagon")
                             .accessibilityIdentifier("previewErrors")
                     }
+                    .panelRows()
                 }
                 if !hints.isEmpty {
                     Section("Hinweise") {
                         ForEach(hints, id: \.self) { Label($0, systemImage: "info.circle") }
                     }
+                    .panelRows()
                 }
                 if errors.isEmpty {
                     Section {
@@ -173,8 +178,10 @@ struct ImportPreviewView: View {
                     } footer: {
                         Text(footer)
                     }
+                    .panelRows()
                 }
             }
+            .paperList()
             // Anker der Rückfrage direkt unter „Importieren“: an der Liste verdeckt das Popover die Kopfzeile, am
             // Toolbar-Knopf selbst klappt iOS 26 es über den Knopf. So breit, dass links daneben kein Platz bleibt,
             // sonst stellt iOS das Popover neben den Anker auf „Abbrechen“.
@@ -185,7 +192,7 @@ struct ImportPreviewView: View {
                             .accessibilityIdentifier("restoreReplaceConfirm")
                         Button("Abbrechen", role: .cancel) {}
                     } message: {
-                        Text("Dein aktueller Bestand wird gelöscht und durch das Backup ersetzt. Das lässt sich nicht rückgängig machen. Exportiere vorher ein Backup, wenn du ihn behalten willst.")
+                        Text("Dein aktueller Bestand wird gelöscht und durch das Backup ersetzt. Das lässt sich nicht rückgängig machen. Sichere vorher ein Backup, wenn du ihn behalten willst.")
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }

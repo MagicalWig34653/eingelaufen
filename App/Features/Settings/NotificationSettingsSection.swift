@@ -40,10 +40,11 @@ struct NotificationSettingsSection: View {
                     .accessibilityIdentifier("notificationStatus")
             }
         } header: {
-            Text("Mitteilungen")
+            SectionTitle("Mitteilungen")
         } footer: {
             Text("In der Ruhezeit bleibt es still, Hinweise kommen danach. Mehrere offene Zuordnungen kommen als eine Mitteilung, an Wartung wird höchstens alle 7 Tage erinnert.")
         }
+        .panelRows()
         .task(id: scenePhase) { authorization = await model.notificationAuthorization() }
     }
 

@@ -122,8 +122,9 @@ final class FlowUITests: XCTestCase {
         app.buttons["keyboardDone"].tapWhenReady()
         app.buttons["activitySave"].tapWhenReady()
         // Verlauf: neue Aktivität mit beiden Ausrüstungsteilen.
-        let entry = app.element(labelContaining: "45 min · 12,5 km")
+        let entry = app.element(labelContaining: "12,5 km")
         XCTAssertTrue(entry.waitForExistence(timeout: 8))
+        XCTAssertTrue(entry.label.contains("45 min"), "Distanz und Dauer in einer Zeile: \(entry.label)")
         // Ausrüstungsdetail: 2 Nutzungen (vorher 2 Fahrten mit dem Rad: 42,3 + ohne Distanz → unvollständig), jetzt 3.
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Canyon Endurace"].tapWhenReady()
