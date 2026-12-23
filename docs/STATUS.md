@@ -12,7 +12,7 @@
 Teil 1 steht: Farben (`App/Design/Theme.swift`), Schrift Anybody (OFL, `App/Resources/Fonts`), Bahn (`Track.swift`), Relief-Bilder (`Relief.swift`), Übersicht, App-Icon „Bahn-E“, Build 7. Rechenlogik `GearCore/Maintenance/LimitBoard.swift`. Vorführbestand `-UITestFixture design`. Offen: die übrigen Ansichten.
 
 ## Grafikkatalog (23.12.2026, Karte CAAF3035)
-143 Zeichnungen in `App/Design/Pictures/` (Laufschuhe und Carbonschuhe je Seite und Sohle, weitere Schuhe, 22 Rahmen, Radteile nach Gruppen) mit stabilen IDs und deutschen Namen; `PictureRenderer` zeichnet Höhe und Farbe, die Beleuchtung teilt er sich mit `Relief.swift` (`ReliefLight.swift`). Tests `PictureCatalogTests`; Übersichtstafeln mit `scripts/picture-sheets.sh <Zielordner>`. Noch in keiner Ansicht verwendet: Bildauswahl ist Karte 92CE56D8.
+143 Zeichnungen in `App/Design/Pictures/` (Laufschuhe und Carbonschuhe je Seite und Sohle, weitere Schuhe, 22 Rahmen, Radteile nach Gruppen) mit stabilen IDs und deutschen Namen; `PictureRenderer` zeichnet Höhe und Farbe, die Beleuchtung teilt er sich mit `Relief.swift` (`ReliefLight.swift`). Tests `PictureCatalogTests`; Übersichtstafeln mit `scripts/picture-sheets.sh <Zielordner>`. Noch in keiner Ansicht verwendet: Bildauswahl ist Karte 92CE56D8. Blindprüfung in Listengröße: 115 von 143 Bildern erkannt, 28 offen (vor allem Carbonschuh-Merkmale, einige Rennrahmen, Felgenprofile, Bremssättel).
 
 ## Was steht
 | Bereich | Stand |
