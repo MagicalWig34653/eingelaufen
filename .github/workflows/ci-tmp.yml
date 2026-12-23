@@ -1,0 +1,47 @@
+name: CI (temporary)
+
+# Temporary branch only (card C17F13FB): tests and pictures on GitHub's Macs, the Mac at home is overloaded. No secrets.
+on:
+  push:
+    branches: ['brain/next-check-distance-ci']
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Pictures, app tests, affected UI tests
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build for testing
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+          xcodebuild build-for-testing -project Eingelaufen.xcodeproj -scheme Eingelaufen \
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO
+      - name: End to end and pictures
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcrun simctl boot "iPhone 18 Pro" || true
+          xcrun simctl bootstatus "iPhone 18 Pro"
+          rc=0
+          for spec in light:light:large dark:dark:large xxl:light:accessibility-extra-extra-extra-large; do
+            IFS=: read -r tag appearance size <<< "$spec"
+            xcrun simctl ui booted appearance "$appearance"; xcrun simctl ui booted content_size "$size"
+            TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" TEST_RUNNER_SCREENSHOT_TAG="$tag" \
+              xcodebuild test-without-building -project Eingelaufen.xcodeproj -scheme Eingelaufen \
+              -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never \
+              -only-testing:EingelaufenUITests/GearDesignUITests/testInspectionScreens CODE_SIGNING_ALLOWED=NO || rc=1
+          done
+          xcrun simctl ui booted appearance light; xcrun simctl ui booted content_size large
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
