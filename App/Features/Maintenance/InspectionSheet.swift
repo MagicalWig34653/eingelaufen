@@ -8,6 +8,7 @@ struct InspectionSheet: View {
     let gearID: UUID
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var rules: [MaintenanceRuleEntity]
     @Query private var ledger: [LedgerEntryEntity]
     @State private var text = ""
@@ -88,7 +89,7 @@ struct InspectionSheet: View {
             }
             .keyboardDoneButton($focused)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .onAppear {
             guard !loaded else { return }
             loaded = true

@@ -63,6 +63,18 @@ final class GearDesignUITests: XCTestCase {
         XCTAssertTrue(standing.label.contains("noch 300 km"), standing.label)
     }
 
+    /// At large text sizes "Geprüft" sits beside the screen in the horizontal row: drag the row until it shows.
+    @MainActor
+    private func dragToCheck(_ app: XCUIApplication) {
+        let check = app.buttons["quick.inspected"]
+        let row = app.buttons["quick.cleaned"].frame.midY / app.frame.height
+        for _ in 0..<6 where check.frame.midX > app.frame.width - 40 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: row))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: row)))
+        }
+        check.tap()
+    }
+
     /// Pictures for the review (the caller sets appearance and text size via `simctl ui`).
     @MainActor
     func testInspectionScreens() {
@@ -74,14 +86,7 @@ final class GearDesignUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2) // reliefs render off the main thread
         shot(app, "\(tag)-shoe-before")
         XCTAssertTrue(app.reveal(app.buttons["quick.cleaned"]))
-        // At large text sizes the button sits beside the screen in the horizontal row: drag the row until it shows.
-        let check = app.buttons["quick.inspected"]
-        let row = app.buttons["quick.cleaned"].frame.midY / app.frame.height
-        for _ in 0..<6 where check.frame.midX > app.frame.width - 40 {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: row))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: row)))
-        }
-        check.tap()
+        dragToCheck(app)
         let field = app.textFields["inspectionDistance"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         for _ in 0..<8 { app.buttons["inspectionLess"].tap() }
@@ -92,6 +97,22 @@ final class GearDesignUITests: XCTestCase {
         for _ in 0..<3 { app.swipeDown() }
         Thread.sleep(forTimeInterval: 2)
         shot(app, "\(tag)-shoe-after")
+
+        // Gear without a rule: empty field, then an entry that is not accepted.
+        app.navigationBars.buttons.firstMatch.tap()
+        app.tapRevealed(app.buttons["gear.Alte Wanderschuhe"])
+        XCTAssertTrue(app.element(id: "detailStanding").waitForExistence(timeout: 8))
+        XCTAssertTrue(app.reveal(app.buttons["quick.cleaned"]))
+        dragToCheck(app)
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "\(tag)-empty")
+        field.tap()
+        field.typeText("0")
+        XCTAssertFalse(app.buttons["inspectionSave"].isEnabled)
+        app.buttons["keyboardDone"].tapWhenReady()
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "\(tag)-invalid")
     }
 
     /// Pictures for the review (the caller sets appearance and text size via `simctl ui`).
