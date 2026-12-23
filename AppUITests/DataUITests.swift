@@ -8,11 +8,11 @@ final class DataUITests: XCTestCase {
     func testDeleteGearFromDetail() {
         let app = launch("basic")
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
-        app.buttons["gear.Tennisschläger"].tapWhenReady()
+        app.tapRevealed(app.buttons["gear.Tennisschläger"])
         app.tapMore("detailDelete")
         app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.tapWhenReady()   // Bestätigungsdialog (Aktionsblatt)
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8), "Zurück in der Liste")
-        XCTAssertFalse(app.buttons["gear.Tennisschläger"].exists)
+        XCTAssertFalse(app.reveal(app.buttons["gear.Tennisschläger"], attempts: 3))
         app.tabBars.buttons["Verlauf"].tapWhenReady()
         XCTAssertTrue(app.buttons["activityRow.Ohne Ausrüstung"].waitForExistence(timeout: 8),
                       "Die Aktivität bleibt, nur die Ausrüstung ist weg")
@@ -67,7 +67,7 @@ final class DataUITests: XCTestCase {
         app.buttons["settingsDone"].tapWhenReady()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8), "Wiederhergestellt")
-        XCTAssertTrue(app.buttons["gear.Tennisschläger"].exists)
+        XCTAssertTrue(app.reveal(app.buttons["gear.Tennisschläger"]))
     }
 
     /// Karte F33E735D: „Bestand ersetzen“ bleibt vorgewählt, fragt bei vorhandenem Bestand aber vorher nach.
@@ -87,11 +87,11 @@ final class DataUITests: XCTestCase {
 
         // Nach dem Export ein Teil löschen: Ersetzen brächte es zurück, Abbrechen nicht.
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
-        app.buttons["gear.Tennisschläger"].tapWhenReady()
+        app.tapRevealed(app.buttons["gear.Tennisschläger"])
         app.tapMore("detailDelete")
         app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons["gear.Tennisschläger"].exists)
+        XCTAssertFalse(app.reveal(app.buttons["gear.Tennisschläger"], attempts: 3))
 
         func openPreview() {
             app.buttons["settingsButton"].tapWhenReady()
@@ -126,7 +126,7 @@ final class DataUITests: XCTestCase {
         app.buttons["previewCancel"].tapWhenReady()
         app.buttons["settingsDone"].tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons["gear.Tennisschläger"].exists, "Abbrechen hat nichts ersetzt")
+        XCTAssertFalse(app.reveal(app.buttons["gear.Tennisschläger"], attempts: 3), "Abbrechen hat nichts ersetzt")
         shot(app, "\(tag)-m8-8-ersetzen-nachher")
 
         openPreview()
@@ -134,6 +134,6 @@ final class DataUITests: XCTestCase {
         replace.tapWhenReady(timeout: 5)
         XCTAssertTrue(app.navigationBars["Einstellungen"].waitForExistence(timeout: 10))
         app.buttons["settingsDone"].tapWhenReady()
-        XCTAssertTrue(app.buttons["gear.Tennisschläger"].waitForExistence(timeout: 8), "Bestätigen ersetzt den Bestand")
+        XCTAssertTrue(app.reveal(app.buttons["gear.Tennisschläger"]), "Bestätigen ersetzt den Bestand")
     }
 }
