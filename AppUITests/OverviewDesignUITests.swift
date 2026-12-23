@@ -28,6 +28,32 @@ final class OverviewDesignUITests: XCTestCase {
         XCTAssertTrue(app.element(id: "detailName").waitForExistence(timeout: 8))
     }
 
+    /// The call to act: not there without a limit, there when it is reached, gone after the maintenance.
+    @MainActor
+    func testDueStateAppearsAndDisappears() {
+        var app = launch("basic")
+        var headline = app.staticTexts["overviewHeadline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Nicht beurteilbar")
+        shot(app, "state-1-before")
+        app.terminate()
+
+        app = launch("maintenance")
+        headline = app.staticTexts["overviewHeadline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertEqual(headline.label, "Canyon Endurace, Kette: schmieren")
+        Thread.sleep(forTimeInterval: 2)
+        shot(app, "state-2-due")
+        app.element(id: "hint.Kette").tap()
+        app.tapRevealed(app.buttons["quick.lubricated"])
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "label == %@", "Alles läuft rund"), evaluatedWith: headline)
+        waitForExpectations(timeout: 10)
+        Thread.sleep(forTimeInterval: 2)
+        shot(app, "state-3-after")
+    }
+
     /// Pictures for the review: light, dark and the largest text size (the caller sets the size via `simctl ui`).
     @MainActor
     func testOverviewScreens() {
