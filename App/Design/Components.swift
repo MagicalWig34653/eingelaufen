@@ -106,7 +106,14 @@ struct GearPicture: View {
 
     var body: some View {
         Group {
-            if let kind {
+            if kind == .chain {
+                // A chain is drawn as an endless strip; fade it out instead of cutting links at the frame.
+                ReliefThumbnail(kind: .chain, ratio: ratio, side: side).mask {
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2),
+                                           .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                   startPoint: .leading, endPoint: .trailing)
+                }
+            } else if let kind {
                 ReliefThumbnail(kind: kind, ratio: ratio, side: side)
             } else {
                 Image(systemName: DisplayNames.symbol(for: category))
