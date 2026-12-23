@@ -124,8 +124,17 @@ struct GearListView: View {
                 GearPicture(kind: art.kind, category: category, ratio: art.ratio,
                             side: wide ? 150 : 96)
                     .frame(maxWidth: .infinity)
-                Text(g.name).font(.body.weight(.semibold))
-                Text(used).font(.subheadline).foregroundStyle(Theme.muted)
+                // The wide bike tile carries its distance on the right, beside the name.
+                if wide && !typeSize.isAccessibilitySize {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(g.name).font(.body.weight(.semibold))
+                        Spacer(minLength: 8)
+                        Text(used).font(.subheadline).foregroundStyle(Theme.muted)
+                    }
+                } else {
+                    Text(g.name).font(.body.weight(.semibold))
+                    Text(used).font(.subheadline).foregroundStyle(Theme.muted)
+                }
                 if let standing { TrackLane(ratio: standing.ratio, state: standing.state, height: 12) }
                 Text(line)
                     .font(.subheadline.weight(urgent ? .semibold : .regular))
