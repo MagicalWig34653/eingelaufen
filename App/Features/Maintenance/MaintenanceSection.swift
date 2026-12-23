@@ -45,7 +45,7 @@ struct MaintenanceSection: View {
     var body: some View {
         let report = report
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle("Wartung")
+            PageSectionTitle("Wartung")
             quickBar
             let sorted = rules.sorted { $0.id.uuidString < $1.id.uuidString }
             if !sorted.isEmpty || report.measurement != nil || report.forecast != nil {
@@ -67,12 +67,12 @@ struct MaintenanceSection: View {
             }
             if offersFirstRule {
                 Button("Regel hinzufügen") { ruleSheet = .new }
-                    .buttonStyle(PillButtonStyle())
+                    .buttonStyle(PillButtonStyle(filled: false))
                     .disabled(isArchived)
                     .accessibilityIdentifier("ruleAdd")
             }
             if !events.isEmpty {
-                SectionTitle("Wartungen")
+                PageSectionTitle("Wartungen")
                 Card {
                     let shown = Array(events.prefix(8))
                     ForEach(shown, id: \.id) { event in

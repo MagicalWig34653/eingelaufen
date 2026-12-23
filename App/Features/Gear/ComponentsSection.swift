@@ -54,7 +54,7 @@ struct ComponentsSection: View {
             return (a?.state ?? .unknown, a?.ratio ?? -1) > (b?.state ?? .unknown, b?.ratio ?? -1)
         }
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle("Teile")
+            PageSectionTitle("Teile")
             if current.isEmpty {
                 Card {
                     VStack(alignment: .leading, spacing: 2) {
@@ -72,11 +72,11 @@ struct ComponentsSection: View {
                 }
             }
             Button("Teil hinzufügen") { sheet = .add }
-                .buttonStyle(PillButtonStyle())
+                .buttonStyle(PillButtonStyle(filled: false))
                 .disabled(isArchived)
                 .accessibilityIdentifier("componentAdd")
             if !previous.isEmpty {
-                SectionTitle("Frühere Teile")
+                PageSectionTitle("Frühere Teile")
                 Card {
                     ForEach(previous, id: \.installationID) { entry in
                         let childName = byID[entry.childID]?.name ?? String(localized: "Unbekannt")

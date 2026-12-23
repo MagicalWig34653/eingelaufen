@@ -89,7 +89,7 @@ struct OverviewView: View {
                 }
                 if openAssignments > 0 { inboxCard(openAssignments) }
                 if !lanes.isEmpty {
-                    SectionTitle("Als Nächstes prüfen")
+                    PageSectionTitle("Als Nächstes prüfen")
                     Card {
                         ForEach(Array(lanes.enumerated()), id: \.element.id) { index, entry in
                             if index > 0 { Divider() }
@@ -103,7 +103,7 @@ struct OverviewView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 if !recentGear.isEmpty {
-                    SectionTitle("Zuletzt verwendet")
+                    PageSectionTitle("Zuletzt verwendet")
                     Card {
                         ForEach(Array(recentGear.enumerated()), id: \.element.id) { index, g in
                             if index > 0 { Divider() }
@@ -113,7 +113,7 @@ struct OverviewView: View {
                     }
                 }
                 if let last = activities.first {
-                    SectionTitle("Letzte Aktivität")
+                    PageSectionTitle("Letzte Aktivität")
                     Card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
                 }
                 Card {

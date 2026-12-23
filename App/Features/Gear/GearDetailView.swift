@@ -91,7 +91,7 @@ struct GearDetailView: View {
                                    components: components, componentSheet: $componentSheet, form: $maintenanceForm,
                                    ruleSheet: $ruleSheet, partDialog: $partDialog)
                 if !history.isEmpty {
-                    SectionTitle("Zuletzt unterwegs")
+                    PageSectionTitle("Zuletzt unterwegs")
                     Card {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(history, id: \.id) { a in
@@ -101,7 +101,7 @@ struct GearDetailView: View {
                         }
                     }
                 }
-                SectionTitle("Nutzung")
+                PageSectionTitle("Nutzung")
                 Card {
                     InfoRow(label: "Status", value: DisplayNames.name(for: status)).accessibilityIdentifier("detailStatus")
                     Divider()
@@ -198,7 +198,7 @@ struct GearDetailView: View {
             // Text only, no link back: part and parent would keep evaluating each other while being built.
             Card { InfoRow(label: "Verbaut in", value: installedInPath).accessibilityIdentifier("installedIn") }
             Button("Teil wechseln") { componentSheet = .replace(gearID) }
-                .buttonStyle(PillButtonStyle())
+                .buttonStyle(PillButtonStyle(filled: false))
                 .accessibilityIdentifier("componentReplace.\(gear.name)")
         }
     }
@@ -282,7 +282,7 @@ struct GearDetailView: View {
         let result = CostSummary.run(gear: allGear.map(\.value), maintenance: maintenanceEvents.map(\.value),
                                      installations: allInstallations.map(\.value), distances: [gearID: usage.distanceMeters])
         if let row = result.row(for: gearID) {
-            SectionTitle("Kosten")
+            PageSectionTitle("Kosten")
             Card {
                 InfoRow(label: row.componentsMinor == nil ? "Gesamt" : "Gesamt mit Teilen", value: CostText.money(row.grandTotalMinor))
                     .accessibilityIdentifier("detailCostTotal")

@@ -55,29 +55,6 @@ struct BigValue: View {
     }
 }
 
-/// Pill button: filled for the one main action, outlined for the rest. At least 52 points high.
-struct PillButtonStyle: ButtonStyle {
-    var filled = true
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .displayFont(16, relativeTo: .body, maximum: 30)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(filled ? Theme.panel : Theme.accent)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background {
-                if filled {
-                    Capsule().fill(Theme.accent)
-                } else {
-                    Capsule().strokeBorder(Theme.accent, lineWidth: 1.5)
-                }
-            }
-            .contentShape(Capsule())
-            .opacity(configuration.isPressed ? 0.7 : 1)
-    }
-}
-
 extension View {
     /// Hidden principal item: the headline in the content is the visible title.
     func headlineInContent() -> some View {

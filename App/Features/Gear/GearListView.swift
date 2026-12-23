@@ -82,7 +82,7 @@ struct GearListView: View {
                 ForEach(SportCategory.allCases, id: \.self) { category in
                     let items = visible.filter { $0.categoryRaw == category.rawValue }
                     if !items.isEmpty {
-                        SectionTitle(LocalizedStringKey(DisplayNames.name(for: category)))
+                        PageSectionTitle(LocalizedStringKey(DisplayNames.name(for: category)))
                         let wide = items.filter { isBike($0, parts: parts) }
                         let small = items.filter { !isBike($0, parts: parts) }
                         ForEach(wide, id: \.id) { g in

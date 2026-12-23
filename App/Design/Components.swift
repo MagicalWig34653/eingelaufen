@@ -41,16 +41,15 @@ struct Card<Content: View>: View {
     }
 }
 
-struct SectionTitle: View {
+/// Section heading on the scrolling pages: the shared title with the page's spacing.
+struct PageSectionTitle: View {
     let title: LocalizedStringKey
     init(_ title: LocalizedStringKey) { self.title = title }
 
     var body: some View {
-        Text(title)
-            .displayFont(18, relativeTo: .title3, maximum: 32)
+        SectionTitle(title)
             .padding(.top, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -77,7 +76,7 @@ struct InfoRow: View {
 
 /// Full-width row button inside a card or below it: filled (main action) or outlined.
 struct PillButtonStyle: ButtonStyle {
-    var filled = false
+    var filled = true
     var destructive = false
     @Environment(\.isEnabled) private var isEnabled
 
@@ -89,7 +88,7 @@ struct PillButtonStyle: ButtonStyle {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(filled ? Theme.background : tint)
+            .foregroundStyle(filled ? Theme.panel : tint)
             .background(filled ? tint : .clear, in: Capsule())
             .overlay(Capsule().strokeBorder(tint, lineWidth: filled ? 0 : 1.5))
             .contentShape(Capsule())
