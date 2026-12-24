@@ -139,11 +139,11 @@ def files(icon):
 def check_app_icon():
     adopted = RESOURCES / "AppIcon.icon"
     check(adopted.is_dir() and files(adopted) == files(CHOSEN),
-          "App/Resources/AppIcon.icon entspricht nicht dem gewählten Entwurf 5-bahn")
+          "App/Resources/AppIcon.icon differs from the chosen draft 5-bahn")
     # The shipped icon is flat: no glass, no gloss, no shadow.
     spec = json.loads((CHOSEN / "icon.json").read_text())
     check(all(not g["specular"] and g["shadow"]["kind"] == "none" and not any(l["glass"] for l in g["layers"])
-              for g in spec["groups"]), "App-Icon hat noch Glas, Glanz oder Schatten")
+              for g in spec["groups"]), "app icon still has glass, gloss or shadow")
     check(not (RESOURCES / "Assets.xcassets" / "AppIcon.appiconset").exists(),
           "altes AppIcon.appiconset liegt noch im Projekt")
 

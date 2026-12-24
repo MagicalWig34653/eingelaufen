@@ -61,8 +61,8 @@
     {
       "layers": [
         {
-          "name": "stand",
-          "image-name": "stand.svg",
+          "name": "marker",
+          "image-name": "marker.svg",
           "glass": false,
           "fill-specializations": [
             {
@@ -85,8 +85,8 @@
           ]
         },
         {
-          "name": "spur",
-          "image-name": "spur.svg",
+          "name": "lane",
+          "image-name": "lane.svg",
           "glass": false,
           "fill-specializations": [
             {
@@ -122,8 +122,8 @@
     {
       "layers": [
         {
-          "name": "bahn",
-          "image-name": "bahn.svg",
+          "name": "track",
+          "image-name": "track.svg",
           "glass": false,
           "fill-specializations": [
             {
