@@ -174,9 +174,9 @@ def bahn():
         "dir": "5-bahn", "name": "Bahn-E", "icon": "Bahn",
         "idea": "Das E von Eingelaufen als Laufbahn, der Punkt ist der aktuelle Stand. Eigenständige Wortmarke ohne Text.",
         "fill": (gradient("FFF6E8", "F2E2C6"), gradient("231A14", "0B0806"), gradient("262626", "0A0A0A")),
-        "groups": [[layer("stand", runner, "0F6B61", "4CCBB8", "B4B4B4", glass=False),
-                    layer("spur", [path(lane)], "FFF1DC", "2A140D", "333333", glass=False)],
-                   [layer("bahn", [path(outer), path(middle)], "D4502C", "F0704A", "FFFFFF", glass=False)]],
+        "groups": [[layer("marker", runner, "0F6B61", "4CCBB8", "B4B4B4", glass=False),
+                    layer("lane", [path(lane)], "FFF1DC", "2A140D", "333333", glass=False)],
+                   [layer("track", [path(outer), path(middle)], "D4502C", "F0704A", "FFFFFF", glass=False)]],
     }
 
 
