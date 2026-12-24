@@ -1,0 +1,53 @@
+name: App
+
+# Review pictures: ScreenshotUITests on an iPhone simulator, light and dark, uploaded as artifacts.
+# Manual: `gh workflow run app.yml`. A pull request runs it only when this file or the picture tests change.
+on:
+  pull_request:
+    paths: ['.github/workflows/app.yml', 'AppUITests/ScreenshotUITests.swift', 'AppUITests/UITestSupport.swift']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app
+
+jobs:
+  pictures:
+    name: Review pictures (${{ matrix.device }}, ${{ matrix.look }})
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ['iPhone 18 Pro']
+        look: [light, dark]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen
+      - name: UI test
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcodegen generate
+          # The newest plain iOS runtime of this image (no device-specific one).
+          runtime="$(xcrun simctl list runtimes ios -j | python3 -I -c 'import json,sys,re; print([r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and re.search(r"iOS-\d+-\d+$", r["identifier"])][-1]["identifier"])')"
+          # Booted up front: the test runner stalls and crashes on a simulator that is still doing its first boot.
+          device="$(xcrun simctl create ci-device '${{ matrix.device }}' "$runtime")"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl ui "$device" appearance ${{ matrix.look }}
+          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" TEST_RUNNER_SCREENSHOT_TAG=${{ matrix.look }} \
+            xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen -destination "id=$device" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
+            -only-testing:EingelaufenUITests/ScreenshotUITests CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-pictures-${{ matrix.look }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: error
