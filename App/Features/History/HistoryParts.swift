@@ -163,38 +163,85 @@ struct TimelineRow<Content: View>: View {
     }
 }
 
-/// The print of a run or ride, put together from the relief pictures of the parts (`Relief.swift`).
+/// The print of a run or ride, stamped from one relief picture (`Relief.swift`) onto a single canvas: a view per
+/// sole or tread segment made the history open measurably slower.
 private struct TrackPrintView: View {
     let print: TrackPrint
     let trail: Bool
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.displayScale) private var scale
+    @State private var stamp: CGImage?
+
+    private static let sole: CGFloat = 50
+    private static let soleStep: CGFloat = 46
+    private static let tyre: CGFloat = 48
+    /// The middle of the square tyre picture repeats seamlessly (two tread blocks), without its rounded ends.
+    private static let segment: CGFloat = tyre * 0.4
+
+    private var request: ReliefRequest {
+        let kind: ReliefKind
+        let side: CGFloat
+        switch print {
+        case .footprints: (kind, side) = (trail ? .trailSole : .sole, Self.sole)
+        case .tyre: (kind, side) = (.tire, Self.tyre)
+        }
+        return ReliefRequest(kind: kind, wear: 0, pixels: Int((side * min(2, scale)).rounded()), dark: scheme == .dark)
+    }
+
+    private var height: CGFloat {
+        switch print {
+        case .footprints(let count): Self.sole + CGFloat(count - 1) * Self.soleStep
+        case .tyre(let length): (length / Self.segment).rounded() * Self.segment
+        }
+    }
 
     var body: some View {
-        switch print {
-        case .footprints(let count):
-            VStack(spacing: -4) {
-                ForEach(0..<count, id: \.self) { step in
+        let image = stamp ?? PrintStamps.images[request]
+        Canvas { context, size in
+            guard let image else { return }
+            let picture = Image(decorative: image, scale: 1)
+            switch print {
+            case .footprints(let count):
+                for step in 0..<count {
                     let left = step.isMultiple(of: 2)
-                    ReliefThumbnail(kind: trail ? .trailSole : .sole, ratio: 0, side: 50)
-                        .scaleEffect(x: left ? 1 : -1)
-                        .offset(x: left ? 11 : -11)
+                    var foot = context
+                    foot.translateBy(x: size.width / 2 + (left ? 11 : -11), y: Self.sole / 2 + CGFloat(step) * Self.soleStep)
+                    foot.scaleBy(x: left ? 1 : -1, y: 1)
+                    foot.draw(picture, in: CGRect(x: -Self.sole / 2, y: -Self.sole / 2, width: Self.sole, height: Self.sole))
+                }
+            case .tyre:
+                let strip = CGRect(x: (size.width - Self.tyre) / 2, y: 0, width: Self.tyre, height: size.height)
+                context.clip(to: Capsule().path(in: strip))
+                for top in stride(from: 0, to: size.height - 1, by: Self.segment) {
+                    var tread = context
+                    tread.clip(to: Path(CGRect(x: strip.minX, y: top, width: Self.tyre, height: Self.segment)))
+                    tread.translateBy(x: size.width / 2, y: top + Self.segment / 2)
+                    tread.rotate(by: .degrees(90))
+                    tread.draw(picture, in: CGRect(x: -Self.tyre / 2, y: -Self.tyre / 2, width: Self.tyre, height: Self.tyre))
                 }
             }
-            // The white rubber of the part would vanish on the paper; a print is darker than the sole.
-            .colorMultiply(scheme == .dark ? .white : Theme.muted)
-        case .tyre(let length):
-            // The middle of the square tyre picture repeats seamlessly (two tread blocks), without its rounded ends.
-            let segment = 48 * 0.4
-            VStack(spacing: 0) {
-                ForEach(0..<Int((length / segment).rounded()), id: \.self) { _ in
-                    ReliefThumbnail(kind: .tire, ratio: 0, side: 48)
-                        .rotationEffect(.degrees(90))
-                        .frame(width: 48, height: segment)
-                        .clipped()
-                }
-            }
-            .clipShape(Capsule())
         }
+        .frame(width: 66, height: height)
+        // The white rubber of a sole would vanish on the paper; a print is darker than the sole.
+        .colorMultiply(isFootprint && scheme != .dark ? Theme.muted : .white)
+        .task(id: request) { stamp = await PrintStamps.image(request) }
+    }
+
+    private var isFootprint: Bool {
+        if case .footprints = print { true } else { false }
+    }
+}
+
+/// One rendered picture per kind and appearance, off the main thread.
+@MainActor
+private enum PrintStamps {
+    static var images: [ReliefRequest: CGImage] = [:]
+
+    static func image(_ request: ReliefRequest) async -> CGImage? {
+        if let image = images[request] { return image }
+        let image = await Task.detached(priority: .userInitiated) { ReliefRenderer.image(request) }.value
+        images[request] = image
+        return image
     }
 }
 
