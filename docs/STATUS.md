@@ -1,6 +1,8 @@
 # Status und Übergabe
 
 **Stand:** 11.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
+
+**App-Symbol (24.12., Karte 6A70401E):** neues Symbol (hell, dunkel, getönt; `design/icon/`), TestFlight 0.1.0 (9) intern, in App Store Connect VALID, „Was testen“ gesetzt, nichts eingereicht. Die Nummern 7 und 8 sind nicht hochgeladen. Am Gerät ungeprüft.
 **Name: Eingelaufen** (Bundle-ID `de.linolaske.eingelaufen`). Internes TestFlight vorbereitet (24.11.): signiertes Archiv baut (`scripts/archive.sh`, Team-ID nur in gitignorierter `.signing.local`), Icon, Privacy Manifest, Export-Compliance (`ITSAppUsesNonExemptEncryption=NO`). App-Eintrag in App Store Connect angelegt (Lino, SKU eingelaufen-1), interne Gruppe „intern“ nur Lino. Build 1 (0.1.0) archiviert von e932400, Nachweis `runtime/nachweise/eingelaufen-1`; **Hochgeladen 25.11., 17:29** über das Upload-Tor (Freigabe des Brains 17:14): Build 1 `VALID`, nur intern, `usesNonExemptEncryption=false`, „Was testen“ (de-DE) gesetzt, Gruppe „intern“ mit genau einem Tester (Account-Inhaber, eingeladen). Weitere Uploads wieder nur über `tools/testflight-upload.sh` nach Freigabe. **Echter Lauf (25.11.):** `scripts/echter-lauf.sh` (Schema `EingelaufenEcht`, `RealRunUITests`, nie in der normalen Suite) prüft ohne Fake-Schalter echten Dateispeicher (Neustart) und echtes Simulator-HealthKit (Lesedialog inkl. iOS-26-Seite „Wie viele Daten teilen?“, Import 1 Training, Anker, Neustart); das Training legt nur das Test-Hilfsziel `Tools/HealthSeeder` an (ad hoc signiert, kein Team). Grün.
 
 ## Entscheidungen von Lino (21.11.2026)
