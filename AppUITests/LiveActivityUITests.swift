@@ -100,7 +100,7 @@ final class LiveActivityUITests: XCTestCase {
 
         confirm.tap()
         // Right after the system question iOS sometimes drops the first tap (seen twice on GitHub's Macs).
-        if asked, !waitForDisappearance(of: confirm, timeout: 8) { confirm.tap() }
+        if asked, !waitForDisappearance(of: confirm, timeout: 8), confirm.exists { confirm.tap() }
         XCTAssertTrue(waitForDisappearance(of: confirm, timeout: 20), "Live Activity verschwindet nach der Auflösung")
         XCTAssertFalse(isInCoverSheet(confirm, swipes: 1), "auch nicht im Verlauf der Mitteilungszentrale")
         shotScreen("\(tag)-m7-3-nachher-mitteilungszentrale")
