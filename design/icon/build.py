@@ -174,9 +174,9 @@ def bahn():
         "dir": "5-bahn", "name": "Bahn-E", "icon": "Bahn",
         "idea": "Das E von Eingelaufen als Laufbahn, der Punkt ist der aktuelle Stand. Eigenständige Wortmarke ohne Text.",
         "fill": (gradient("FFF6E8", "F2E2C6"), gradient("231A14", "0B0806"), gradient("262626", "0A0A0A")),
-        "groups": [[layer("stand", runner, "0F6B61", "4CCBB8", "B4B4B4"),
+        "groups": [[layer("stand", runner, "0F6B61", "4CCBB8", "B4B4B4", glass=False),
                     layer("spur", [path(lane)], "FFF1DC", "2A140D", "333333", glass=False)],
-                   [layer("bahn", [path(outer), path(middle)], "D4502C", "F0704A", "FFFFFF")]],
+                   [layer("bahn", [path(outer), path(middle)], "D4502C", "F0704A", "FFFFFF", glass=False)]],
     }
 
 
@@ -193,7 +193,7 @@ def write_design(design):
             (assets / f"{item['name']}.svg").write_text(item["svg"])
         glass = any(item["json"]["glass"] for item in members)
         groups.append({"layers": [item["json"] for item in members], "specular": glass,
-                       "shadow": {"kind": "neutral", "opacity": 0.4 if glass else 0.0},
+                       "shadow": {"kind": "neutral" if glass else "none", "opacity": 0.4 if glass else 0.0},
                        "translucency": {"enabled": False, "value": 0.5}})
     # Kein zusätzliches "fill": es würde die Werte je Darstellung überdecken (pruefe.py achtet darauf).
     spec = {"fill-specializations": [{"value": light}, {"appearance": "dark", "value": dark},

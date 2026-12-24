@@ -63,7 +63,7 @@
         {
           "name": "stand",
           "image-name": "stand.svg",
-          "glass": true,
+          "glass": false,
           "fill-specializations": [
             {
               "value": {
@@ -109,10 +109,10 @@
           ]
         }
       ],
-      "specular": true,
+      "specular": false,
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.4
+        "kind": "none",
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,
@@ -124,7 +124,7 @@
         {
           "name": "bahn",
           "image-name": "bahn.svg",
-          "glass": true,
+          "glass": false,
           "fill-specializations": [
             {
               "value": {
@@ -146,10 +146,10 @@
           ]
         }
       ],
-      "specular": true,
+      "specular": false,
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.4
+        "kind": "none",
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,
