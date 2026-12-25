@@ -15,6 +15,8 @@ Ja. Die App enthält keinen Code, der eine Verbindung aufbaut: kein Konto, kein 
 
 Die Ergebnisse liegen am Lauf „App“ als Anhang `offline-proof`, die Bildschirmfotos als `review-pictures`. Den Lauf startet `gh workflow run app.yml`.
 
+**Letzter Nachweis (25.12.2026, Lauf 51711200794, Stand 4c926d8):** 2 Programme (App, Widget) ohne Netzwerk-Code; 640 Messungen der laufenden App, 0 Internet-Verbindungen; 137 App-Tests grün.
+
 **Grenzen:**
 - Geprüft im Simulator, **nicht am iPhone im Flugmodus**. Das gehört in die Gerätetest-Runde (Flugmodus an, App starten, Aktivität eintragen, Ausrüstung ansehen, Backup auf dem iPhone sichern).
 - iOS selbst kann für die App Netz nutzen, ohne dass die App es tut: Apple Health gleicht mit iCloud und Uhr ab; wählst du beim Sichern oder Wiederherstellen iCloud Drive, überträgt die Dateien-App.

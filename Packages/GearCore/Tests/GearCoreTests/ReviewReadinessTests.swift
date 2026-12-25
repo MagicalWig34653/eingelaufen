@@ -34,7 +34,9 @@ import Testing
         let regex = try NSRegularExpression(pattern: pattern)
         return try swiftSources(directories).flatMap { file in
             file.code.components(separatedBy: "\n").enumerated().compactMap { index, line in
-                regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) == nil
+                // Comment lines name APIs the app avoids; only code counts.
+                line.trimmingCharacters(in: .whitespaces).hasPrefix("//")
+                    || regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) == nil
                     ? nil : "\(file.path):\(index + 1)"
             }
         }
