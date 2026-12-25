@@ -38,7 +38,6 @@ final class NewPhoneUITests: XCTestCase {
         app.buttons["onboardingNext"].tapWhenReady()
         app.buttons["onboardingHealthLater"].tapWhenReady()
         app.buttons["onboardingFirstGearLater"].tapWhenReady()
-        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         XCTAssertTrue(app.buttons["addFirstGear"].waitForExistence(timeout: 8), "Nothing came over by itself")
         shot(app, "3-new-iphone-empty")
 
@@ -50,6 +49,7 @@ final class NewPhoneUITests: XCTestCase {
         app.buttons["restoreConfirm"].tapWhenReady()
         XCTAssertTrue(app.navigationBars["Einstellungen"].waitForExistence(timeout: 15))
         app.buttons["settingsDone"].tapWhenReady()
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8), "Restored by the import")
         XCTAssertTrue(app.buttons["gear.Tennisschläger"].exists)
         shot(app, "5-new-iphone-restored")
