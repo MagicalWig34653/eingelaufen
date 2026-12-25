@@ -68,10 +68,18 @@ Eingelaufen tracks the usage and maintenance of sports equipment (bikes, shoes, 
 
 ## 7. Datenschutzerklärung (Entwurf; Apple verlangt bei HealthKit eine erreichbare Adresse)
 
-> **Datenschutz bei Eingelaufen.** Eingelaufen speichert deine Ausrüstung, Aktivitäten, Wartungen und Kosten nur auf deinem iPhone. Es gibt kein Konto, keinen Server, keine Werbung und keine Analyse; wir erhalten keine Daten von dir. Wenn du Apple Health verbindest, liest die App Trainings und Distanzen und schreibt nichts nach Health. Ein Backup erstellst nur du; die Datei ist nicht verschlüsselt und liegt dort, wo du sie speicherst. Ein iPhone-Backup (iCloud oder Computer) kann die App-Daten enthalten. Löschen: Einstellungen › Daten › „Alle App-Daten löschen“, oder die App entfernen. Verantwortlich: *[Name und Kontakt einsetzen]*.
+> **Datenschutz bei Eingelaufen.** Eingelaufen speichert deine Ausrüstung, Aktivitäten, Wartungen und Kosten nur auf deinem iPhone. Es gibt kein Konto, keinen Server, keine Werbung und keine Analyse; wir erhalten keine Daten von dir. Wenn du Apple Health verbindest, liest die App Trainings und Distanzen und schreibt nichts nach Health. Ein Backup erstellst nur du; die Datei ist nicht verschlüsselt und liegt dort, wo du sie speicherst. Die App-Daten sind vom iPhone-Backup (iCloud oder Computer) ausgenommen; für ein neues iPhone brauchst du den Export der App. Löschen: Einstellungen › Daten › „Alle App-Daten löschen“, oder die App entfernen. Verantwortlich: *[Name und Kontakt einsetzen]*.
 
-## 8. Offen
+## 8. iPhone-Backup: erledigt (Richtlinie 5.1.3(ii), Lino 25.12.2026)
 
-1. **Vor der Einreichung: Trainingsdaten vom iPhone-Backup ausnehmen** (Richtlinie 5.1.3(ii), Lino 25.12.2026). Noch **nicht gebaut**: Heute liegen die aus Health übernommenen Trainings im normalen App-Speicher und damit im iCloud-Gerätebackup, wenn es eingeschaltet ist. Nach dem Umbau sichert nur noch der Export der App; dann den Satz zum iPhone-Backup in Abschnitt 7 anpassen.
-2. Lino: Datenschutzerklärung veröffentlichen und Adresse samt Support-Adresse in App Store Connect eintragen.
-3. Lino: Abschnitte 5 und 6 in App Store Connect eintragen.
+Die App schließt ihren gesamten Ordner „Application Support“ vom Geräte-Backup aus (iCloud und Computer): Datenbank samt Nebendateien, Fotos und die Merkliste der Live Activity. Eine App-Group gibt es nicht, das Widget speichert nichts. Ein neues iPhone bekommt die Daten nur über „Backup exportieren“ und „Backup importieren“. Test: `BackupExclusionTests`.
+
+**Grenzen:**
+- Geprüft ist die Markierung an den Dateien, nicht ein echtes iCloud-Backup oder die Direktübertragung von iPhone zu iPhone.
+- Ein vor diesem Stand angelegtes iPhone-Backup enthält die Daten weiter, bis iOS es ersetzt.
+- Die vom Nutzer gesicherte Export-Datei liegt dort, wo sie gespeichert wird (auch iCloud Drive, wenn er das wählt).
+
+## 9. Offen
+
+1. Lino: Datenschutzerklärung veröffentlichen und Adresse samt Support-Adresse in App Store Connect eintragen.
+2. Lino: Abschnitte 5 und 6 in App Store Connect eintragen.

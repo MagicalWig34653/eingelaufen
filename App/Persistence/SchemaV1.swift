@@ -534,8 +534,20 @@ enum Stores {
         } else if let url {
             configuration = ModelConfiguration(schema: schema, url: url)
         } else {
+            try excludeFromDeviceBackup(.applicationSupportDirectory)
             configuration = ModelConfiguration("Eingelaufen", schema: schema)
         }
         return try ModelContainer(for: schema, migrationPlan: GearMigrationPlan.self, configurations: configuration)
+    }
+
+    /// Workouts from Apple Health must not reach the iCloud or computer backup (App Review 5.1.3(ii)). Flagging the
+    /// directory covers everything in it: database and side files, photos, Live Activity memory. Set on every launch,
+    /// so installations of earlier builds are covered too. Moving to a new iPhone works through the app's export.
+    private static func excludeFromDeviceBackup(_ directory: URL) throws {
+        var directory = directory
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
     }
 }
