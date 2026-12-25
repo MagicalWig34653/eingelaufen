@@ -97,6 +97,8 @@ struct MaintenanceInput: Sendable, Equatable {
     var measurement: Double?
     var costMinor: Int?
     var notes: String?
+    /// Only for `.inspected`: distance after which the next check is due.
+    var nextCheckMeters: Double?
 }
 
 struct CommandOutcome: Sendable, Equatable {
@@ -480,6 +482,14 @@ actor PersistenceActor {
                                               measurement: input.measurement, costMinor: input.costMinor, notes: input.notes, id: input.id)
         } catch let error as MaintenanceEntryError { throw PersistenceError.maintenance(error) }
         modelContext.insert(MaintenanceEventEntity(event))
+        if input.kind == .inspected, let meters = input.nextCheckMeters {
+            guard meters.isFinite, meters > 0 else { throw PersistenceError.invalidRule }
+            let gearID = input.gearID
+            let rules = try modelContext.fetch(FetchDescriptor<MaintenanceRuleEntity>(predicate: #Predicate { $0.gearID == gearID })).map(\.value)
+            for rule in MaintenanceEntry.nextCheckRules(gearID: gearID, distanceMeters: meters, rules: rules, newRuleID: UUID()) {
+                _ = try setRule(rule, now: now)
+            }
+        }
         try enqueue(.maintenanceChanged, [input.gearID], now: now)
         return CommandOutcome(gearID: input.gearID)
     }

@@ -3442,6 +3442,127 @@
           }
         }
       }
+    },
+    "Weniger": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger"
+          }
+        }
+      }
+    },
+    "Dann wieder bei %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dann wieder bei %@."
+          }
+        }
+      }
+    },
+    "Gezählt wird ab dieser Prüfung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gezählt wird ab dieser Prüfung."
+          }
+        }
+      }
+    },
+    "–": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "–"
+          }
+        }
+      }
+    },
+    "Ohne Angabe bleibt dein bisheriger Abstand.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Angabe bleibt dein bisheriger Abstand."
+          }
+        }
+      }
+    },
+    "Bitte gib eine Zahl über 0 ein.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte gib eine Zahl über 0 ein."
+          }
+        }
+      }
+    },
+    "Ohne Angabe wird nur die Prüfung eingetragen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Angabe wird nur die Prüfung eingetragen."
+          }
+        }
+      }
+    },
+    "Eintragen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintragen"
+          }
+        }
+      }
+    },
+    "Nächste Prüfung in Kilometern": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Prüfung in Kilometern"
+          }
+        }
+      }
+    },
+    "Nächste Prüfung in": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Prüfung in"
+          }
+        }
+      }
+    },
+    "km": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "km"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

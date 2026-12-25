@@ -19,10 +19,10 @@ struct QuickActionTests {
         #expect(QuickAction.partChange.kinds == [.partInstalled, .partRemoved, .partReplaced])
     }
 
-    @Test("Gereinigt, geschmiert, geprüft, repariert speichern sofort ohne Formular; Messen und Frei brauchen eine Eingabe")
+    @Test("Cleaned, greased and repaired save at once; checked, measured and custom ask first")
     func immediateSave() {
         #expect(QuickAction.allCases.filter(\.savesImmediately).sorted { $0.rawValue < $1.rawValue }
-                == [.cleaned, .inspected, .lubricated, .repaired])
+                == [.cleaned, .lubricated, .repaired])
     }
 
     @Test("Sofort speichern: Datum = jetzt, keine erfundenen Messwerte/Kosten")

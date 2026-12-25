@@ -108,9 +108,16 @@ struct ManualActivityView: View {
         }
     }
 
-    /// Dezimalkomma und -punkt akzeptieren.
-    static func number(_ text: String) -> Double? {
-        let t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+    /// Accepts decimal comma and point. A correctly placed grouping separator of the locale is grouping, not a
+    /// decimal mark ("9.000" is nine thousand in German); "0.500" stays one half.
+    static func number(_ text: String, locale: Locale = .current) -> Double? {
+        var t = text.trimmingCharacters(in: .whitespaces)
+        if let group = locale.groupingSeparator, let decimal = locale.decimalSeparator {
+            let pattern = "^[1-9][0-9]{0,2}(\(NSRegularExpression.escapedPattern(for: group))[0-9]{3})+"
+                + "(\(NSRegularExpression.escapedPattern(for: decimal))[0-9]+)?$"
+            if t.range(of: pattern, options: .regularExpression) != nil { t = t.replacingOccurrences(of: group, with: "") }
+        }
+        t = t.replacingOccurrences(of: ",", with: ".")
         guard let v = Double(t), v.isFinite else { return nil }
         return v
     }
