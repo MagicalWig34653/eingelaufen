@@ -44,7 +44,7 @@ struct OverviewView: View {
                     }
                     Section("Status") {
                         LabeledContent("Ausrüstung", value: "\(activeGear.count)")
-                        LabeledContent("Aktivitäten", value: "\(data.activityCount)")
+                        LabeledContent("Aktivitäten", value: data.activityCount.formatted())
                     }
                     Section {
                         NavigationLink(value: CostRoute()) {

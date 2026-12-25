@@ -343,11 +343,11 @@ final class LargeStockScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.first(id: "historyList").waitForExistence(timeout: 60))
         shot(app, "\(tag)-gross-verlauf")
         app.tabBars.buttons["Ausrüstung"].tap()
-        app.first(id: "gear.Canyon Endurace").tapWhenReady(timeout: 30)
+        app.first(id: "gear.Cube Agree").tapWhenReady(timeout: 30)
         XCTAssertTrue(app.first(id: "detailName").waitForExistence(timeout: 30))
         shot(app, "\(tag)-gross-gegenstand")
         // The history of the bike sits below; scrolling to it loads it page by page.
-        for _ in 0..<4 { app.swipeUp(velocity: .fast) }
+        for _ in 0..<8 { app.swipeUp(velocity: .fast) }
         shot(app, "\(tag)-gross-gegenstand-verlauf")
     }
 

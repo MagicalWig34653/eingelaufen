@@ -89,7 +89,7 @@ import UIKit
     /// First screen: build the view and lay it out on the main thread, as a tab switch or push does.
     @MainActor @Test func firstScreenWithHugeStock() async throws {
         let (model, container) = try await hugeModel()
-        let bike = try #require(try await model.persistence.dataset().gear.first { $0.name == "Canyon Endurace" })
+        let bike = try #require(try await model.persistence.dataset().gear.first { $0.name == "Cube Agree" })
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
         window.isHidden = false

@@ -36,6 +36,7 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
 
     func body(content: Content) -> some View {
         content
+            .environment(\.stockReadFailed, failed)
             // A first read that failed leaves nothing to show; a later one leaves the previous values, so say so.
             .overlay {
                 if failed, value == nil {
@@ -46,7 +47,6 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
                     } actions: {
                         retryButton.buttonStyle(.borderedProminent)
                     }
-                    .background(Color(.systemGroupedBackground))
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -87,6 +87,9 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
 
 /// Placeholder in the shape of the list that follows, while the stock is being read.
 struct StockPlaceholder: View {
+    /// A failed read clears the placeholder for the message; the screen keeps its title.
+    @Environment(\.stockReadFailed) private var failed
+
     var body: some View {
         List {
             ForEach(0..<2, id: \.self) { _ in
@@ -102,7 +105,13 @@ struct StockPlaceholder: View {
             }
         }
         .redacted(reason: .placeholder)
+        .opacity(failed ? 0 : 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Wird geladen")
+        .accessibilityHidden(failed)
     }
+}
+
+extension EnvironmentValues {
+    @Entry var stockReadFailed = false
 }

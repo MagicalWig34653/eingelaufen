@@ -56,9 +56,14 @@ final class ResponsivenessUITests: XCTestCase {
 
         let toInbox = tapPoint(of: inbox)
         measure("Posteingang öffnen") { toInbox.tap() }
-        let confirm = tapPoint(of: app.buttons.matching(identifier: "inboxConfirm").firstMatch)
+        // A button under the floating tab bar exists but a tap on it switches tabs, so bring it into view first.
+        let confirmButton = app.buttons.matching(identifier: "inboxConfirm").firstMatch
+        XCTAssertTrue(app.reveal(confirmButton), "Vorschlag nicht im Bild")
+        let confirm = tapPoint(of: confirmButton)
         measure("Vorschlag bestätigen") { confirm.tap() }
-        let dismiss = tapPoint(of: app.buttons.matching(identifier: "inboxDismiss").firstMatch)
+        let dismissButton = app.buttons.matching(identifier: "inboxDismiss").firstMatch
+        XCTAssertTrue(app.reveal(dismissButton), "Nicht zuordnen nicht im Bild")
+        let dismiss = tapPoint(of: dismissButton)
         measure("Nicht zuordnen") { dismiss.tap() }
         let back = tapPoint(of: app.navigationBars.buttons.element(boundBy: 0))
         measure("zurück zur Übersicht") { back.tap() }
@@ -76,7 +81,7 @@ final class ResponsivenessUITests: XCTestCase {
         measure("Übersicht öffnen") { overview.tap() }
         let gearTab = tapPoint(of: app.tabBars.buttons["Ausrüstung"])
         measure("Ausrüstung öffnen") { gearTab.tap() }
-        let bike = tapPoint(of: app.first(id: "gear.Canyon Endurace"))
+        let bike = tapPoint(of: app.first(id: "gear.Cube Agree"))
         measure("Gegenstand öffnen") { bike.tap() }
         XCTAssertTrue(app.first(id: "detailName").waitForExistence(timeout: 10))
         shot(app, "\(tag)-\(fixture)-gegenstand")
