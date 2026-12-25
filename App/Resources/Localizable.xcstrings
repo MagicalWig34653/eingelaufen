@@ -3289,17 +3289,6 @@
         }
       }
     },
-    "Ohne Grenze können wir nichts sagen. Leg fest, nach wie vielen Kilometern du prüfen willst.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ohne Grenze können wir nichts sagen. Leg fest, nach wie vielen Kilometern du prüfen willst."
-          }
-        }
-      }
-    },
     "Grenze festlegen": {
       "extractionState": "manual",
       "localizations": {
@@ -3652,17 +3641,6 @@
         }
       }
     },
-    "Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier und lege fest, nach wie vielen Kilometern du prüfen willst.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier und lege fest, nach wie vielen Kilometern du prüfen willst."
-          }
-        }
-      }
-    },
     "Diesen Eintrag gibt es nicht mehr.": {
       "extractionState": "manual",
       "localizations": {
@@ -3681,6 +3659,83 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einträge zum Teilewechsel lassen sich nicht einzeln ändern."
+          }
+        }
+      }
+    },
+    "Zahl eingeben": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahl eingeben"
+          }
+        }
+      }
+    },
+    "Betrag eingeben": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betrag eingeben"
+          }
+        }
+      }
+    },
+    "Text eingeben": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text eingeben"
+          }
+        }
+      }
+    },
+    "Leg fest, nach wie vielen Kilometern du prüfen willst.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg fest, nach wie vielen Kilometern du prüfen willst."
+          }
+        }
+      }
+    },
+    "Leg fest, nach wie vielen Nutzungen oder Stunden du prüfen willst.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg fest, nach wie vielen Nutzungen oder Stunden du prüfen willst."
+          }
+        }
+      }
+    },
+    "Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier. %@"
+          }
+        }
+      }
+    },
+    "Ohne Grenze können wir nichts sagen. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Grenze können wir nichts sagen. %@"
           }
         }
       }

@@ -61,6 +61,7 @@ enum CostText {
 struct CostView: View {
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @State private var filter = CostFilter()
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Nur Sportarten, zu denen es Ausrüstung gibt (plus die gerade gewählte).
     private var categories: [SportCategory] {
@@ -72,12 +73,13 @@ struct CostView: View {
     var body: some View {
         List {
             Section {
-                Picker("Sportart", selection: $filter.category) {
+                choice("Sportart", value: filter.category.map(DisplayNames.name(for:)) ?? String(localized: "Alle Sportarten"),
+                       selection: $filter.category) {
                     Text("Alle Sportarten").tag(SportCategory?.none)
                     ForEach(categories, id: \.self) { Text(DisplayNames.name(for: $0)).tag(Optional($0)) }
                 }
                 .accessibilityIdentifier("costSport")
-                Picker("Zeitraum", selection: $filter.period) {
+                choice("Zeitraum", value: DisplayNames.name(for: filter.period), selection: $filter.period) {
                     ForEach(HistoryPeriod.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
                 }
                 .accessibilityIdentifier("costPeriod")
@@ -92,6 +94,29 @@ struct CostView: View {
         .accessibilityIdentifier("costsList")
         .navigationTitle("Kosten")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Like a menu picker, but with a readable value and below the name at the largest text sizes, never cut off.
+    private func choice<Value: Hashable>(_ title: LocalizedStringKey, value: String, selection: Binding<Value>,
+                                         @ViewBuilder options: () -> some View) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return Menu {
+            Picker(title, selection: selection, content: options).pickerStyle(.inline)
+        } label: {
+            layout {
+                Text(title).foregroundStyle(Theme.text)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                HStack(spacing: 4) {
+                    Text(value)
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
+                }
+                .foregroundStyle(Theme.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
     }
 }
 

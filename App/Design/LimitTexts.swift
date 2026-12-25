@@ -42,6 +42,13 @@ enum LimitTexts {
         }
     }
 
+    /// Why nothing can be said yet, asking only for what the sport counts.
+    static func missingLimitQuestion(_ category: SportCategory) -> String {
+        category.typicalMetrics.contains(.distance)
+            ? String(localized: "Leg fest, nach wie vielen Kilometern du prüfen willst.")
+            : String(localized: "Leg fest, nach wie vielen Nutzungen oder Stunden du prüfen willst.")
+    }
+
     /// Headline of the overview for the most urgent standing, e.g. "Rennrad, Kette: schmieren".
     static func headline(name: String, standing: LimitStanding) -> String {
         var lube = false

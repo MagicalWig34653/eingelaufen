@@ -102,6 +102,7 @@ struct GearPicture: View {
     let category: SportCategory
     var ratio: Double?
     var side: CGFloat
+    var name = ""
 
     var body: some View {
         Group {
@@ -115,7 +116,7 @@ struct GearPicture: View {
             } else if let kind, kind.isDrawable(ratio: ratio) {
                 ReliefThumbnail(kind: kind, ratio: ratio, side: side)
             } else {
-                Image(systemName: DisplayNames.symbol(for: category))
+                Image(systemName: DisplayNames.symbol(forGear: name, category: category))
                     .font(.system(size: side * 0.4))
                     .foregroundStyle(Theme.accent)
                     .frame(width: side, height: side)

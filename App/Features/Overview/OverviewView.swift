@@ -71,7 +71,8 @@ struct OverviewView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(board.headline)
-                    .displayFont(31, relativeTo: .largeTitle, maximum: 48)
+                    // Capped so that a long gear name does not break inside the word at the largest text sizes.
+                    .displayFont(31, relativeTo: .largeTitle, maximum: 34)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("overviewHeadline")
                 if lanes.isEmpty {
@@ -79,7 +80,7 @@ struct OverviewView: View {
                         Card {
                             NavigationLink(value: GearRoute(id: focus)) {
                                 disclosure {
-                                    Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier und lege fest, nach wie vielen Kilometern du prüfen willst.")
+                                    Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier. \(LimitTexts.missingLimitQuestion(board.focusCategory))")
                                         .foregroundStyle(Theme.muted)
                                         .multilineTextAlignment(.leading)
                                 }
@@ -210,7 +211,7 @@ struct OverviewView: View {
             if let kind = entry.relief {
                 ReliefThumbnail(kind: kind, ratio: entry.standing.ratio)
             } else {
-                SymbolBadge(systemName: DisplayNames.symbol(for: entry.category)).frame(width: 58)
+                SymbolBadge(systemName: DisplayNames.symbol(forGear: entry.name, category: entry.category)).frame(width: 58)
             }
         }
         let layout = typeSize.isAccessibilitySize
@@ -243,6 +244,7 @@ struct OverviewView: View {
         var headline: String
         /// The gear the headline names while nothing can be judged.
         var focus: UUID?
+        var focusCategory: SportCategory
     }
 
     private var board: Board {
@@ -268,6 +270,7 @@ struct OverviewView: View {
         let needingCheck = LimitBoard.needingCheck(entries.map(\.standing))
         let headline: String
         var focus: UUID?
+        var focusCategory = SportCategory.other
         if let top = entries.first {
             if needingCheck > 0 {
                 headline = LimitTexts.headline(name: top.title, standing: top.standing)
@@ -284,11 +287,12 @@ struct OverviewView: View {
                 headline = next.needsLimit ? String(localized: "\(title): Grenze festlegen")
                     : String(localized: "\(title): noch nicht beurteilbar")
                 focus = item.id
+                focusCategory = SportCategory(rawValue: item.categoryRaw) ?? .other
             } else {
                 headline = String(localized: "Ausrüstung hinzufügen")
             }
         }
-        return Board(entries: entries, needingCheck: needingCheck, headline: headline, focus: focus)
+        return Board(entries: entries, needingCheck: needingCheck, headline: headline, focus: focus, focusCategory: focusCategory)
     }
 
     /// Up to three recently used items (recorded use only, no estimate).

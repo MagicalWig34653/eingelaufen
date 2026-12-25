@@ -240,7 +240,7 @@ private struct InboxEntryView: View {
                 if let kind = picture?.relief, let standing {
                     ReliefThumbnail(kind: kind, ratio: standing.ratio)
                 } else {
-                    SymbolBadge(systemName: DisplayNames.symbol(for: picture?.category ?? category))
+                    SymbolBadge(systemName: DisplayNames.symbol(forGear: name, category: picture?.category ?? category))
                 }
             }
             .frame(width: 66, height: 62)

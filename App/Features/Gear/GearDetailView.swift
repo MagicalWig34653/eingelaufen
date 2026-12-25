@@ -79,11 +79,11 @@ struct GearDetailView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 header(gear, category: category, usage: usage, isBike: isBike)
-                GearPicture(kind: art.kind, category: category, ratio: art.ratio, side: 220)
+                GearPicture(kind: art.kind, category: category, ratio: art.ratio, side: 220, name: gear.name)
                     .frame(maxWidth: .infinity)
                 if isMounted { mountedCard(gear) }
                 // A bike with parts shows its parts instead, unless it has a limit of its own.
-                if !isBike || hasRules || partIDs.isEmpty { standingBlock(standing, hasRules: hasRules, archived: status == .archived) }
+                if !isBike || hasRules || partIDs.isEmpty { standingBlock(standing, category: category, hasRules: hasRules, archived: status == .archived) }
                 if isBike {
                     ComponentsSection(gearID: gearID, isArchived: status == .archived, sheet: $componentSheet)
                 }
@@ -207,7 +207,7 @@ struct GearDetailView: View {
 
     /// One lap is the own limit. Without one (or without usable data) nothing is claimed.
     @ViewBuilder
-    private func standingBlock(_ standing: LimitStanding?, hasRules: Bool, archived: Bool) -> some View {
+    private func standingBlock(_ standing: LimitStanding?, category: SportCategory, hasRules: Bool, archived: Bool) -> some View {
         if let standing {
             let urgent = standing.state >= .dueSoon
             let status = LimitTexts.status(standing)
@@ -235,8 +235,8 @@ struct GearDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Nicht beurteilbar").font(.body.weight(.semibold))
                     Text(hasRules
-                         ? "Für deine Grenze fehlen noch Daten."
-                         : "Ohne Grenze können wir nichts sagen. Leg fest, nach wie vielen Kilometern du prüfen willst.")
+                         ? String(localized: "Für deine Grenze fehlen noch Daten.")
+                         : String(localized: "Ohne Grenze können wir nichts sagen. \(LimitTexts.missingLimitQuestion(category))"))
                         .foregroundStyle(Theme.muted)
                 }
                 .accessibilityElement(children: .combine)

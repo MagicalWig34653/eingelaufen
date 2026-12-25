@@ -25,7 +25,7 @@ struct GearRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            SymbolBadge(systemName: DisplayNames.symbol(for: category))
+            SymbolBadge(systemName: DisplayNames.symbol(forGear: gear.name, category: category))
             VStack(alignment: .leading, spacing: 2) {
                 Text(gear.name).font(.body.weight(.semibold))
                 Text(subtitle).font(.footnote).foregroundStyle(Theme.muted)

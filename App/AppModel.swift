@@ -114,6 +114,12 @@ final class AppModel {
     @discardableResult
     func run(_ command: GearCommand) async -> CommandOutcome? {
         do {
+            #if DEBUG
+            // Shows the failure path in UI tests and review pictures.
+            if AppEnvironment.arguments.contains("-UITestFailSave") {
+                throw PersistenceError.maintenanceNotFound(UUID())
+            }
+            #endif
             let outcome = try await persistence.apply(command, now: Date())
             // Seiteneffekte erst nach dem Commit (A-04). Benachrichtigungen (M6) und Live Activity (M7) gleichen danach
             // den ganzen Stand ab.

@@ -113,7 +113,7 @@ struct ComponentsSection: View {
         return NavigationLink(value: GearRoute(id: entry.childID)) {
             VStack(alignment: .leading, spacing: 3) {
                 GearPicture(kind: gear.flatMap { ReliefKind.of($0, isComponent: true) }, category: category,
-                            ratio: standing?.ratio, side: 72)
+                            ratio: standing?.ratio, side: 72, name: name)
                     .frame(maxWidth: .infinity)
                 Text(name).font(.subheadline.weight(.semibold))
                 if let standing { TrackLane(ratio: standing.ratio, state: standing.state, height: 12) }
