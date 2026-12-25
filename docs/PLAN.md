@@ -102,6 +102,18 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 | M9.5 | Accessibility-Audit (`performAccessibilityAudit`) aller Kernscreens, XXL; VoiceOver-Durchgang durch Lino | ca. 1 + Lino | M9.4 |
 | M9.6 | Netzwerkfreiheit-Test, Privacy-Manifest-Prüfung, HealthKit-Texte, Review-Unterlagen `docs/REVIEW.md` (nur Dokument), Backup-Rundreise bestätigen | ca. 0,5 | parallel zu M9.4/M9.5 |
 
+**Grenzwerte M9.3 (25.12., vor der Messung festgelegt).** Bestand „huge“: 10.000 Aktivitäten, 1.000 Wartungen, 1.000 offene Zuordnungen (erfunden, nur Debug).
+
+| Messgröße | Grenze |
+|---|---|
+| Erster Bildschirm (Übersicht, Verlauf, Ausrüstung, Gegenstand, Kosten, Posteingang) | < 500 ms |
+| Längster Hauptthread-Block je Bedienschritt (ab 250 ms meldet iOS einen Hänger) | < 250 ms |
+| Import-Commit je Stapel (auch der Erstimport aller 10.000 in einem Stapel) | < 2 s |
+| Tipp bis gespeichert (Zuordnen, Löschen) | < 1 s |
+| Ledger-Neuaufbau im Kern | < 2 s |
+
+Gemessen wird im Simulator (Debug-Build, also eher langsamer als am Gerät); am echten Gerät bleibt es in Gerätetest-Runde G zu bestätigen.
+
 Danach Gerätetest-Runde G mit Lino. Keine Frage offen; Übersetzung (M9.4) liest Lino gegen. Eintragungen in App Store Connect und Einreichung bleiben bei Lino.
 
 ### Gerätetest-Runde G (Lino, nach M4, M7, M9)
