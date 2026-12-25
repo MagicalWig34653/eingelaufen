@@ -322,3 +322,57 @@ final class ScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-m92-7-fehlermeldung")
     }
 }
+
+/// M9.3: the screens with 10,000 activities, and what they show while reading or after a failed read.
+final class LargeStockScreenshotUITests: XCTestCase {
+
+    @MainActor
+    func testLargeStockScreens() {
+        let tag = screenshotTag()
+        let app = launch("huge")
+        XCTAssertTrue(app.first(id: "inboxLink").waitForExistence(timeout: 180))
+        shot(app, "\(tag)-gross-uebersicht")
+        app.first(id: "inboxLink").tap()
+        XCTAssertTrue(app.buttons["inboxDismiss"].firstMatch.waitForExistence(timeout: 60))
+        shot(app, "\(tag)-gross-posteingang")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.first(id: "costsLink").tapWhenReady(timeout: 30)
+        XCTAssertTrue(app.element(labelContaining: "Canyon Endurace").waitForExistence(timeout: 60))
+        shot(app, "\(tag)-gross-kosten")
+        app.tabBars.buttons["Verlauf"].tap()
+        XCTAssertTrue(app.first(id: "historyList").waitForExistence(timeout: 60))
+        shot(app, "\(tag)-gross-verlauf")
+        app.tabBars.buttons["Ausrüstung"].tap()
+        app.first(id: "gear.Canyon Endurace").tapWhenReady(timeout: 30)
+        XCTAssertTrue(app.first(id: "detailName").waitForExistence(timeout: 30))
+        shot(app, "\(tag)-gross-gegenstand")
+        // The history of the bike sits below; scrolling to it loads it page by page.
+        for _ in 0..<4 { app.swipeUp(velocity: .fast) }
+        shot(app, "\(tag)-gross-gegenstand-verlauf")
+    }
+
+    @MainActor
+    func testStockLoadingAndError() {
+        let tag = screenshotTag()
+        for (name, argument) in [("laden", "-UITestHoldStockReads"), ("fehler", "-UITestFailStockReads")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "history", argument,
+                                   "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+            app.launch()
+            for (screen, tab) in [("uebersicht", "Übersicht"), ("verlauf", "Verlauf")] {
+                app.tabBars.buttons[tab].tapWhenReady(timeout: 30)
+                if name == "laden" {
+                    XCTAssertTrue(app.element(labelContaining: "Wird geladen").waitForExistence(timeout: 20))
+                    shot(app, "\(tag)-\(screen)-laden")
+                } else {
+                    let retry = app.buttons["stockRetry"]
+                    XCTAssertTrue(retry.waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
+                    shot(app, "\(tag)-\(screen)-fehler")
+                    retry.tap()
+                    XCTAssertTrue(retry.waitForNonExistence(timeout: 20), "Erneut versuchen lädt nicht")
+                }
+            }
+            app.terminate()
+        }
+    }
+}

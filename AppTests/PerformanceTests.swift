@@ -95,8 +95,9 @@ import UIKit
         window.isHidden = false
         defer { window.isHidden = true }
 
-        func screen(_ name: String, _ view: some View) async {
-            await Self.measure("Bildschirm \(name)", limit: .milliseconds(500)) {
+        /// `content`: the read the screen fills itself with after its first layout; both count against the limit.
+        func screen(_ name: String, _ view: some View, content: () throws -> Void = {}) async rethrows {
+            try await Self.measure("Bildschirm \(name)", limit: .milliseconds(500)) {
                 // A fresh context per screen, so no screen profits from rows another one loaded.
                 let host = UIHostingController(rootView: NavigationStack { view }
                     .modelContext(ModelContext(container)).environment(model))
@@ -104,22 +105,19 @@ import UIKit
                 host.view.frame = window.bounds
                 host.view.layoutIfNeeded()
                 CATransaction.flush()
+                try content()
             }
             window.rootViewController = nil
         }
-        await screen("Übersicht", OverviewView(showSettings: .constant(false)))
-        await screen("Verlauf", HistoryView(showSettings: .constant(false)))
+        try await screen("Übersicht", OverviewView(showSettings: .constant(false))) {
+            _ = try OverviewData.load(ModelContext(container))
+        }
+        try await screen("Verlauf", HistoryView(showSettings: .constant(false))) {
+            _ = try HistoryData.load(ModelContext(container), filter: HistoryFilter())
+        }
         await screen("Ausrüstung", GearListView(showSettings: .constant(false)))
         await screen("Gegenstand", GearDetailView(gearID: bike.id))
         await screen("Kosten", CostView())
         await screen("Posteingang", InboxView())
-
-        // Overview and history fill in once these reads are done, so they count towards the first screen.
-        try await Self.measure("Inhalt Übersicht", limit: .milliseconds(500)) {
-            _ = try OverviewData.load(ModelContext(container))
-        }
-        try await Self.measure("Inhalt Verlauf", limit: .milliseconds(500)) {
-            _ = try HistoryData.load(ModelContext(container), filter: HistoryFilter())
-        }
     }
 }

@@ -19,6 +19,8 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
     @Environment(\.modelContext) private var context
     /// Every command that changes data adds an outbox entry, so the newest one marks the state of the stock.
     @Query(Self.newest) private var changes: [OutboxEntity]
+    @State private var attempt = 0
+    @State private var failed = false
 
     private static var newest: FetchDescriptor<OutboxEntity> {
         var descriptor = FetchDescriptor<OutboxEntity>(sortBy: [SortDescriptor(\.sequence, order: .reverse)])
@@ -29,14 +31,56 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
     private struct Token: Equatable {
         var key: Key
         var change: UUID?
+        var attempt: Int
     }
 
     func body(content: Content) -> some View {
-        content.task(id: Token(key: key, change: changes.first?.id)) {
+        content
+            // A first read that failed leaves nothing to show; a later one leaves the previous values, so say so.
+            .overlay {
+                if failed, value == nil {
+                    ContentUnavailableView {
+                        Label("Laden fehlgeschlagen", systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text("Deine Daten konnten nicht gelesen werden. Es wurde nichts geändert.")
+                    } actions: {
+                        retryButton.buttonStyle(.borderedProminent)
+                    }
+                    .background(Color(.systemGroupedBackground))
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if failed, value != nil {
+                    VStack(spacing: 4) {
+                        Text("Die Anzeige ist nicht aktuell.").font(.footnote)
+                        retryButton
+                    }
+                    .frame(maxWidth: .infinity).padding(8).background(.bar)
+                }
+            }
+            .task(id: Token(key: key, change: changes.first?.id, attempt: attempt)) { await read() }
+    }
+
+    private var retryButton: some View {
+        Button("Erneut versuchen") { attempt += 1 }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("stockRetry")
+    }
+
+    private func read() async {
+        failed = false
+        do {
+            #if DEBUG
+            // UI test switches: keep the placeholder, or fail the first read of each screen.
+            if AppEnvironment.arguments.contains("-UITestHoldStockReads") { try await Task.sleep(for: .seconds(3_600)) }
+            if attempt == 0, AppEnvironment.arguments.contains("-UITestFailStockReads") { throw CocoaError(.fileReadUnknown) }
+            #endif
             let container = context.container, load = load
             // Detached: SwiftData runs a context on the caller's thread (card 91BB6798).
-            let loaded = try? await Task.detached(priority: .userInitiated) { try load(ModelContext(container)) }.value
-            if !Task.isCancelled, let loaded { value = loaded }
+            let loaded = try await Task.detached(priority: .userInitiated) { try load(ModelContext(container)) }.value
+            if !Task.isCancelled { value = loaded }
+        } catch {
+            if !Task.isCancelled { failed = true }
         }
     }
 }
