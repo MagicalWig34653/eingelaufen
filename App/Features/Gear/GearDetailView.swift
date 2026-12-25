@@ -10,7 +10,6 @@ struct GearDetailView: View {
     @Query private var rows: [GearEntity]
     @Query private var summaries: [GearUsageSummaryEntity]
     @Query private var ledger: [LedgerEntryEntity]
-    @Query(sort: \ActivityEntity.startAt, order: .reverse) private var activities: [ActivityEntity]
     @State private var showRename = false
     @State private var newName = ""
     @State private var showPrice = false
@@ -57,8 +56,9 @@ struct GearDetailView: View {
         let status = GearStatus(rawValue: gear.statusRaw) ?? .active
         let category = SportCategory(rawValue: gear.categoryRaw) ?? .other
         let usage = summaries.first?.value ?? UsageSummary(uses: 0, distanceMeters: .noData, durationSeconds: .noData)
-        let used = Set(ledger.map(\.activityID))
-        let history = activities.filter { used.contains($0.id) }
+        var latest: [UUID: Date] = [:]
+        for entry in ledger { latest[entry.activityID] = entry.occurredAt }
+        let history = latest.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
         return List {
             Section {
                 HStack(spacing: 12) {
@@ -121,9 +121,7 @@ struct GearDetailView: View {
                     }
             }
             if !history.isEmpty {
-                Section("Verlauf") {
-                    ForEach(history, id: \.id) { ActivityRow(activity: $0) }
-                }
+                GearHistorySection(activityIDs: history)
             }
         }
         .navigationTitle(gear.name)
@@ -211,5 +209,36 @@ struct GearDetailView: View {
 
     private func set(_ status: GearStatus) {
         Task { await model.run(.setGearStatus(id: gearID, status: status, effectiveAt: Date())) }
+    }
+}
+
+/// The activities of one gear, newest first. A bike can have thousands, so they are loaded page by page.
+private struct GearHistorySection: View {
+    let activityIDs: [UUID]
+    @State private var limit = Self.page
+    private static let page = 30
+
+    var body: some View {
+        Section("Verlauf") {
+            GearHistoryRows(ids: Array(activityIDs.prefix(limit)))
+            if activityIDs.count > limit {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 44)
+                    .onAppear { limit += Self.page }
+                    .id(limit)
+            }
+        }
+    }
+}
+
+private struct GearHistoryRows: View {
+    @Query private var activities: [ActivityEntity]
+
+    init(ids: [UUID]) {
+        _activities = Query(filter: #Predicate<ActivityEntity> { ids.contains($0.id) },
+                            sort: \.startAt, order: .reverse)
+    }
+
+    var body: some View {
+        ForEach(activities, id: \.id) { ActivityRow(activity: $0.value) }
     }
 }

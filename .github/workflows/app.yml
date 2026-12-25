@@ -1,10 +1,10 @@
 name: App
 
-# Review pictures: ScreenshotUITests on an iPhone simulator, light and dark, uploaded as artifacts.
+# App unit tests (incl. the M9.3 performance limits) and the hang walks, then review pictures: ScreenshotUITests on an iPhone simulator, light and dark, uploaded as artifacts.
 # Manual: `gh workflow run app.yml`. A pull request runs it only when this file or the picture tests change.
 on:
   pull_request:
-    paths: ['.github/workflows/app.yml', 'AppUITests/ScreenshotUITests.swift', 'AppUITests/UITestSupport.swift']
+    paths: ['.github/workflows/app.yml', 'App/**', 'AppTests/**', 'AppUITests/**']
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
   pictures:
     name: Review pictures (iPhone, light and dark)
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -36,6 +36,12 @@ jobs:
           device="$(xcrun simctl create ci-iphone 'iPhone 18 Pro' "$runtime")"
           xcrun simctl bootstatus "$device" -b
           status=0
+          xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen -destination "id=$device" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
+            -only-testing:EingelaufenTests -only-testing:EingelaufenUITests/ResponsivenessUITests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/tests.log" | grep -E "MESSUNG|error:|failed|passed|Executed|TEST " \
+            || true
+          grep -q "TEST SUCCEEDED" "$RUNNER_TEMP/tests.log" || status=1
           for look in light dark; do
             mkdir -p "$RUNNER_TEMP/shots/$look"
             xcrun simctl ui "$device" appearance $look

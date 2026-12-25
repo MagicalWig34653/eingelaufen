@@ -97,7 +97,7 @@ public enum InboxQuery {
     public static func openRows<P: InboxPendingRow, A: InboxActivityRow>(_ pendings: [P], activities: [A])
         -> [(pending: P, activity: A)] {
         matches(pendings, activities: activities).map { (row: $0, startAt: $0.activity.startAt) }.sorted {
-            $0.startAt != $1.startAt ? $0.startAt > $1.startAt : $0.row.pending.id.uuidString < $1.row.pending.id.uuidString
+            $0.startAt != $1.startAt ? $0.startAt > $1.startAt : $0.row.pending.id < $1.row.pending.id
         }.map(\.row)
     }
 
@@ -122,7 +122,7 @@ public enum InboxQuery {
             switch $0.name.localizedStandardCompare($1.name) {
             case .orderedAscending: true
             case .orderedDescending: false
-            case .orderedSame: $0.id.uuidString < $1.id.uuidString
+            case .orderedSame: $0.id < $1.id
             }
         }
     }

@@ -112,5 +112,13 @@ import UIKit
         await screen("Gegenstand", GearDetailView(gearID: bike.id))
         await screen("Kosten", CostView())
         await screen("Posteingang", InboxView())
+
+        // Overview and history fill in once these reads are done, so they count towards the first screen.
+        try await Self.measure("Inhalt Übersicht", limit: .milliseconds(500)) {
+            _ = try OverviewData.load(ModelContext(container))
+        }
+        try await Self.measure("Inhalt Verlauf", limit: .milliseconds(500)) {
+            _ = try HistoryData.load(ModelContext(container), filter: HistoryFilter())
+        }
     }
 }

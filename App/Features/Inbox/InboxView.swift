@@ -5,7 +5,14 @@ import SwiftUI
 /// Zuordnungs-Posteingang (SPEC S05): offene Aktivitäten, je passendem Teil ein Knopf (der Vorschlag hervorgehoben),
 /// „Ändern“/„Mehrere wählen“ (mehrere Teile in einem Dialog), „Nicht zuordnen“ als gültige Entscheidung.
 struct InboxView: View {
-    @Query private var pendings: [PendingEntity]
+    @Query(filter: PendingEntity.open) private var pendings: [PendingEntity]
+
+    var body: some View { InboxList(pendings: pendings) }
+}
+
+/// Own view so that only the activities of open entries are loaded.
+private struct InboxList: View {
+    let pendings: [PendingEntity]
     @Query private var activities: [ActivityEntity]
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @Query private var statusChanges: [GearStatusChangeEntity]
@@ -16,6 +23,12 @@ struct InboxView: View {
     /// den Bildschirm beim Öffnen und nach jedem Tipp auf (Karte 91BB6798).
     @State private var limit = Self.page
     private static let page = 20
+
+    init(pendings: [PendingEntity]) {
+        self.pendings = pendings
+        let ids = pendings.map(\.activityID)
+        _activities = Query(filter: #Predicate<ActivityEntity> { ids.contains($0.id) })
+    }
 
     private func name(_ id: UUID) -> String? { gear.first { $0.id == id }?.name }
 

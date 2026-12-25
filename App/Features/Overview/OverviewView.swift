@@ -6,13 +6,7 @@ import SwiftUI
 struct OverviewView: View {
     @Binding var showSettings: Bool
     @Query(sort: \GearEntity.createdAt) private var gear: [GearEntity]
-    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil }, sort: \.startAt, order: .reverse)
-    private var activities: [ActivityEntity]
-    @Query(sort: \LedgerEntryEntity.occurredAt, order: .reverse) private var ledger: [LedgerEntryEntity]
-    @Query private var rules: [MaintenanceRuleEntity]
-    @Query private var events: [MaintenanceEventEntity]
-    @Query private var installations: [InstallationEntity]
-    @Query private var pendings: [PendingEntity]
+    @State private var data: OverviewData?
     @State private var showAddGear = false
     @State private var showAddActivity = false
 
@@ -20,7 +14,9 @@ struct OverviewView: View {
 
     var body: some View {
         Group {
-            if activeGear.isEmpty && activities.isEmpty {
+            if data == nil {
+                ProgressView()
+            } else if activeGear.isEmpty && data?.activityCount == 0 {
                 ContentUnavailableView {
                     Label("Noch keine Ausrüstung", systemImage: "figure.outdoor.cycle")
                 } description: {
@@ -31,10 +27,9 @@ struct OverviewView: View {
                         .controlSize(.large)
                         .accessibilityIdentifier("addFirstGear")
                 }
-            } else {
-                // Jede Ableitung genau einmal je Aufbau: sie läuft auf dem Hauptthread über den ganzen Bestand (Karte 91BB6798).
-                let openAssignments = InboxEntries.count(pendings: pendings, activities: activities)
-                let hints = hints, recentGear = recentGear
+            } else if let data {
+                let openAssignments = data.openCount, hints = data.hints
+                let recentGear = data.recentGearIDs.compactMap { id in activeGear.first { $0.id == id } }
                 List {
                     if openAssignments > 0 {
                         Section("Zuordnung offen") {
@@ -49,7 +44,7 @@ struct OverviewView: View {
                     }
                     Section("Status") {
                         LabeledContent("Ausrüstung", value: "\(activeGear.count)")
-                        LabeledContent("Aktivitäten", value: "\(activities.count)")
+                        LabeledContent("Aktivitäten", value: "\(data.activityCount)")
                     }
                     Section {
                         NavigationLink(value: CostRoute()) {
@@ -92,12 +87,13 @@ struct OverviewView: View {
                             }
                         }
                     }
-                    if let last = activities.first {
+                    if let last = data.last {
                         Section("Letzte Aktivität") { ActivityRow(activity: last) }
                     }
                 }
             }
         }
+        .stockValue($data, key: 0) { try OverviewData.load($0) }
         .navigationTitle("Übersicht")
         .toolbar {
             SettingsToolbarButton(showSettings: $showSettings)
@@ -115,14 +111,43 @@ struct OverviewView: View {
         .sheet(isPresented: $showAddGear) { AddGearView() }
         .sheet(isPresented: $showAddActivity) { ManualActivityView(preselectedGearID: nil) }
     }
+}
 
-    private struct Hint { var gearID: UUID; var gearName: String; var text: String; var state: RuleState; var id: String { "\(gearID)" } }
+/// What the overview shows beside the gear itself, read off the main thread.
+struct OverviewData: Sendable {
+    struct Hint: Sendable { var gearID: UUID; var gearName: String; var text: String; var state: RuleState; var id: String { "\(gearID)" } }
+
+    var activityCount: Int
+    var openCount: Int
+    var last: ActivityRecord?
+    var hints: [Hint]
+    var recentGearIDs: [UUID]
+
+    static func load(_ context: ModelContext) throws -> OverviewData {
+        let alive = #Predicate<ActivityEntity> { $0.deletedAt == nil }
+        var newest = FetchDescriptor<ActivityEntity>(predicate: alive, sortBy: [SortDescriptor(\.startAt, order: .reverse)])
+        newest.fetchLimit = 1
+        let pendings = try context.fetch(FetchDescriptor<PendingEntity>(predicate: PendingEntity.open))
+        let ids = pendings.map(\.activityID)
+        let waiting = try context.fetch(FetchDescriptor<ActivityEntity>(predicate: #Predicate { ids.contains($0.id) }))
+        let active = try context.fetch(FetchDescriptor<GearEntity>(sortBy: [SortDescriptor(\.createdAt)]))
+            .filter { $0.statusRaw != GearStatus.archived.rawValue }
+        return OverviewData(activityCount: try context.fetchCount(FetchDescriptor<ActivityEntity>(predicate: alive)),
+                            openCount: InboxEntries.count(pendings: pendings, activities: waiting),
+                            last: try context.fetch(newest).first?.value,
+                            hints: try hints(context, activeGear: active),
+                            recentGearIDs: try recent(context, activeGear: Set(active.map(\.id))))
+    }
 
     /// Höchstens drei Hinweise (SPEC S02), nur für aktive Ausrüstung; Text sagt „Prüfen“, nicht „Ersetzen“.
-    private var hints: [Hint] {
-        let activeGear = activeGear
+    private static func hints(_ context: ModelContext, activeGear: [GearEntity]) throws -> [Hint] {
+        let rules = try context.fetch(FetchDescriptor<MaintenanceRuleEntity>())
+        let events = try context.fetch(FetchDescriptor<MaintenanceEventEntity>())
+        // Only the ledger a report can read.
+        let ids = Array(Set(rules.map(\.gearID)).union(events.map(\.gearID)))
+        let ledger = try context.fetch(FetchDescriptor<LedgerEntryEntity>(predicate: #Predicate { ids.contains($0.gearID) }))
         let reports = MaintenanceReports.build(gear: activeGear, rules: rules, events: events, ledger: ledger,
-                                               installations: installations, now: Date())
+                                               installations: try context.fetch(FetchDescriptor<InstallationEntity>()), now: Date())
         let byGear = Dictionary(reports.map { ($0.gearID, $0) }, uniquingKeysWith: { a, _ in a })
         return MaintenanceEvaluator.topHints(reports, limit: 3).compactMap { h in
             guard let name = activeGear.first(where: { $0.id == h.gearID })?.name, let report = byGear[h.gearID] else { return nil }
@@ -137,15 +162,20 @@ struct OverviewView: View {
         }
     }
 
-    /// Bis zu drei zuletzt genutzte Gegenstände (nur belegte Nutzung, keine Schätzung).
-    private var recentGear: [GearEntity] {
-        let byID = Dictionary(activeGear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        var seen = Set<UUID>(), result: [GearEntity] = []
-        for entry in ledger {
-            let id = entry.gearID
-            if seen.insert(id).inserted, let gear = byID[id] { result.append(gear) }
-            if result.count == 3 || seen.count == byID.count { break }
+    /// Bis zu drei zuletzt genutzte Gegenstände (nur belegte Nutzung, keine Schätzung). Read page by page, newest first.
+    private static func recent(_ context: ModelContext, activeGear: Set<UUID>) throws -> [UUID] {
+        var page = FetchDescriptor<LedgerEntryEntity>(sortBy: [SortDescriptor(\.occurredAt, order: .reverse)])
+        page.fetchLimit = 500
+        var seen = Set<UUID>(), result: [UUID] = []
+        while true {
+            let entries = try context.fetch(page)
+            for entry in entries {
+                let id = entry.gearID
+                if seen.insert(id).inserted, activeGear.contains(id) { result.append(id) }
+                if result.count == 3 || result.count == activeGear.count { return result }
+            }
+            if entries.count < 500 { return result }
+            page.fetchOffset = (page.fetchOffset ?? 0) + 500
         }
-        return result
     }
 }

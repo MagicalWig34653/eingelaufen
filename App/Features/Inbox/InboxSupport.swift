@@ -22,6 +22,13 @@ enum InboxEntries {
     }
 }
 
+extension PendingEntity {
+    /// Entries that are not final, so screens load only these (and their activities), not the whole history.
+    static var open: Predicate<PendingEntity> {
+        #Predicate { $0.stateRaw != "resolved" && $0.stateRaw != "dismissed" && $0.stateRaw != "obsolete" }
+    }
+}
+
 extension PendingEntity: InboxPendingRow {
     var inboxState: PendingState { PendingState(rawValue: stateRaw) ?? .unresolved }
 }

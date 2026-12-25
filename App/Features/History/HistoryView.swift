@@ -6,36 +6,34 @@ import SwiftUI
 /// Auswahl und Summen rechnet `HistoryQuery` im Kern.
 struct HistoryView: View {
     @Binding var showSettings: Bool
-    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil }, sort: \.startAt, order: .reverse)
-    private var activities: [ActivityEntity]
-    @Query private var maintenance: [MaintenanceEventEntity]
-    @Query private var assignments: [AssignmentEntity]
-    @Query private var pendings: [PendingEntity]
     @Query private var gear: [GearEntity]
-    @Query private var installations: [InstallationEntity]
     @State private var filter = HistoryFilter()
+    @State private var data: HistoryData?
     @State private var showFilter = false
     @State private var showAddActivity = false
 
-    private var isEmpty: Bool { activities.isEmpty && maintenance.isEmpty }
+    private var isEmpty: Bool { data?.isEmpty ?? true }
 
     var body: some View {
         Group {
-            if isEmpty {
-                ContentUnavailableView {
-                    Label("Noch keine Aktivitäten", systemImage: "clock.arrow.circlepath")
-                } description: {
-                    Text("Trage eine Aktivität ein oder verbinde Apple Health in den Einstellungen, damit deine Ausrüstung mitzählt.")
-                } actions: {
-                    Button("Aktivität eintragen") { showAddActivity = true }.buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("historyAdd")
+            if let data {
+                if data.isEmpty {
+                    ContentUnavailableView {
+                        Label("Noch keine Aktivitäten", systemImage: "clock.arrow.circlepath")
+                    } description: {
+                        Text("Trage eine Aktivität ein oder verbinde Apple Health in den Einstellungen, damit deine Ausrüstung mitzählt.")
+                    } actions: {
+                        Button("Aktivität eintragen") { showAddActivity = true }.buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("historyAdd")
+                    }
+                } else {
+                    HistoryTimeline(data: data, filter: $filter, showFilter: $showFilter)
                 }
             } else {
-                HistoryTimeline(filter: $filter, showFilter: $showFilter, activities: activities, maintenance: maintenance,
-                                gear: gear, installations: installations,
-                                names: ActivityGearNames(assignments: assignments, pendings: pendings, gear: gear))
+                ProgressView()
             }
         }
+        .stockValue($data, key: filter) { [filter] context in try HistoryData.load(context, filter: filter) }
         .navigationTitle("Verlauf")
         .toolbar {
             SettingsToolbarButton(showSettings: $showSettings)
@@ -66,46 +64,62 @@ struct HistoryView: View {
 
     /// Nur Sportarten, zu denen es etwas im Verlauf gibt (plus die gerade gewählte).
     private var categories: [SportCategory] {
-        var found = Set(Set(activities.map(\.sportTypeRaw)).map { SportCatalog.category(for: SportType(rawValue: $0)) })
-        let serviced = Set(maintenance.map(\.gearID))
-        found.formUnion(gear.filter { serviced.contains($0.id) }.map(\.value.category))
+        var found = data?.categories ?? []
         if let selected = filter.category { found.insert(selected) }
         return SportCategory.allCases.filter(found.contains)
     }
 }
 
-/// Eigene Ansicht, damit das Ledger nur für den gewählten Gegenstand gelesen wird.
+/// Everything the history shows, computed off the main thread.
+struct HistoryData: Sendable {
+    var filter: HistoryFilter
+    var result: HistoryResult
+    var isEmpty: Bool
+    var categories: Set<SportCategory>
+    var gearNames: [UUID: String]
+    /// Parts are gear that has ever been mounted somewhere.
+    var parts: Set<UUID>
+    var names: ActivityGearNames
+
+    static func load(_ context: ModelContext, filter: HistoryFilter) throws -> HistoryData {
+        let activities = try context.fetch(FetchDescriptor<ActivityEntity>(predicate: #Predicate { $0.deletedAt == nil }))
+        let records = activities.map { a in
+            let start = a.startAt
+            return ActivityRecord(id: a.id, sportType: SportType(rawValue: a.sportTypeRaw), startAt: start, endAt: start,
+                                  distanceMeters: a.distanceMeters, durationSeconds: a.durationSeconds)
+        }
+        let maintenance = try context.fetch(FetchDescriptor<MaintenanceEventEntity>()).map(\.value)
+        let gear = try context.fetch(FetchDescriptor<GearEntity>())
+        let items = gear.map(\.value)
+        let installations = try context.fetch(FetchDescriptor<InstallationEntity>()).map(\.value)
+        // Only the equipment filter reads the ledger.
+        var ledger: [UsageLedgerEntry] = []
+        if let gearID = filter.gearID {
+            ledger = try context.fetch(FetchDescriptor<LedgerEntryEntity>(predicate: #Predicate { $0.gearID == gearID })).map(\.value)
+        }
+        let result = HistoryQuery.run(filter, activities: records, maintenance: maintenance, gear: items,
+                                      installations: installations, ledger: ledger, now: Date(), calendar: .current)
+        var categories = Set(Set(records.map(\.sportType)).map { SportCatalog.category(for: $0) })
+        let serviced = Set(maintenance.map(\.gearID))
+        categories.formUnion(items.filter { serviced.contains($0.id) }.map(\.category))
+        return HistoryData(filter: filter, result: result, isEmpty: records.isEmpty && maintenance.isEmpty, categories: categories,
+                           gearNames: Dictionary(items.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }),
+                           parts: Set(installations.map(\.childGearID)),
+                           names: ActivityGearNames(assignments: try context.fetch(FetchDescriptor<AssignmentEntity>()),
+                                                    pendings: try context.fetch(FetchDescriptor<PendingEntity>()), gear: gear))
+    }
+}
+
 private struct HistoryTimeline: View {
+    let data: HistoryData
     @Binding var filter: HistoryFilter
     @Binding var showFilter: Bool
-    let activities: [ActivityEntity]
-    let maintenance: [MaintenanceEventEntity]
-    let gear: [GearEntity]
-    let installations: [InstallationEntity]
-    let names: ActivityGearNames
-    @Query private var ledger: [LedgerEntryEntity]
-
-    init(filter: Binding<HistoryFilter>, showFilter: Binding<Bool>, activities: [ActivityEntity],
-         maintenance: [MaintenanceEventEntity], gear: [GearEntity], installations: [InstallationEntity],
-         names: ActivityGearNames) {
-        _filter = filter
-        _showFilter = showFilter
-        self.activities = activities
-        self.maintenance = maintenance
-        self.gear = gear
-        self.installations = installations
-        self.names = names
-        // Ohne Ausrüstungsfilter braucht der Verlauf kein Ledger: eine ID, die es nicht gibt, liefert nichts.
-        let gearID = filter.wrappedValue.gearID ?? UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-        _ledger = Query(filter: #Predicate<LedgerEntryEntity> { $0.gearID == gearID })
-    }
+    /// Rows in the list; more follow when scrolling to the end. Thousands at once stall the screen.
+    @State private var limit = Self.page
+    private static let page = 100
 
     var body: some View {
-        let gearItems = gear.map(\.value)
-        let (records, byID) = readActivities()
-        let result = HistoryQuery.run(filter, activities: records, maintenance: maintenance.map(\.value),
-                                      gear: gearItems, installations: installations.map(\.value),
-                                      ledger: ledger.map(\.value), now: Date(), calendar: .current)
+        let result = data.result, gearNames = data.gearNames
         if result.entries.isEmpty {
             ContentUnavailableView {
                 Label("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle")
@@ -118,21 +132,18 @@ private struct HistoryTimeline: View {
                     .accessibilityIdentifier("historyEmptyChange")
             }
         } else {
-            let gearNames = Dictionary(gearItems.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             List {
-                HistorySummarySection(summary: result.summary, filterDescription: filter.isActive ? filterDescription : nil,
-                                      isPart: filter.gearID.map { id in installations.contains { $0.childGearID == id } } ?? false) {
+                HistorySummarySection(summary: result.summary, filterDescription: data.filter.isActive ? filterDescription : nil,
+                                      isPart: data.filter.gearID.map(data.parts.contains) ?? false) {
                     filter = HistoryFilter()
                 }
                 Section {
-                    ForEach(result.entries) { entry in
+                    ForEach(result.entries.prefix(limit)) { entry in
                         // Genau eine Ansicht je Eintrag: bei einem `switch` direkt im `ForEach` baut die Liste alle Zeilen auf.
                         VStack(alignment: .leading, spacing: 0) {
                             switch entry {
                             case .activity(let a):
-                                if let activity = byID[a.id] {
-                                    ActivityRow(activity: activity, gearNames: names.text(for: a.id), linked: true)
-                                }
+                                ActivityRow(activity: a, gearNames: data.names.text(for: a.id), linked: true)
                             case .maintenance(let m):
                                 MaintenanceHistoryRow(event: m, title: DisplayNames.title(for: m.kind, parts: result.parts[m.id],
                                                                                           gearNames: gearNames),
@@ -140,44 +151,37 @@ private struct HistoryTimeline: View {
                             }
                         }
                     }
+                    if result.entries.count > limit {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 44)
+                            .onAppear { limit += Self.page }
+                            // New per step: if the row stays visible it loads the next one.
+                            .id(limit)
+                    }
                 }
             }
             .accessibilityIdentifier("historyList")
+            .onChange(of: data.filter) { limit = Self.page }
         }
-    }
-
-    /// Ein Durchgang über die Aktivitäten, nur die gerechneten Felder: jeder Zugriff auf ein SwiftData-Feld kostet,
-    /// und alle Felder von 1.500 Aktivitäten hielten das Öffnen auf (`ResponsivenessUITests`).
-    private func readActivities() -> ([ActivityRecord], [UUID: ActivityEntity]) {
-        var records: [ActivityRecord] = []
-        var byID = [UUID: ActivityEntity](minimumCapacity: activities.count)
-        records.reserveCapacity(activities.count)
-        for a in activities {
-            let id = a.id, start = a.startAt
-            byID[id] = a
-            records.append(ActivityRecord(id: id, sportType: SportType(rawValue: a.sportTypeRaw), startAt: start, endAt: start,
-                                          distanceMeters: a.distanceMeters, durationSeconds: a.durationSeconds))
-        }
-        return (records, byID)
     }
 
     private var filterDescription: String {
-        [filter.category.map { DisplayNames.name(for: $0) },
-         filter.period == .all ? nil : DisplayNames.name(for: filter.period),
-         filter.gearID.flatMap { id in gear.first { $0.id == id }?.name },
-         filter.eventType.map { DisplayNames.name(for: $0) }]
+        let filter = data.filter
+        return [filter.category.map { DisplayNames.name(for: $0) },
+                filter.period == .all ? nil : DisplayNames.name(for: filter.period),
+                filter.gearID.flatMap { data.gearNames[$0] },
+                filter.eventType.map { DisplayNames.name(for: $0) }]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }
 
 struct ActivityRow: View {
-    let activity: ActivityEntity
+    let activity: ActivityRecord
     /// Zeile „Ausrüstung“ (nur im Verlauf). Kommt von außen: eigene Abfragen je Zeile hielten den Verlauf auf (Karte 91BB6798).
     var gearNames: String?
     /// Im Verlauf öffnet die Zeile die Aktivität (Korrektur der Ausrüstung, SPEC 6.3).
     var linked = false
 
-    private var category: SportCategory { SportCatalog.category(for: SportType(rawValue: activity.sportTypeRaw)) }
+    private var category: SportCategory { SportCatalog.category(for: activity.sportType) }
 
     var body: some View {
         if linked {
@@ -205,7 +209,7 @@ struct ActivityRow: View {
 }
 
 /// Ausrüstungsnamen je Aktivität, einmal je Aufbau des Verlaufs aus allen Zuordnungen gebildet.
-private struct ActivityGearNames {
+struct ActivityGearNames: Sendable {
     private var gearIDs: [UUID: Set<UUID>] = [:]
     private var open = Set<UUID>()
     private var sorted: [(id: UUID, name: String)]
