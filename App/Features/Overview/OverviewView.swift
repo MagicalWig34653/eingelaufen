@@ -15,7 +15,7 @@ struct OverviewView: View {
     var body: some View {
         Group {
             if data == nil {
-                ProgressView()
+                StockPlaceholder()
             } else if activeGear.isEmpty && data?.activityCount == 0 {
                 ContentUnavailableView {
                     Label("Noch keine Ausrüstung", systemImage: "figure.outdoor.cycle")

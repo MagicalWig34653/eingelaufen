@@ -30,7 +30,7 @@ struct HistoryView: View {
                     HistoryTimeline(data: data, filter: $filter, showFilter: $showFilter)
                 }
             } else {
-                ProgressView()
+                StockPlaceholder()
             }
         }
         .stockValue($data, key: filter) { [filter] context in try HistoryData.load(context, filter: filter) }

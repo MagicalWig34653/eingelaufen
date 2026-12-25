@@ -40,3 +40,25 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
         }
     }
 }
+
+/// Placeholder in the shape of the list that follows, while the stock is being read.
+struct StockPlaceholder: View {
+    var body: some View {
+        List {
+            ForEach(0..<2, id: \.self) { _ in
+                Section {
+                    ForEach(0..<3, id: \.self) { _ in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: "Radfahren am Morgen").font(.body.weight(.semibold))
+                            Text(verbatim: "1:00 Std. · 20,0 km").font(.footnote)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                }
+            }
+        }
+        .redacted(reason: .placeholder)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Wird geladen")
+    }
+}
