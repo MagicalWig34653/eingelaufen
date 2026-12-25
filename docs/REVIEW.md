@@ -15,10 +15,10 @@ Ja. Die App enthält keinen Code, der eine Verbindung aufbaut: kein Konto, kein 
 
 Die Ergebnisse liegen am Lauf „App“ als Anhang `offline-proof`, die Bildschirmfotos als `review-pictures`. Den Lauf startet `gh workflow run app.yml`.
 
-**Letzter Nachweis (25.12.2026, Lauf 51711200794, Stand 4c926d8):** 2 Programme (App, Widget) ohne Netzwerk-Code; 640 Messungen der laufenden App, 0 Internet-Verbindungen; 137 App-Tests grün.
+**Letzter Nachweis (25.12.2026, Lauf 51722627896, Stand 11a9096):** 2 Programme (App, Widget) ohne Netzwerk-Code; 684 Messungen der laufenden App, 0 Internet-Verbindungen; 137 App-Tests grün.
 
 **Grenzen:**
-- Geprüft im Simulator, **nicht am iPhone im Flugmodus**. Das gehört in die Gerätetest-Runde (Flugmodus an, App starten, Aktivität eintragen, Ausrüstung ansehen, Backup auf dem iPhone sichern).
+- Die Messungen oben stammen aus dem Simulator. **Am iPhone im Flugmodus** hat Lino am 25.12.2026 geprüft (App öffnen, Aktivität eintragen, Ausrüstung ansehen): „Ja, alles geht“. Das Sichern eines Backups im Flugmodus war nicht Teil der Prüfung.
 - iOS selbst kann für die App Netz nutzen, ohne dass die App es tut: Apple Health gleicht mit iCloud und Uhr ab; wählst du beim Sichern oder Wiederherstellen iCloud Drive, überträgt die Dateien-App.
 
 ## 2. Backup-Rundreise
@@ -60,6 +60,8 @@ Eingelaufen tracks the usage and maintenance of sports equipment (bikes, shoes, 
 - To try it: finish onboarding, choose "Später" for Apple Health, add a bike, then "Aktivität eintragen".
 - Live Activity: shows workouts that still need to be assigned to equipment (needs imported workouts).
 - Background delivery is used to pick up new workouts so they can be assigned.
+- Local notifications (optional, no push): permission is requested only after onboarding, once a workout is waiting
+  to be assigned or a maintenance reminder is switched on. The app is fully usable without it.
 - Backup: "Einstellungen" > "Daten" > "Backup exportieren" writes an unencrypted JSON file to a location the user picks.
 - The app's interface is German.
 ```
@@ -68,8 +70,8 @@ Eingelaufen tracks the usage and maintenance of sports equipment (bikes, shoes, 
 
 > **Datenschutz bei Eingelaufen.** Eingelaufen speichert deine Ausrüstung, Aktivitäten, Wartungen und Kosten nur auf deinem iPhone. Es gibt kein Konto, keinen Server, keine Werbung und keine Analyse; wir erhalten keine Daten von dir. Wenn du Apple Health verbindest, liest die App Trainings und Distanzen und schreibt nichts nach Health. Ein Backup erstellst nur du; die Datei ist nicht verschlüsselt und liegt dort, wo du sie speicherst. Ein iPhone-Backup (iCloud oder Computer) kann die App-Daten enthalten. Löschen: Einstellungen › Daten › „Alle App-Daten löschen“, oder die App entfernen. Verantwortlich: *[Name und Kontakt einsetzen]*.
 
-## 8. Offen, nur durch Lino
+## 8. Offen
 
-1. **iPhone-Backup und Richtlinie 5.1.3(ii)** („keine Gesundheitsdaten in iCloud“): Die aus Health übernommenen Trainings liegen im normalen App-Speicher und sind damit im iCloud-Gerätebackup, wenn der Nutzer es eingeschaltet hat. Ob Apple das beanstandet, ist nicht belegt. Entscheidung: so lassen oder den Speicher vom Gerätebackup ausnehmen (dann sichert nur noch der Export).
-2. Datenschutzerklärung veröffentlichen und Adresse samt Support-Adresse in App Store Connect eintragen.
-3. Abschnitte 5 und 6 eintragen; Flugmodus-Test am iPhone.
+1. **Vor der Einreichung: Trainingsdaten vom iPhone-Backup ausnehmen** (Richtlinie 5.1.3(ii), Lino 25.12.2026). Noch **nicht gebaut**: Heute liegen die aus Health übernommenen Trainings im normalen App-Speicher und damit im iCloud-Gerätebackup, wenn es eingeschaltet ist. Nach dem Umbau sichert nur noch der Export der App; dann den Satz zum iPhone-Backup in Abschnitt 7 anpassen.
+2. Lino: Datenschutzerklärung veröffentlichen und Adresse samt Support-Adresse in App Store Connect eintragen.
+3. Lino: Abschnitte 5 und 6 in App Store Connect eintragen.
