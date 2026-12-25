@@ -43,8 +43,9 @@ import Testing
             #expect(isExcluded(file), "in the backup: \(file.lastPathComponent)")
         }
         // Anything else below Application Support (external storage folder, future files) is covered too.
-        for case let file as URL in try #require(fm.enumerator(at: URL.applicationSupportDirectory, includingPropertiesForKeys: nil)) {
-            #expect(isExcluded(file), "in the backup: \(file.lastPathComponent)")
+        for path in try fm.subpathsOfDirectory(atPath: URL.applicationSupportDirectory.path) {
+            let file = URL.applicationSupportDirectory.appendingPathComponent(path)
+            #expect(isExcluded(file), "in the backup: \(path)")
         }
     }
 }
