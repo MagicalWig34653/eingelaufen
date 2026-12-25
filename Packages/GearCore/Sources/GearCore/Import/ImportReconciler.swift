@@ -442,9 +442,14 @@ public enum ImportReconciler {
         func suggestions() -> [MergeSuggestion] {
             guard !changedForMerge.isEmpty else { return [] }
             // Sorted by start: a match starts at most `manualMatchStartTolerance` apart, so only neighbours are compared.
-            let live = dataset.activities.filter { $0.deletedAt == nil }.sorted { $0.startAt < $1.startAt }
-            let byID = Dictionary(live.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let window = max(ImportReconciler.manualMatchStartTolerance, ImportReconciler.replacementTolerance)
+            let changed = Set(changedForMerge)
+            let starts = dataset.activities.filter { changed.contains($0.id) }.map(\.startAt)
+            guard let first = starts.min(), let last = starts.max() else { return [] }
+            // A partner and the partner's own partners lie within two windows of a changed activity.
+            let range = first.addingTimeInterval(-2 * window)...last.addingTimeInterval(2 * window)
+            let live = dataset.activities.filter { $0.deletedAt == nil && range.contains($0.startAt) }.sorted { $0.startAt < $1.startAt }
+            let byID = Dictionary(live.filter { changed.contains($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             func partners(of a: ActivityRecord) -> [(ActivityRecord, MergeReason)] {
                 let earliest = a.startAt.addingTimeInterval(-window), latest = a.startAt.addingTimeInterval(window)
                 var low = 0, high = live.count

@@ -14,7 +14,8 @@ import UIKit
         Int(d.components.seconds * 1_000 + d.components.attoseconds / 1_000_000_000_000_000)
     }
 
-    private static func measure(_ name: String, limit: Duration, _ work: () async throws -> Void) async rethrows {
+    nonisolated(nonsending) private static func measure(_ name: String, limit: Duration,
+                                                        _ work: nonisolated(nonsending) () async throws -> Void) async rethrows {
         let start = ContinuousClock.now
         try await work()
         let took = ContinuousClock.now - start

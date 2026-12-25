@@ -71,7 +71,12 @@ public enum AssignmentHistory {
             guard let activity = activities[activityID], activity.deletedAt == nil else { return nil }
             let at = items.map(\.createdAt).max() ?? activity.startAt
             return ConfirmedAssignment(sportType: activity.sportType,
-                                       gearIDs: items.map(\.gearID).sorted { $0.uuidString < $1.uuidString }, confirmedAt: at)
-        }.sorted { ($0.confirmedAt, $0.gearIDs.first?.uuidString ?? "") < ($1.confirmedAt, $1.gearIDs.first?.uuidString ?? "") }
+                                       gearIDs: items.map(\.gearID).sorted(), confirmedAt: at)
+        }.sorted { a, b in
+            // Compare the UUIDs themselves: strings built in every comparison were slow (M9.3).
+            if a.confirmedAt != b.confirmedAt { return a.confirmedAt < b.confirmedAt }
+            guard let left = a.gearIDs.first, let right = b.gearIDs.first else { return a.gearIDs.isEmpty && !b.gearIDs.isEmpty }
+            return left < right
+        }
     }
 }
