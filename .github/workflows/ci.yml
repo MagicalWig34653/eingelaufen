@@ -43,13 +43,21 @@ jobs:
         run: |
           xcodebuild -version
           HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      # Skipped here only: GitHub's hosted simulator delivers no notification banners, and its speed is far below the
+      # 250 ms budget of the large-stock test. These five run on the Mac (scripts/test.sh ui <Class/test>).
       - name: Build and test (unsigned)
         run: |
           xcodegen generate
           xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen \
             -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" -collect-test-diagnostics never \
-            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+            -retry-tests-on-failure -test-iterations 2 \
+            -skip-testing:EingelaufenUITests/NotificationUITests/testChooseActionOpensTheInbox \
+            -skip-testing:EingelaufenUITests/NotificationUITests/testConfirmActionOnTheHomeScreenBooksTheProposal \
+            -skip-testing:EingelaufenUITests/NotificationUITests/testMaintenanceCheckActionOpensTheGear \
+            -skip-testing:EingelaufenUITests/ResponsivenessUITests/testNoHangWithLargeStock \
+            -skip-testing:EingelaufenUITests/ScreenshotUITests/testNotificationScreens \
+            CODE_SIGNING_ALLOWED=NO
       - name: Test count
         if: ${{ !cancelled() }}
         run: |
