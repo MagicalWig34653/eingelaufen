@@ -85,4 +85,24 @@ struct ChoiceStandingTests {
     @Test func noLimitAnywhereMeansNoLane() {
         #expect(LimitBoard.standing(of: bike, parts: [chain], in: [report(shoe, 50, .belowInterval)]) == nil)
     }
+
+    @Test func focusNamesTheFirstGearStillWithoutALimit() {
+        let a = UUID(), b = UUID()
+        let rules = [MaintenanceRule(gearID: a, kind: .cleaned, metric: .distance, intervalValue: 100)]
+        let focus = LimitBoard.focus(among: [a, b], rules: rules)
+        #expect(focus?.gearID == b && focus?.needsLimit == true)
+    }
+
+    @Test func focusFallsBackToTheFirstGearWhenEveryOneHasALimit() {
+        let a = UUID()
+        let focus = LimitBoard.focus(among: [a], rules: [MaintenanceRule(gearID: a, kind: .cleaned, metric: .distance, intervalValue: 100)])
+        #expect(focus?.gearID == a && focus?.needsLimit == false)
+        #expect(LimitBoard.focus(among: [], rules: []) == nil)
+    }
+
+    @Test func switchedOffRuleIsNoLimit() {
+        let a = UUID()
+        let rule = MaintenanceRule(gearID: a, kind: .cleaned, metric: .distance, intervalValue: 100, enabled: false)
+        #expect(LimitBoard.focus(among: [a], rules: [rule])?.needsLimit == true)
+    }
 }

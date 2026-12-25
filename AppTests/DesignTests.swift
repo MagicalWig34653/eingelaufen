@@ -94,4 +94,11 @@ final class DesignTests: XCTestCase {
         XCTAssertEqual(LimitTexts.parts([fine, nil]), "2 Teile, 1 nicht beurteilbar")
         XCTAssertEqual(LimitTexts.parts([nil]), "Nicht beurteilbar")
     }
+
+    /// Without a share a tyre has no tread: the relief would be a plain dark square.
+    func testTyreWithoutAShareIsNotDrawn() {
+        XCTAssertFalse(ReliefKind.tire.isDrawable(ratio: nil))
+        XCTAssertTrue(ReliefKind.tire.isDrawable(ratio: 0.3))
+        XCTAssertTrue(ReliefKind.chain.isDrawable(ratio: nil))
+    }
 }
