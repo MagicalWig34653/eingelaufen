@@ -48,8 +48,8 @@ final class HigFixScreenshotUITests: XCTestCase {
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         settled(app, "6-gear-list")
         app.buttons["gear.Canyon Endurace"].tapWhenReady()
-        XCTAssertTrue(app.buttons["component.Laufradsatz"].waitForExistence(timeout: 8))
-        app.tapRevealed(app.buttons["component.Laufradsatz"])
+        XCTAssertTrue(app.buttons["component.Laufrad"].waitForExistence(timeout: 8))
+        app.tapRevealed(app.buttons["component.Laufrad"])
         XCTAssertTrue(app.buttons["component.Reifen"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.reveal(app.buttons["component.Reifen"]))
         settled(app, "7-parts-with-tyre")
@@ -105,7 +105,7 @@ final class HigFixScreenshotUITests: XCTestCase {
     func testCostScreens() {
         let app = launch("basic")
         app.tapRevealed(app.buttons["costsLink"])
-        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.element(id: "costsList").waitForExistence(timeout: 10))
         settled(app, "17-costs-empty")
     }
 }

@@ -1,10 +1,11 @@
 name: App
 
 # Review pictures: ScreenshotUITests on an iPhone simulator, light, dark and largest text, uploaded as artifacts.
-# Manual: `gh workflow run app.yml`. A pull request runs it only when this file or the picture tests change.
+# Manual: `gh workflow run app.yml` (all screens). A pull request runs HigFixScreenshotUITests, and only when this
+# file or the picture tests change.
 on:
   pull_request:
-    paths: ['.github/workflows/app.yml', 'AppUITests/ScreenshotUITests.swift', 'AppUITests/UITestSupport.swift']
+    paths: ['.github/workflows/app.yml', 'AppUITests/ScreenshotUITests.swift', 'AppUITests/HigFixScreenshotUITests.swift', 'AppUITests/UITestSupport.swift']
   workflow_dispatch:
     inputs:
       tests:
@@ -33,7 +34,7 @@ jobs:
       # Both looks in one job: the app is built once, and only one of the scarce Xcode runners is needed.
       - name: UI test
         env:
-          TESTS: ${{ inputs.tests || 'ScreenshotUITests' }}
+          TESTS: ${{ inputs.tests || 'HigFixScreenshotUITests' }}
         run: |
           xcodegen generate
           # The newest plain iOS runtime of this image (no device-specific one).
