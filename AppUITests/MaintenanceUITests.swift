@@ -54,7 +54,7 @@ final class MaintenanceUITests: XCTestCase {
         XCTAssertTrue(row.label.contains("12,50"), row.label)
         app.tapRevealed(row)
         app.buttons["maintenanceDelete"].tapWhenReady()
-        app.buttons["maintenanceDeleteConfirm"].tapWhenReady()
+        app.alerts.buttons["Eintrag löschen"].firstMatch.tapWhenReady()
         XCTAssertTrue(row.waitForNonExistence(timeout: 8))
     }
 

@@ -3,10 +3,10 @@ import XCTest
 extension XCTestCase {
     /// `fixture`: fresh (Onboarding), empty (fertig, ohne Daten), basic (5 Ausrüstungsteile, 4 Aktivitäten).
     @MainActor
-    func launch(_ fixture: String, health: String? = nil) -> XCUIApplication {
+    func launch(_ fixture: String, health: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture,
-                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + extra
         // Fake-Trainingsquelle (Debug): workouts, empty, locked, error, later, slow, slow-error, unavailable.
         // Ohne Angabe liefert sie nichts.
         if let health { app.launchArguments += ["-UITestHealth", health] }

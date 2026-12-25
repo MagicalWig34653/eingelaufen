@@ -13,6 +13,38 @@ final class HigFixScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-hig-\(name)")
     }
 
+    /// The quick actions scroll sideways: bring the bar on screen, then pull it until the button can be hit.
+    @MainActor
+    private func tapInBar(_ app: XCUIApplication, _ id: String) {
+        XCTAssertTrue(app.reveal(app.buttons["ruleAdd"]) || app.buttons[id].waitForExistence(timeout: 8))
+        let button = app.buttons[id]
+        XCTAssertTrue(button.waitForExistence(timeout: 8), id)
+        for _ in 0..<10 where !button.isHittable {
+            let width = app.frame.width, middle = button.frame.midY
+            if middle < app.frame.height * 0.2 || middle > app.frame.height * 0.8 {
+                app.drag(by: middle - app.frame.height / 2)
+                continue
+            }
+            let toTheRight = button.frame.midX > width / 2
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            origin.withOffset(CGVector(dx: width * (toTheRight ? 0.85 : 0.15), dy: middle))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: width * (toTheRight ? 0.25 : 0.75), dy: middle)),
+                       withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        button.tapWhenReady()
+    }
+
+    /// A save that fails says so (the store refuses in this launch).
+    @MainActor
+    func testFailedSaveScreen() {
+        let app = launch("maintenance", extra: ["-UITestFailSave"])
+        app.tabBars.buttons["Ausrüstung"].tapWhenReady()
+        app.buttons["gear.Canyon Endurace"].tapWhenReady()
+        app.tapRevealed(app.buttons["quick.repaired"])
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 8))
+        settled(app, "18-save-failed")
+    }
+
     @MainActor
     func testOverviewScreens() {
         var app = launch("empty")
@@ -37,7 +69,7 @@ final class HigFixScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.textFields["maintenanceCost"].waitForExistence(timeout: 8))
         settled(app, "4-edit-entry")
         app.tapRevealed(app.buttons["maintenanceDelete"])
-        XCTAssertTrue(app.buttons["maintenanceDeleteConfirm"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.alerts.buttons["Eintrag löschen"].firstMatch.waitForExistence(timeout: 8))
         settled(app, "5-delete-entry")
     }
 
@@ -90,11 +122,11 @@ final class HigFixScreenshotUITests: XCTestCase {
         app = launch("maintenance")
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Canyon Endurace"].tapWhenReady()
-        app.tapRevealed(app.buttons["quick.inspected"])
+        tapInBar(app, "quick.inspected")
         XCTAssertTrue(app.buttons["inspectionSave"].waitForExistence(timeout: 8))
         settled(app, "15-check-sheet")
         app.buttons["inspectionCancel"].tap()
-        app.tapRevealed(app.buttons["quick.custom"])
+        tapInBar(app, "quick.custom")
         let notes = app.descendants(matching: .any)["maintenanceNotes"]
         notes.tapWhenReady()
         notes.typeText("Zug")

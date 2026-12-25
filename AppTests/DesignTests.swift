@@ -101,4 +101,17 @@ final class DesignTests: XCTestCase {
         XCTAssertTrue(ReliefKind.tire.isDrawable(ratio: 0.3))
         XCTAssertTrue(ReliefKind.chain.isDrawable(ratio: nil))
     }
+
+    func testGearWithoutReliefHasItsOwnSymbol() {
+        let names = ["Helm", "Radschuhe", "Laufrad", "Reifen", "Canyon Endurace"]
+        let symbols = names.map { DisplayNames.symbol(forGear: $0, category: .cycling) }
+        XCTAssertEqual(Set(symbols).count, names.count, "\(symbols)")
+        for symbol in symbols { XCTAssertNotNil(UIImage(systemName: symbol), symbol) }
+    }
+
+    func testMissingLimitAsksOnlyForWhatTheSportCounts() {
+        XCTAssertFalse(LimitTexts.missingLimitQuestion(.racketSports).contains("Kilometer"))
+        XCTAssertTrue(LimitTexts.missingLimitQuestion(.racketSports).contains("Nutzungen"))
+        XCTAssertTrue(LimitTexts.missingLimitQuestion(.cycling).contains("Kilometern"))
+    }
 }
