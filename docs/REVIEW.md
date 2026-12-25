@@ -15,7 +15,7 @@ Ja. Die App enthält keinen Code, der eine Verbindung aufbaut: kein Konto, kein 
 
 Die Ergebnisse liegen am Lauf „App“ als Anhang `offline-proof`, die Bildschirmfotos als `review-pictures`. Den Lauf startet `gh workflow run app.yml`.
 
-**Letzter Nachweis (25.12.2026, Lauf 51711200794, Stand 4c926d8):** 2 Programme (App, Widget) ohne Netzwerk-Code; 640 Messungen der laufenden App, 0 Internet-Verbindungen; 137 App-Tests grün.
+**Letzter Nachweis (25.12.2026, Lauf 51722627896, Stand 11a9096):** 2 Programme (App, Widget) ohne Netzwerk-Code; 684 Messungen der laufenden App, 0 Internet-Verbindungen; 137 App-Tests grün.
 
 **Grenzen:**
 - Die Messungen oben stammen aus dem Simulator. **Am iPhone im Flugmodus** hat Lino am 25.12.2026 geprüft (App öffnen, Aktivität eintragen, Ausrüstung ansehen): „Ja, alles geht“. Das Sichern eines Backups im Flugmodus war nicht Teil der Prüfung.
@@ -60,6 +60,8 @@ Eingelaufen tracks the usage and maintenance of sports equipment (bikes, shoes, 
 - To try it: finish onboarding, choose "Später" for Apple Health, add a bike, then "Aktivität eintragen".
 - Live Activity: shows workouts that still need to be assigned to equipment (needs imported workouts).
 - Background delivery is used to pick up new workouts so they can be assigned.
+- Local notifications (optional, no push): permission is requested only after onboarding, once a workout is waiting
+  to be assigned or a maintenance reminder is switched on. The app is fully usable without it.
 - Backup: "Einstellungen" > "Daten" > "Backup exportieren" writes an unencrypted JSON file to a location the user picks.
 - The app's interface is German.
 ```
