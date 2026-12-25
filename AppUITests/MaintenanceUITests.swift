@@ -19,8 +19,8 @@ final class MaintenanceUITests: XCTestCase {
         openBikeDetail(app)
         var actions = 0
         app.buttons["quick.lubricated"].tapWhenReady(); actions += 1
-        XCTAssertTrue(app.reveal(app.staticTexts["maintenanceEvent.lubricated"]), "Ereignis steht sofort in der Wartungsliste")
-        XCTAssertTrue(app.staticTexts["maintenanceEvent.lubricated"].label.contains("Geschmiert"))
+        XCTAssertTrue(app.reveal(app.buttons["maintenanceEvent.lubricated"]), "Ereignis steht sofort in der Wartungsliste")
+        XCTAssertTrue(app.buttons["maintenanceEvent.lubricated"].label.contains("Geschmiert"))
         XCTAssertLessThanOrEqual(actions, 3)
     }
 
@@ -32,9 +32,9 @@ final class MaintenanceUITests: XCTestCase {
         app.buttons["quick.repaired"].tapWhenReady()
         let undo = app.buttons["undoMaintenance"]
         XCTAssertTrue(undo.waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["maintenanceEvent.repaired"].exists)
+        XCTAssertTrue(app.buttons["maintenanceEvent.repaired"].exists)
         app.tapRevealed(undo)
-        XCTAssertTrue(app.staticTexts["maintenanceEvent.repaired"].waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["maintenanceEvent.repaired"].waitForNonExistence(timeout: 8))
         XCTAssertFalse(undo.exists)
     }
 
@@ -43,7 +43,7 @@ final class MaintenanceUITests: XCTestCase {
         let app = launch("maintenance")
         openBikeDetail(app)
         app.buttons["quick.cleaned"].tapWhenReady()
-        let row = app.staticTexts["maintenanceEvent.cleaned"]
+        let row = app.buttons["maintenanceEvent.cleaned"]
         app.tapRevealed(row)
         let cost = app.textFields["maintenanceCost"]
         cost.tapWhenReady()
@@ -69,7 +69,7 @@ final class MaintenanceUITests: XCTestCase {
         value.typeText("0,4")
         app.buttons["keyboardDone"].tapWhenReady()
         app.buttons["maintenanceSave"].tapWhenReady(); actions += 1
-        let row = app.staticTexts["maintenanceEvent.wearMeasured"]
+        let row = app.buttons["maintenanceEvent.wearMeasured"]
         XCTAssertTrue(app.reveal(row))
         XCTAssertTrue(row.label.contains("0,4"), row.label)
         XCTAssertLessThanOrEqual(actions, 3)

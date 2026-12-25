@@ -33,7 +33,7 @@ final class HigFixScreenshotUITests: XCTestCase {
         app.buttons["quick.repaired"].tapWhenReady()
         XCTAssertTrue(app.buttons["undoMaintenance"].waitForExistence(timeout: 8))
         settled(app, "3-saved-with-undo")
-        app.tapRevealed(app.staticTexts["maintenanceEvent.repaired"])
+        app.tapRevealed(app.buttons["maintenanceEvent.repaired"])
         XCTAssertTrue(app.textFields["maintenanceCost"].waitForExistence(timeout: 8))
         settled(app, "4-edit-entry")
         app.tapRevealed(app.buttons["maintenanceDelete"])

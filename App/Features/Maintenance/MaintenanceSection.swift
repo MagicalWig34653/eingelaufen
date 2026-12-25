@@ -207,12 +207,7 @@ struct MaintenanceSection: View {
 
     @ViewBuilder
     private func eventRow(_ e: MaintenanceEvent) -> some View {
-        var parts = [DisplayNames.name(for: e.kind), DisplayNames.day(e.performedAt)]
-        if let m = e.measurement { parts.append(DisplayNames.number(m)) }
-        if let c = e.costMinor { parts.append(DisplayNames.cost(minor: c)) }
-        if let n = e.notes { parts.append(n) }
-        let text = Text(parts.joined(separator: " · "))
-            .accessibilityIdentifier("maintenanceEvent.\(e.kind.rawValue)")
+        let text = Text(eventText(e))
         if e.kind.isEditable {
             Button { editing = e } label: {
                 HStack(spacing: 8) {
@@ -226,9 +221,19 @@ struct MaintenanceSection: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Ändern oder löschen")
+            .accessibilityIdentifier("maintenanceEvent.\(e.kind.rawValue)")
         } else {
             text.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .accessibilityIdentifier("maintenanceEvent.\(e.kind.rawValue)")
         }
+    }
+
+    private func eventText(_ e: MaintenanceEvent) -> String {
+        var parts = [DisplayNames.name(for: e.kind), DisplayNames.day(e.performedAt)]
+        if let m = e.measurement { parts.append(DisplayNames.number(m)) }
+        if let c = e.costMinor { parts.append(DisplayNames.cost(minor: c)) }
+        if let n = e.notes { parts.append(n) }
+        return parts.joined(separator: " · ")
     }
 }
 
