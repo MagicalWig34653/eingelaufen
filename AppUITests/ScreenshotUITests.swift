@@ -171,11 +171,13 @@ final class ScreenshotUITests: XCTestCase {
 
         app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
-                               "-UITestNotificationDelay", "6", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-UITestNotificationDelay", "15", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
         XCUIDevice.shared.press(.home)
+        // The notification must arrive over the Home Screen in every look, never as an in-app banner.
+        XCTAssertFalse(app.wait(for: .runningForeground, timeout: 2))
         guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else { return XCTFail("keine Mitteilung") }
         banner.press(forDuration: 1.5)
         XCTAssertTrue(springboard.buttons["Vorschlag übernehmen"].waitForExistence(timeout: 8))

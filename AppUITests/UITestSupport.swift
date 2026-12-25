@@ -163,7 +163,8 @@ extension XCTestCase {
     @MainActor
     func saveInFilesPicker(_ app: XCUIApplication) {
         let save = app.buttons.matching(NSPredicate(format: "label IN %@", ["Sichern", "Save", "Bewegen", "Move"])).firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 15), "Sichern-Dialog fehlt")
+        // The first save dialog on a fresh runner simulator takes well over 15 s.
+        XCTAssertTrue(save.waitForExistence(timeout: 60), "Sichern-Dialog fehlt")
         let onDevice = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Auf meinem iPhone", "On My iPhone"])).firstMatch
         if onDevice.waitForExistence(timeout: 3), onDevice.isHittable { onDevice.tap() }
         save.tap()
