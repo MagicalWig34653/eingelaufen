@@ -171,10 +171,14 @@ final class ScreenshotUITests: XCTestCase {
 
         app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
-                               "-UITestNotificationDelay", "15", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-UITestNotificationDelay", "45", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
+        // Answer the permission dialog while the app is in front: it shows up late on a fresh simulator, swallows the
+        // Home press, and a grant given after the app was suspended schedules nothing. The delay above outlasts this wait.
+        let allow = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
+        if allow.waitForExistence(timeout: 30) { allow.tap() }
         XCUIDevice.shared.press(.home)
         // The notification must arrive over the Home Screen in every look, never as an in-app banner.
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
