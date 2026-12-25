@@ -177,7 +177,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
         XCUIDevice.shared.press(.home)
         // The notification must arrive over the Home Screen in every look, never as an in-app banner.
-        XCTAssertFalse(app.wait(for: .runningForeground, timeout: 2))
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
         guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else { return XCTFail("keine Mitteilung") }
         banner.press(forDuration: 1.5)
         XCTAssertTrue(springboard.buttons["Vorschlag übernehmen"].waitForExistence(timeout: 8))
