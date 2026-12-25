@@ -36,6 +36,8 @@ jobs:
           device="$(xcrun simctl create ci-iphone 'iPhone 18 Pro' "$runtime")"
           xcrun simctl bootstatus "$device" -b
           status=0
+          mkdir -p "$RUNNER_TEMP/shots/walk"
+          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots/walk" TEST_RUNNER_SCREENSHOT_TAG=light \
           xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen -destination "id=$device" \
             -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
             -only-testing:EingelaufenTests -only-testing:EingelaufenUITests/ResponsivenessUITests \
