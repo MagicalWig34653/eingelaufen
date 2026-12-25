@@ -26,8 +26,9 @@ struct HistoryView: View {
                     Label("Noch keine Aktivitäten", systemImage: "clock.arrow.circlepath")
                 } description: {
                     Text("Trage eine Aktivität ein oder verbinde Apple Health in den Einstellungen, damit deine Ausrüstung mitzählt.")
+                        .foregroundStyle(Theme.muted)
                 } actions: {
-                    Button("Aktivität eintragen") { showAddActivity = true }.buttonStyle(.borderedProminent)
+                    Button("Aktivität eintragen") { showAddActivity = true }.buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("historyAdd")
                 }
             } else {
@@ -124,8 +125,9 @@ private struct HistoryTimeline: View {
                         Label("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle")
                     } description: {
                         Text("Für „\(filterDescription)“ gibt es nichts im Verlauf.")
+                            .foregroundStyle(Theme.muted)
                     } actions: {
-                        Button("Filter zurücksetzen") { filter = HistoryFilter() }.buttonStyle(.borderedProminent)
+                        Button("Filter zurücksetzen") { filter = HistoryFilter() }.buttonStyle(PillButtonStyle())
                             .accessibilityIdentifier("historyEmptyReset")
                         if filter.narrowsBySheet {
                             Button("Filter ändern") { showFilter = true }.buttonStyle(.borderless)
@@ -224,10 +226,10 @@ struct ActivityRow: View {
             SymbolBadge(systemName: DisplayNames.symbol(for: category))
             VStack(alignment: .leading, spacing: 2) {
                 Text(DisplayNames.name(for: category)).font(.body.weight(.semibold))
-                Text(activity.startAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
+                Text(activity.startAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(Theme.muted)
                 Text("\(DisplayNames.durationText(activity.durationSeconds)) · \(DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData))")
-                    .font(.footnote).foregroundStyle(.secondary)
-                if let gearNames { Text(gearNames).font(.footnote).foregroundStyle(.secondary) }
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                if let gearNames { Text(gearNames).font(.footnote).foregroundStyle(Theme.muted) }
             }
         }
         .frame(minHeight: 48)
@@ -326,6 +328,7 @@ struct ActivityDetailView: View {
                         Text("Ausrüstung")
                     } footer: {
                         Text("Eine Änderung gilt rückwirkend: die Nutzung des alten Teils sinkt, die des neuen steigt.")
+                            .foregroundStyle(Theme.muted)
                     }
                     .panelRows()
                     Section {

@@ -17,6 +17,8 @@ enum PersistenceError: Error, Equatable {
     case component(ComponentPlanError)
     case maintenance(MaintenanceEntryError)
     case invalidRule
+    case maintenanceNotFound(UUID)
+    case partChangeNotEditable
     case ruleNotFound(UUID)
     case pendingNotFound
     case activityNotFound
@@ -64,6 +66,9 @@ enum GearCommand: Sendable {
     /// „Ersetzen“ (SPEC 4.4): neues Teil, alte Montage endet, altes Teil optional einlagern/ausmustern.
     case replaceComponent(old: UUID, with: GearItem, oldBecomes: GearStatus?, at: Date)
     case recordMaintenance(MaintenanceInput)
+    /// Changes date, measurement, cost and note of an entry; its gear and kind stay.
+    case updateMaintenance(MaintenanceInput)
+    case removeMaintenance(UUID)
     case setMaintenanceRule(MaintenanceRule)
     case removeMaintenanceRule(UUID)
     // M3: Apple Health
@@ -288,6 +293,8 @@ actor PersistenceActor {
         case .replaceComponent(let old, let item, let status, let at):
             try plan(ComponentPlanner.replace(old: old, with: item, oldBecomes: status, at: at, graph: try graph(), gear: try gearItems()), subject: item.id, now: now)
         case .recordMaintenance(let input): try recordMaintenance(input, now: now)
+        case .updateMaintenance(let input): try updateMaintenance(input, now: now)
+        case .removeMaintenance(let id): try removeMaintenance(id, now: now)
         case .setMaintenanceRule(let rule): try setRule(rule, now: now)
         case .removeMaintenanceRule(let id): try removeRule(id, now: now)
         case .connectHealth(let window): try connectHealth(window, now: now)
@@ -492,6 +499,38 @@ actor PersistenceActor {
         }
         try enqueue(.maintenanceChanged, [input.gearID], now: now)
         return CommandOutcome(gearID: input.gearID)
+    }
+
+    /// Part change entries belong to a mounting and are not changed on their own.
+    private func editableEvent(_ id: UUID) throws -> MaintenanceEventEntity {
+        guard let row = try modelContext.fetch(FetchDescriptor<MaintenanceEventEntity>(predicate: #Predicate { $0.id == id })).first else {
+            throw PersistenceError.maintenanceNotFound(id)
+        }
+        guard row.value.kind.isEditable else { throw PersistenceError.partChangeNotEditable }
+        return row
+    }
+
+    private func updateMaintenance(_ input: MaintenanceInput, now: Date) throws -> CommandOutcome {
+        let row = try editableEvent(input.id)
+        let event: MaintenanceEvent
+        do {
+            event = try MaintenanceEntry.make(kind: row.value.kind, gearID: row.gearID, performedAt: input.performedAt ?? row.performedAt,
+                                              now: now, measurement: input.measurement, costMinor: input.costMinor, notes: input.notes, id: row.id)
+        } catch let error as MaintenanceEntryError { throw PersistenceError.maintenance(error) }
+        row.performedAt = event.performedAt
+        row.measurement = event.measurement
+        row.costMinor = event.costMinor
+        row.notes = event.notes
+        try enqueue(.maintenanceChanged, [row.gearID], now: now)
+        return CommandOutcome(gearID: row.gearID)
+    }
+
+    private func removeMaintenance(_ id: UUID, now: Date) throws -> CommandOutcome {
+        let row = try editableEvent(id)
+        let gearID = row.gearID
+        modelContext.delete(row)
+        try enqueue(.maintenanceChanged, [gearID], now: now)
+        return CommandOutcome(gearID: gearID)
     }
 
     private func setRule(_ rule: MaintenanceRule, now: Date) throws -> CommandOutcome {

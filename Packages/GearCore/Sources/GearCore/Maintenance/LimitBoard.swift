@@ -52,6 +52,13 @@ public enum LimitBoard {
 }
 
 public extension LimitBoard {
+    /// The gear to name when nothing can be judged: the first one still without a limit, otherwise the first one.
+    static func focus(among gearIDs: [UUID], rules: [MaintenanceRule]) -> (gearID: UUID, needsLimit: Bool)? {
+        let limited = Set(rules.filter(\.enabled).map(\.gearID))
+        if let open = gearIDs.first(where: { !limited.contains($0) }) { return (open, true) }
+        return gearIDs.first.map { ($0, false) }
+    }
+
     /// The lane of a gear on a choice card: its own limit or the most urgent one of the parts mounted on it.
     static func standing(of gearID: UUID, parts: [UUID], in reports: [GearMaintenanceReport]) -> LimitStanding? {
         let ids = Set(parts).union([gearID])

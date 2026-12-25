@@ -62,11 +62,11 @@ struct AssignSheet: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack {
                                         Text(offer.preset.name).foregroundStyle(.primary)
-                                        if offer.isDefault { Text("Standard").font(.footnote).foregroundStyle(.secondary) }
+                                        if offer.isDefault { Text("Standard").font(.footnote).foregroundStyle(Theme.muted) }
                                     }
-                                    Text(names(offer.availableGearIDs)).font(.footnote).foregroundStyle(.secondary)
+                                    Text(names(offer.availableGearIDs)).font(.footnote).foregroundStyle(Theme.muted)
                                     if !offer.unavailableGearIDs.isEmpty {
-                                        Text("Nicht verfügbar: \(names(offer.unavailableGearIDs))").font(.footnote).foregroundStyle(.secondary)
+                                        Text("Nicht verfügbar: \(names(offer.unavailableGearIDs))").font(.footnote).foregroundStyle(Theme.muted)
                                     }
                                 }
                                 .frame(minHeight: 44, alignment: .leading)
@@ -77,6 +77,7 @@ struct AssignSheet: View {
                         Text("Sets")
                     } footer: {
                         Text("Ein Set wählt seine Teile aus. Du kannst die Auswahl danach ändern.")
+                            .foregroundStyle(Theme.muted)
                     }
                     .panelRows()
                 }
@@ -87,6 +88,7 @@ struct AssignSheet: View {
                         Toggle("Für ähnliche Aktivitäten merken", isOn: $remember).accessibilityIdentifier("assignRemember")
                     } footer: {
                         Text("Legt eine Regel für künftige Aktivitäten an. Frühere Zuordnungen ändern sich nicht.")
+                            .foregroundStyle(Theme.muted)
                     }
                     .panelRows()
                 }
@@ -119,7 +121,7 @@ struct AssignSheet: View {
                         VStack(alignment: .leading) {
                             Text(g.name)
                             Text(DisplayNames.name(for: SportCategory(rawValue: g.categoryRaw) ?? .other))
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Theme.muted)
                         }
                     }
                     .accessibilityIdentifier("gearToggle.\(g.name)")

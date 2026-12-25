@@ -31,7 +31,7 @@ struct HealthSettingsSection: View {
             LabeledContent("Status", value: HealthTexts.title(status))
                 .accessibilityIdentifier("healthStatus")
             if let hint = HealthTexts.hint(status) {
-                Text(hint).font(.footnote).foregroundStyle(.secondary)
+                Text(hint).font(.footnote).foregroundStyle(Theme.muted)
             }
             if isConnected {
                 LabeledContent("Letzter Abgleich",

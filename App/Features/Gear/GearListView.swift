@@ -32,8 +32,9 @@ struct GearListView: View {
                     Label("Noch keine Ausrüstung", systemImage: "figure.outdoor.cycle")
                 } description: {
                     Text("Lege dein erstes Ausrüstungsteil an.")
+                        .foregroundStyle(Theme.muted)
                 } actions: {
-                    Button("Ausrüstung hinzufügen") { showAddGear = true }.buttonStyle(.borderedProminent)
+                    Button("Ausrüstung hinzufügen") { showAddGear = true }.buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("gearListAdd")
                 }
             } else {

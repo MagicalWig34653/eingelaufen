@@ -58,8 +58,8 @@ extension DisplayNames {
         switch state {
         case .due: (.red, "exclamationmark.triangle.fill")
         case .dueSoon: (.orange, "clock.badge.exclamationmark")
-        case .belowInterval: (.secondary, "circle")
-        case .unknown: (.secondary, "questionmark.circle")
+        case .belowInterval: (Theme.muted, "circle")
+        case .unknown: (Theme.muted, "questionmark.circle")
         }
     }
 

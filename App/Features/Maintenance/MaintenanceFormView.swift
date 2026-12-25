@@ -5,6 +5,7 @@ import SwiftUI
 struct MaintenanceFormView: View {
     let gearID: UUID
     let kind: MaintenanceKind
+    var editing: MaintenanceEvent?
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var date = Date()
@@ -12,6 +13,8 @@ struct MaintenanceFormView: View {
     @State private var costText = ""
     @State private var notes = ""
     @State private var saving = false
+    @State private var loaded = false
+    @State private var confirmDelete = false
     @FocusState private var numberFocused: Bool
 
     private var measurement: Double?? {
@@ -47,7 +50,21 @@ struct MaintenanceFormView: View {
                     TextField(kind == .custom ? "Bezeichnung" : "Notiz (optional)", text: $notes, axis: .vertical)
                         .accessibilityIdentifier("maintenanceNotes")
                 } footer: {
-                    if kind == .wearMeasured { Text("Die Einheit legst du selbst fest, zum Beispiel Prozent Kettenlängung.") }
+                    if kind == .wearMeasured { Text("Die Einheit legst du selbst fest, zum Beispiel Prozent Kettenlängung.").foregroundStyle(Theme.muted) }
+                }
+                if let editing {
+                    Section {
+                        Button("Eintrag löschen", role: .destructive) { confirmDelete = true }
+                            .accessibilityIdentifier("maintenanceDelete")
+                            .confirmationDialog("Diesen Eintrag löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                                Button("Eintrag löschen", role: .destructive) {
+                                    Task { if await model.run(.removeMaintenance(editing.id)) != nil { dismiss() } }
+                                }
+                                .accessibilityIdentifier("maintenanceDeleteConfirm")
+                            } message: {
+                                Text("Die nächste Fälligkeit wird dann ohne ihn berechnet.")
+                            }
+                    }
                 }
             }
             .navigationTitle(DisplayNames.name(for: kind))
@@ -59,15 +76,27 @@ struct MaintenanceFormView: View {
                 }
             }
             .keyboardDoneButton($numberFocused)
+            .onAppear(perform: load)
         }
+    }
+
+    private func load() {
+        guard !loaded, let e = editing else { return }
+        loaded = true
+        date = e.performedAt
+        measurementText = e.measurement.map { DisplayNames.inputNumber($0) } ?? ""
+        costText = e.costMinor.map { DisplayNames.inputNumber(Double($0) / 100) } ?? ""
+        notes = e.notes ?? ""
     }
 
     private func save() {
         guard let m = measurement, let c = costMinor else { return }
         saving = true
-        let input = MaintenanceInput(gearID: gearID, kind: kind, performedAt: date, measurement: m, costMinor: c,
+        var input = MaintenanceInput(gearID: gearID, kind: kind, performedAt: date, measurement: m, costMinor: c,
                                      notes: notes.isEmpty ? nil : notes)
-        Task { if await model.run(.recordMaintenance(input)) != nil { dismiss() } else { saving = false } }
+        if let editing { input.id = editing.id }
+        let command: GearCommand = editing == nil ? .recordMaintenance(input) : .updateMaintenance(input)
+        Task { if await model.run(command) != nil { dismiss() } else { saving = false } }
     }
 }
 
@@ -139,6 +168,7 @@ struct RuleFormView: View {
                     Toggle("Regel aktiv", isOn: $enabled).accessibilityIdentifier("ruleEnabled")
                 } footer: {
                     Text("Ein Intervall ist ein Hinweis zum Prüfen, keine Aussage über den tatsächlichen Verschleiß.")
+                        .foregroundStyle(Theme.muted)
                 }
                 if let editing {
                     Section {

@@ -112,7 +112,7 @@ struct GearPicture: View {
                                            .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
                                    startPoint: .leading, endPoint: .trailing)
                 }
-            } else if let kind {
+            } else if let kind, kind.isDrawable(ratio: ratio) {
                 ReliefThumbnail(kind: kind, ratio: ratio, side: side)
             } else {
                 Image(systemName: DisplayNames.symbol(for: category))
@@ -132,8 +132,7 @@ extension ReliefKind {
     }
 }
 
-/// Picture and share for a gear without mounting. A tyre without any limit would be a blank black square,
-/// so a bike borrows the standing of its worst tyre part and otherwise shows the sport symbol.
+/// Picture and share for a gear without mounting. A bike borrows the standing of its worst tyre part.
 /// shortcut: stands in until the bike drawings exist (card CAAF3035).
 struct GearArt {
     let kind: ReliefKind?
@@ -141,11 +140,10 @@ struct GearArt {
 
     init(_ gear: GearEntity, isComponent: Bool, standing: LimitStanding?, parts: [GearEntity],
          standings: [UUID: LimitStanding]) {
-        var kind = ReliefKind.of(gear, isComponent: isComponent)
+        let kind = ReliefKind.of(gear, isComponent: isComponent)
         var ratio = standing?.ratio
         if !isComponent, kind == .tire, ratio == nil {
             ratio = parts.filter { ReliefKind.of($0, isComponent: true) == .tire }.compactMap { standings[$0.id]?.ratio }.max()
-            if ratio == nil { kind = nil }
         }
         self.kind = kind
         self.ratio = ratio

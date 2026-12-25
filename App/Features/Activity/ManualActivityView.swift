@@ -56,7 +56,7 @@ struct ManualActivityView: View {
                 .panelRows()
                 Section {
                     if candidates.isEmpty {
-                        Text("Noch keine Ausrüstung. Die Aktivität wird ohne Ausrüstung gespeichert.").foregroundStyle(.secondary)
+                        Text("Noch keine Ausrüstung. Die Aktivität wird ohne Ausrüstung gespeichert.").foregroundStyle(Theme.muted)
                     }
                     ForEach(candidates, id: \.id) { g in
                         Toggle(isOn: Binding(get: { selected.contains(g.id) },
@@ -64,7 +64,7 @@ struct ManualActivityView: View {
                             VStack(alignment: .leading) {
                                 Text(g.name)
                                 Text(DisplayNames.name(for: SportCategory(rawValue: g.categoryRaw) ?? .other))
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(Theme.muted)
                             }
                         }
                         .accessibilityIdentifier("pick.\(g.name)")
@@ -73,6 +73,7 @@ struct ManualActivityView: View {
                     SectionTitle("Ausrüstung")
                 } footer: {
                     Text("Wähle alles, was du benutzt hast. Ohne Auswahl wird nur die Aktivität gespeichert.")
+                        .foregroundStyle(Theme.muted)
                 }
                 .panelRows()
             }

@@ -177,7 +177,7 @@ struct AddComponentSheet: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(DisplayNames.name(for: t))
                                         if t.isSafetyCritical {
-                                            Text("Sicherheitsrelevant: nur Prüfhinweise, nie ein Freigabesignal.").font(.footnote).foregroundStyle(.secondary)
+                                            Text("Sicherheitsrelevant: nur Prüfhinweise, nie ein Freigabesignal.").font(.footnote).foregroundStyle(Theme.muted)
                                         }
                                     }
                                     Spacer()
@@ -265,6 +265,7 @@ struct ComponentActionSheet: View {
                         TextField("Name des neuen Teils", text: $name).focused($nameFocused).accessibilityIdentifier("replaceName")
                     } footer: {
                         Text("Das neue Teil beginnt bei null. Der Verschleiß des alten Teils bleibt erhalten und bleibt unter „Frühere Komponenten“ aufrufbar.")
+                            .foregroundStyle(Theme.muted)
                     }
                     Section("Altes Teil") {
                         Picker("Danach", selection: $oldBecomes) {
@@ -298,6 +299,7 @@ struct ComponentActionSheet: View {
                     DatePicker("Zeitpunkt", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 } footer: {
                     Text("Ein früherer Zeitpunkt ist möglich. Die Nutzung dazwischen wird neu zugeordnet.")
+                        .foregroundStyle(Theme.muted)
                 }
             }
             .navigationTitle(title)

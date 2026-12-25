@@ -2916,17 +2916,6 @@
         }
       }
     },
-    "Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst."
-          }
-        }
-      }
-    },
     "Bahn %lld: %@, %@": {
       "extractionState": "manual",
       "localizations": {
@@ -3560,6 +3549,138 @@
           "stringUnit": {
             "state": "translated",
             "value": "km"
+          }
+        }
+      }
+    },
+    "Rückgängig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig"
+          }
+        }
+      }
+    },
+    "„%@“ gespeichert": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ gespeichert"
+          }
+        }
+      }
+    },
+    "Alle %lld Wartungen anzeigen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld Wartungen anzeigen"
+          }
+        }
+      }
+    },
+    "Ändern oder löschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern oder löschen"
+          }
+        }
+      }
+    },
+    "Eintrag löschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintrag löschen"
+          }
+        }
+      }
+    },
+    "Diesen Eintrag löschen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Eintrag löschen?"
+          }
+        }
+      }
+    },
+    "Die nächste Fälligkeit wird dann ohne ihn berechnet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die nächste Fälligkeit wird dann ohne ihn berechnet."
+          }
+        }
+      }
+    },
+    "%@: Grenze festlegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Grenze festlegen"
+          }
+        }
+      }
+    },
+    "%@: noch nicht beurteilbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: noch nicht beurteilbar"
+          }
+        }
+      }
+    },
+    "Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier und lege fest, nach wie vielen Kilometern du prüfen willst.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier und lege fest, nach wie vielen Kilometern du prüfen willst."
+          }
+        }
+      }
+    },
+    "Diesen Eintrag gibt es nicht mehr.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Eintrag gibt es nicht mehr."
+          }
+        }
+      }
+    },
+    "Einträge zum Teilewechsel lassen sich nicht einzeln ändern.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge zum Teilewechsel lassen sich nicht einzeln ändern."
           }
         }
       }

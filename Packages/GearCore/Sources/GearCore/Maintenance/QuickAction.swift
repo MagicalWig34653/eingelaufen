@@ -29,6 +29,11 @@ public enum QuickAction: String, CaseIterable, Sendable {
     }
 }
 
+public extension MaintenanceKind {
+    /// Entries written by a part change follow their mounting; all others can be edited and deleted.
+    var isEditable: Bool { !QuickAction.partChange.kinds.contains(self) }
+}
+
 public enum MaintenanceEntryError: Error, Equatable, Sendable {
     case performedInFuture, negativeCost, invalidMeasurement, measurementRequired, noteRequired
 }

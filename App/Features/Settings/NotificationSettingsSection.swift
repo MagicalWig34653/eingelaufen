@@ -37,7 +37,7 @@ struct NotificationSettingsSection: View {
             if let authorization {
                 Label(statusText(authorization), systemImage: authorization == .authorized ? "bell" : "bell.slash")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                     .accessibilityIdentifier("notificationStatus")
             }
         } header: {

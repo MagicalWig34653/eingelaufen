@@ -8,6 +8,9 @@ enum ReliefKind: String, Sendable {
     case sole, trailSole, tire, chain, pad, cassette
 
     /// Components carry their (localised or own) name only, so the picture is chosen from the name; decoration only.
+    /// Without a share a tyre has no tread and would be a plain dark square.
+    func isDrawable(ratio: Double?) -> Bool { self != .tire || ratio != nil }
+
     static func matching(name: String, category: SportCategory, subtype: SportSubtype?, isComponent: Bool) -> ReliefKind? {
         let lower = name.lowercased()
         if isComponent || category == .cycling {

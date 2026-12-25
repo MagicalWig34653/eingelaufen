@@ -56,6 +56,7 @@ struct RulesView: View {
                     Label("Keine Regeln", systemImage: "list.bullet.rectangle")
                 } description: {
                     Text("Wähle beim Bestätigen „Für ähnliche Aktivitäten merken“, dann erscheint hier eine Regel.")
+                        .foregroundStyle(Theme.muted)
                 }
                 .background(Theme.background.ignoresSafeArea())
             } else {
@@ -70,7 +71,7 @@ struct RulesView: View {
                                     Text(names(rule.gearIDs)).font(.footnote)
                                     let kind = AssignmentRuleKind(rawValue: rule.kindRaw) == .remembered ? "Gemerkt" : "Festgelegt"
                                     Text("\(kind) · \(AssignmentTexts.conditions(RuleConditions.decoded(rule.conditionsData)))")
-                                        .font(.footnote).foregroundStyle(.secondary)
+                                        .font(.footnote).foregroundStyle(Theme.muted)
                                 }
                                 .frame(minHeight: 48, alignment: .leading)
                             }
@@ -113,7 +114,7 @@ struct PresetsView: View {
         List {
             if presets.isEmpty {
                 Section {
-                    Text("Ein Set bündelt Teile, die du oft zusammen nutzt, etwa Rad, Helm und Schuhe.").foregroundStyle(.secondary)
+                    Text("Ein Set bündelt Teile, die du oft zusammen nutzt, etwa Rad, Helm und Schuhe.").foregroundStyle(Theme.muted)
                 }
                 .panelRows()
             } else {
@@ -121,7 +122,7 @@ struct PresetsView: View {
                     ForEach(presets, id: \.id) { p in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(p.name).font(.body.weight(.semibold))
-                            Text(names(p.memberGearIDs)).font(.footnote).foregroundStyle(.secondary)
+                            Text(names(p.memberGearIDs)).font(.footnote).foregroundStyle(Theme.muted)
                         }
                         .frame(minHeight: 48, alignment: .leading)
                         .accessibilityElement(children: .combine)

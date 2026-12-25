@@ -24,6 +24,40 @@ final class MaintenanceUITests: XCTestCase {
         XCTAssertLessThanOrEqual(actions, 3)
     }
 
+    /// One tap saves, one tap takes it back (card 2F4D91A0).
+    @MainActor
+    func testQuickEntryCanBeTakenBack() {
+        let app = launch("maintenance")
+        openBikeDetail(app)
+        app.buttons["quick.repaired"].tapWhenReady()
+        let undo = app.buttons["undoMaintenance"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["maintenanceEvent.repaired"].exists)
+        app.tapRevealed(undo)
+        XCTAssertTrue(app.staticTexts["maintenanceEvent.repaired"].waitForNonExistence(timeout: 8))
+        XCTAssertFalse(undo.exists)
+    }
+
+    @MainActor
+    func testEntryCanBeChangedAndDeletedLater() {
+        let app = launch("maintenance")
+        openBikeDetail(app)
+        app.buttons["quick.cleaned"].tapWhenReady()
+        let row = app.staticTexts["maintenanceEvent.cleaned"]
+        app.tapRevealed(row)
+        let cost = app.textFields["maintenanceCost"]
+        cost.tapWhenReady()
+        cost.typeText("12,50")
+        app.buttons["keyboardDone"].tapWhenReady()
+        app.buttons["maintenanceSave"].tapWhenReady()
+        XCTAssertTrue(app.reveal(row))
+        XCTAssertTrue(row.label.contains("12,50"), row.label)
+        app.tapRevealed(row)
+        app.buttons["maintenanceDelete"].tapWhenReady()
+        app.buttons["maintenanceDeleteConfirm"].tapWhenReady()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 8))
+    }
+
     @MainActor
     func testMeasurementNeedsThreeActionsAtMost() {
         let app = launch("maintenance")

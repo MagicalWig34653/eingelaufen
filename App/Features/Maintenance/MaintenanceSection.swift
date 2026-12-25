@@ -15,11 +15,16 @@ struct MaintenanceSection: View {
     @Binding var ruleSheet: RuleSheet?
     @Binding var partDialog: Bool
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var events: [MaintenanceEventEntity]
     @Query private var rules: [MaintenanceRuleEntity]
     @Query private var ledger: [LedgerEntryEntity]
     @Query private var installations: [InstallationEntity]
     @Query private var gearRows: [GearEntity]
+    /// The last one-tap entry, offered for taking back until the page is left.
+    @State private var undoable: MaintenanceInput?
+    @State private var editing: MaintenanceEvent?
+    @State private var showAll = false
 
     init(gearID: UUID, isArchived: Bool, offersFirstRule: Bool, components: [(id: UUID, name: String)], componentSheet: Binding<ComponentSheet?>,
          form: Binding<MaintenanceFormKind?>, ruleSheet: Binding<RuleSheet?>, partDialog: Binding<Bool>) {
@@ -47,6 +52,7 @@ struct MaintenanceSection: View {
         VStack(alignment: .leading, spacing: 10) {
             PageSectionTitle("Wartung")
             quickBar
+            if let entry = undoable, events.contains(where: { $0.id == entry.id }) { undoRow(entry) }
             let sorted = rules.sorted { $0.id.uuidString < $1.id.uuidString }
             if !sorted.isEmpty || report.measurement != nil || report.forecast != nil {
                 Card {
@@ -74,13 +80,41 @@ struct MaintenanceSection: View {
             if !events.isEmpty {
                 PageSectionTitle("Wartungen")
                 Card {
-                    let shown = Array(events.prefix(8))
+                    let shown = showAll ? events : Array(events.prefix(8))
                     ForEach(shown, id: \.id) { event in
-                        eventRow(event.value).padding(.vertical, 11)
+                        eventRow(event.value)
                         if event.id != shown.last?.id { Divider() }
                     }
                 }
+                if events.count > 8, !showAll {
+                    Button("Alle \(events.count) Wartungen anzeigen") { showAll = true }
+                        .buttonStyle(PillButtonStyle(filled: false))
+                        .accessibilityIdentifier("maintenanceShowAll")
+                }
             }
+        }
+        .sheet(item: $editing) { MaintenanceFormView(gearID: gearID, kind: $0.kind, editing: $0) }
+    }
+
+    private func undoRow(_ entry: MaintenanceInput) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return Card {
+            layout {
+                Text("„\(DisplayNames.name(for: entry.kind))“ gespeichert")
+                    .accessibilityIdentifier("undoText")
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Button("Rückgängig") {
+                    undoable = nil
+                    Task { await model.run(.removeMaintenance(entry.id)) }
+                }
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("undoMaintenance")
+            }
+            .padding(.vertical, 6)
         }
     }
 
@@ -111,7 +145,12 @@ struct MaintenanceSection: View {
         switch action {
         case .cleaned, .lubricated, .repaired:
             // Ein Tipp speichert sofort, ohne Formular (SPEC S07).
-            Task { await model.run(.recordMaintenance(MaintenanceInput(gearID: gearID, kind: action.kinds[0]))) }
+            let input = MaintenanceInput(gearID: gearID, kind: action.kinds[0])
+            Task {
+                guard await model.run(.recordMaintenance(input)) != nil else { return }
+                undoable = input
+                AccessibilityNotification.Announcement(String(localized: "„\(DisplayNames.name(for: input.kind))“ gespeichert")).post()
+            }
         case .inspected: form = MaintenanceFormKind(kind: .inspected)
         case .wearMeasured: form = MaintenanceFormKind(kind: .wearMeasured)
         case .custom: form = MaintenanceFormKind(kind: .custom)
@@ -166,13 +205,30 @@ struct MaintenanceSection: View {
         .accessibilityIdentifier("measurementStatus")
     }
 
+    @ViewBuilder
     private func eventRow(_ e: MaintenanceEvent) -> some View {
         var parts = [DisplayNames.name(for: e.kind), DisplayNames.day(e.performedAt)]
         if let m = e.measurement { parts.append(DisplayNames.number(m)) }
         if let c = e.costMinor { parts.append(DisplayNames.cost(minor: c)) }
         if let n = e.notes { parts.append(n) }
-        return Text(parts.joined(separator: " · "))
+        let text = Text(parts.joined(separator: " · "))
             .accessibilityIdentifier("maintenanceEvent.\(e.kind.rawValue)")
+        if e.kind.isEditable {
+            Button { editing = e } label: {
+                HStack(spacing: 8) {
+                    text.multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Ändern oder löschen")
+        } else {
+            text.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        }
     }
 }
 

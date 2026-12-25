@@ -28,8 +28,8 @@ struct GearRow: View {
             SymbolBadge(systemName: DisplayNames.symbol(for: category))
             VStack(alignment: .leading, spacing: 2) {
                 Text(gear.name).font(.body.weight(.semibold))
-                Text(subtitle).font(.footnote).foregroundStyle(.secondary)
-                Text(usageText).font(.footnote).foregroundStyle(.secondary)
+                Text(subtitle).font(.footnote).foregroundStyle(Theme.muted)
+                Text(usageText).font(.footnote).foregroundStyle(Theme.muted)
             }
         }
         .frame(minHeight: 48)

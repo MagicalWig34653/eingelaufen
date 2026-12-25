@@ -84,6 +84,7 @@ struct CostView: View {
             } footer: {
                 if filter.period != .all {
                     Text("Wartungskosten zählen nach dem Datum der Wartung. Ein Kaufpreis zählt nur mit Kaufdatum im Zeitraum.")
+                        .foregroundStyle(Theme.muted)
                 }
             }
             CostSections(filter: $filter)
@@ -130,6 +131,7 @@ private struct CostSections: View {
                 .accessibilityIdentifier("costsTotal")
             } footer: {
                 Text("Kaufpreis plus erfasste Wartungskosten, Teile beim Rad mitgerechnet. Fehlende Beträge sind nicht mitgerechnet.")
+                    .foregroundStyle(Theme.muted)
             }
             Section("Je Ausrüstung") {
                 ForEach(result.rows) { row in
@@ -140,22 +142,23 @@ private struct CostSections: View {
             if result.gearWithoutCost > 0 {
                 Section {
                     Text(result.gearWithoutCost == 1 ? "1 Gegenstand ohne Kosten" : "\(result.gearWithoutCost) Gegenstände ohne Kosten")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                 } footer: {
                     Text("Den Kaufpreis trägst du im Detail der Ausrüstung ein, Wartungskosten bei der Wartung.")
+                        .foregroundStyle(Theme.muted)
                 }
             }
         } else {
             Section {
                 VStack(spacing: 12) {
-                    Image(systemName: "eurosign.circle").font(.largeTitle).foregroundStyle(.secondary)
+                    Image(systemName: "eurosign.circle").font(.largeTitle).foregroundStyle(Theme.muted)
                     Text(filter.isActive ? "Keine Kosten für diesen Filter" : "Noch keine Kosten").font(.headline)
                     Text(filter.isActive ? "Im gewählten Zeitraum oder für diese Sportart gibt es keine erfassten Beträge."
                          : "Trage bei einer Ausrüstung den Kaufpreis ein oder erfasse Kosten bei einer Wartung.")
-                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                     if filter.isActive {
                         Button("Filter zurücksetzen") { filter = CostFilter() }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(PillButtonStyle())
                             .accessibilityIdentifier("costFilterReset")
                     }
                 }
@@ -185,9 +188,9 @@ private struct CostRow: View {
                 Spacer()
                 Text(CostText.money(row.grandTotalMinor)).font(.body.weight(.semibold))
             }
-            if let partOf { Text("Teil von \(partOf)").font(.footnote).foregroundStyle(.secondary) }
-            Text(CostText.summary(row)).font(.footnote).foregroundStyle(.secondary)
-            Text(CostText.perKilometer(row.perKilometer)).font(.footnote).foregroundStyle(.secondary)
+            if let partOf { Text("Teil von \(partOf)").font(.footnote).foregroundStyle(Theme.muted) }
+            Text(CostText.summary(row)).font(.footnote).foregroundStyle(Theme.muted)
+            Text(CostText.perKilometer(row.perKilometer)).font(.footnote).foregroundStyle(Theme.muted)
         }
         .padding(.leading, partOf == nil ? 0 : 16)
         .frame(minHeight: 44, alignment: .leading)

@@ -28,10 +28,10 @@ struct OverviewView: View {
                     Label("Noch keine Ausrüstung", systemImage: "figure.outdoor.cycle")
                 } description: {
                     Text("Lege dein erstes Ausrüstungsteil an. Mit einer Vorlage genügt ein Name.")
+                        .foregroundStyle(Theme.muted)
                 } actions: {
                     Button("Erstes Ausrüstungsteil hinzufügen") { showAddGear = true }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                        .buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("addFirstGear")
                 }
             } else {
@@ -75,10 +75,19 @@ struct OverviewView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("overviewHeadline")
                 if lanes.isEmpty {
-                    Card {
-                        Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst.")
-                            .foregroundStyle(Theme.muted)
-                            .padding(.vertical, 13)
+                    if let focus = board.focus {
+                        Card {
+                            NavigationLink(value: GearRoute(id: focus)) {
+                                disclosure {
+                                    Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier und lege fest, nach wie vielen Kilometern du prüfen willst.")
+                                        .foregroundStyle(Theme.muted)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .padding(.vertical, 7)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("overviewFocus")
+                        }
                     }
                 } else {
                     TrackOval(lanes: lanes.enumerated().map { index, entry in
@@ -232,6 +241,8 @@ struct OverviewView: View {
         var entries: [Entry]
         var needingCheck: Int
         var headline: String
+        /// The gear the headline names while nothing can be judged.
+        var focus: UUID?
     }
 
     private var board: Board {
@@ -256,6 +267,7 @@ struct OverviewView: View {
         }
         let needingCheck = LimitBoard.needingCheck(entries.map(\.standing))
         let headline: String
+        var focus: UUID?
         if let top = entries.first {
             if needingCheck > 0 {
                 headline = LimitTexts.headline(name: top.title, standing: top.standing)
@@ -265,9 +277,18 @@ struct OverviewView: View {
                 headline = String(localized: "Alles läuft rund")
             }
         } else {
-            headline = String(localized: "Nicht beurteilbar")
+            // Name the thing to do next: recently used gear first.
+            let candidates = recentGear.map(\.id) + activeGear.map(\.id)
+            if let next = LimitBoard.focus(among: candidates, rules: rules.map(\.value)), let item = byID[next.gearID] {
+                let title = parents[item.id].flatMap { byID[$0] }.map { "\($0.name), \(item.name)" } ?? item.name
+                headline = next.needsLimit ? String(localized: "\(title): Grenze festlegen")
+                    : String(localized: "\(title): noch nicht beurteilbar")
+                focus = item.id
+            } else {
+                headline = String(localized: "Ausrüstung hinzufügen")
+            }
         }
-        return Board(entries: entries, needingCheck: needingCheck, headline: headline)
+        return Board(entries: entries, needingCheck: needingCheck, headline: headline, focus: focus)
     }
 
     /// Up to three recently used items (recorded use only, no estimate).

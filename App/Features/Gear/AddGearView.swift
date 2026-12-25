@@ -94,6 +94,7 @@ private struct NameStepView: View {
                 Text(DisplayNames.name(for: draft.category))
             } footer: {
                 Text("Mehr ist nicht nötig. Teile und Wartung kannst du später ergänzen.")
+                    .foregroundStyle(Theme.muted)
             }
         }
         .navigationTitle("Name")

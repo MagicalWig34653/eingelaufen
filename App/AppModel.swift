@@ -232,6 +232,8 @@ final class AppModel {
         case .maintenance(let reason): Self.message(for: reason)
         case .invalidRule: "Das Intervall muss größer als 0 sein, die Vorwarnung darf es nicht überschreiten."
         case .ruleNotFound: "Diese Regel gibt es nicht mehr."
+        case .maintenanceNotFound: "Diesen Eintrag gibt es nicht mehr."
+        case .partChangeNotEditable: "Einträge zum Teilewechsel lassen sich nicht einzeln ändern."
         case .pendingNotFound: "Diese Zuordnung gibt es nicht mehr."
         case .activityNotFound: "Diese Aktivität gibt es nicht mehr."
         case .preset(let reason): Self.message(for: reason)
