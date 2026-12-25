@@ -58,8 +58,8 @@ extension DisplayNames {
         switch state {
         case .due: (.red, "exclamationmark.triangle.fill")
         case .dueSoon: (.orange, "clock.badge.exclamationmark")
-        case .belowInterval: (.secondary, "circle")
-        case .unknown: (.secondary, "questionmark.circle")
+        case .belowInterval: (Theme.muted, "circle")
+        case .unknown: (Theme.muted, "questionmark.circle")
         }
     }
 
@@ -71,9 +71,16 @@ extension DisplayNames {
         String(localized: "Messgrenze \(number(limit)) (Einheit wie beim Messwert)")
     }
 
-    static func number(_ value: Double, maxFraction: Int = 2) -> String {
+    /// A number for an editable field: without grouping, so that deleting or adding a digit cannot shift its meaning.
+    static func inputNumber(_ value: Double, locale: Locale = .current) -> String {
+        number(value, grouping: false, locale: locale)
+    }
+
+    static func number(_ value: Double, maxFraction: Int = 2, grouping: Bool = true, locale: Locale = .current) -> String {
         let f = NumberFormatter()
+        f.locale = locale
         f.numberStyle = .decimal
+        f.usesGroupingSeparator = grouping
         f.maximumFractionDigits = maxFraction
         return f.string(from: value as NSNumber) ?? "\(value)"
     }

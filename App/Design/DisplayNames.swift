@@ -18,6 +18,16 @@ enum DisplayNames {
     /// Live Activity dieselben Symbole zeigt.
     static func symbol(for c: SportCategory) -> String { c.symbolName }
 
+    /// Stand-in picture of a gear without relief; chosen from the name like the reliefs, decoration only.
+    static func symbol(forGear name: String, category: SportCategory) -> String {
+        let lower = name.lowercased()
+        if lower.contains("helm") { return "helmet" }
+        if lower.contains("schuh") { return "shoe.2" }
+        if lower.contains("reifen") { return "tire" }
+        if lower.contains("laufrad") { return "circle.circle" }
+        return symbol(for: category)
+    }
+
     // MARK: Messwerte (SPEC 5.2, 13: „Keine Daten“ statt 0, „unvollständig“ statt stillem Weniger, Schätzung gekennzeichnet)
 
     static func distance(_ m: Metric<Double>) -> String {

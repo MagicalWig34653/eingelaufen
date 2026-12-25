@@ -20,7 +20,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("Schritt \(step + 1) von 3")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                         .accessibilityIdentifier("onboardingStep")
                     switch step {
                     case 0: sportsStep
@@ -44,7 +44,7 @@ struct OnboardingView: View {
     private var sportsStep: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Welche Sportarten machst du?").font(.title2.bold())
-            Text("Mehrfachauswahl möglich. Du kannst das später ändern.").foregroundStyle(.secondary)
+            Text("Mehrfachauswahl möglich. Du kannst das später ändern.").foregroundStyle(Theme.muted)
             ForEach(SportCategory.allCases, id: \.self) { category in
                 let selected = categories.contains(category)
                 choiceRow(selected: selected, identifier: "sport.\(category.rawValue)") {
@@ -64,7 +64,7 @@ struct OnboardingView: View {
                 label()
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? Color.accentColor : .secondary)
+                    .foregroundStyle(selected ? Color.accentColor : Theme.muted)
             }
             .padding(8)
             .frame(minHeight: 48)
@@ -88,7 +88,7 @@ struct OnboardingView: View {
                 }
             }
             Text("Wann neue Trainings im Hintergrund ankommen, entscheidet iOS; beim Öffnen gleicht die App ab. Du kannst das auch später in den Einstellungen verbinden und Aktivitäten von Hand eintragen.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Theme.muted)
         }
     }
 
@@ -110,7 +110,7 @@ struct OnboardingView: View {
             switch step {
             case 0:
                 Button("Weiter") { step = 1 }
-                    .buttonStyle(.borderedProminent).accessibilityIdentifier("onboardingNext")
+                    .buttonStyle(PillButtonStyle()).accessibilityIdentifier("onboardingNext")
             case 1:
                 Button("Mit Apple Health verbinden") {
                     asking = true
@@ -122,7 +122,7 @@ struct OnboardingView: View {
                         asking = false
                     }
                 }
-                .buttonStyle(.borderedProminent).disabled(asking).accessibilityIdentifier("onboardingHealthConnect")
+                .buttonStyle(PillButtonStyle()).disabled(asking).accessibilityIdentifier("onboardingHealthConnect")
                 Button("Später") {
                     connectHealth = false
                     step = 2
@@ -131,11 +131,11 @@ struct OnboardingView: View {
             default:
                 if gear.isEmpty {
                     Button("Vorlage wählen") { showAddGear = true }
-                        .buttonStyle(.borderedProminent).accessibilityIdentifier("onboardingChooseTemplate")
+                        .buttonStyle(PillButtonStyle()).accessibilityIdentifier("onboardingChooseTemplate")
                     Button("Später") { finish() }.accessibilityIdentifier("onboardingFirstGearLater")
                 } else {
                     Button("Fertig") { finish() }
-                        .buttonStyle(.borderedProminent).accessibilityIdentifier("onboardingDone")
+                        .buttonStyle(PillButtonStyle()).accessibilityIdentifier("onboardingDone")
                 }
             }
         }

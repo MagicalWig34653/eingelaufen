@@ -39,9 +39,51 @@ enum Fixtures {
         case "paging":
             try? await persistence.load(paging)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling], health: .later)), now: at(day: 0))
+        case "design":
+            try? await persistence.load(design)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
         default:
             break   // „fresh“: frischer Start mit Onboarding
         }
+    }
+
+    /// Content of the design template: two pairs of shoes, a road bike with parts, distances near their limits, two open activities.
+    static var design: GearDataset {
+        func item(_ name: String, _ category: SportCategory, _ subtype: SportSubtype?) -> GearItem {
+            GearItem(name: name, createdAt: at(day: 0), category: category, subtype: subtype)
+        }
+        let blue = item("Blaue Laufschuhe", .running, .roadRunning), trail = item("Trailschuhe", .running, .trailRunning)
+        let bike = item("Rennrad", .cycling, .roadBike)
+        let boots = item("Alte Wanderschuhe", .walkingHiking, .hiking)
+        let chain = item("Kette", .cycling, nil), tire = item("Hinterreifen", .cycling, nil), cassette = item("Kassette", .cycling, nil)
+        var d = GearDataset()
+        d.gear = [blue, trail, boots, bike, chain, tire, cassette]
+        d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: 0)) }
+        d.installations = [chain, tire, cassette].map { Installation(parentGearID: bike.id, childGearID: $0.id, startedAt: at(day: 0)) }
+        for (day, km, gear, sport) in [(2.0, 2_808.0, bike, SportCategory.cycling), (4, 312, bike, .cycling),
+                                       (5, 655, blue, .running), (6, 214, trail, .running)] {
+            let a = ActivityRecord(source: .manual, sportType: sport.defaultSportType, startAt: at(day: day),
+                                   endAt: at(day: day).addingTimeInterval(5_400), distanceMeters: km * 1_000, durationSeconds: 5_400)
+            d.activities.append(a)
+            d.assignments.append(ActivityGearAssignment(activityID: a.id, gearID: gear.id, origin: .manual, createdAt: at(day: day)))
+        }
+        for (day, km, sport, shoe) in [(8.0, 8.4, SportCategory.running, blue), (7, 62.3, .cycling, bike)] {
+            let a = ActivityRecord(source: .healthKit, sourceID: "design-\(Int(km))", sportType: sport.defaultSportType,
+                                   startAt: at(day: day), endAt: at(day: day).addingTimeInterval(2_760),
+                                   distanceMeters: km * 1_000, durationSeconds: 2_760, sourceName: "Uhr")
+            d.activities.append(a)
+            d.pendings.append(PendingAssignment(activityID: a.id, state: .unresolved, candidateGearIDs: [shoe.id],
+                                                reason: .multipleCandidates, confidence: .none, createdAt: at(day: day)))
+        }
+        d.maintenanceEvents = [MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3))]
+        d.maintenanceRules = [
+            MaintenanceRule(gearID: chain.id, kind: .lubricated, metric: .distance, intervalValue: 300_000, warningLeadValue: 50_000),
+            MaintenanceRule(gearID: blue.id, kind: .inspected, metric: .distance, intervalValue: 700_000, warningLeadValue: 100_000),
+            MaintenanceRule(gearID: tire.id, kind: .inspected, metric: .distance, intervalValue: 3_500_000, warningLeadValue: 500_000),
+            MaintenanceRule(gearID: trail.id, kind: .inspected, metric: .distance, intervalValue: 600_000, warningLeadValue: 100_000),
+            MaintenanceRule(gearID: cassette.id, kind: .inspected, metric: .distance, intervalValue: 9_000_000, warningLeadValue: 500_000),
+        ]
+        return d
     }
 
     /// Bestand in der Größe der TestFlight-Rückmeldung (Karte 91BB6798), alles erfunden: 1503 Fahrten und Läufe,

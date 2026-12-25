@@ -18,10 +18,12 @@ struct AssignmentSettingsSection: View {
             }
             .accessibilityIdentifier("presetsLink")
         } header: {
-            Text("Zuordnung")
+            SectionTitle("Zuordnung")
         } footer: {
             Text("Regeln und Sets ordnen neue Aktivitäten zu. Frühere Zuordnungen ändern sie nie.")
+                .foregroundStyle(Theme.muted)
         }
+        .panelRows()
     }
 }
 
@@ -54,7 +56,9 @@ struct RulesView: View {
                     Label("Keine Regeln", systemImage: "list.bullet.rectangle")
                 } description: {
                     Text("Wähle beim Bestätigen „Für ähnliche Aktivitäten merken“, dann erscheint hier eine Regel.")
+                        .foregroundStyle(Theme.muted)
                 }
+                .background(Theme.background.ignoresSafeArea())
             } else {
                 List {
                     Section {
@@ -67,7 +71,7 @@ struct RulesView: View {
                                     Text(names(rule.gearIDs)).font(.footnote)
                                     let kind = AssignmentRuleKind(rawValue: rule.kindRaw) == .remembered ? "Gemerkt" : "Festgelegt"
                                     Text("\(kind) · \(AssignmentTexts.conditions(RuleConditions.decoded(rule.conditionsData)))")
-                                        .font(.footnote).foregroundStyle(.secondary)
+                                        .font(.footnote).foregroundStyle(Theme.muted)
                                 }
                                 .frame(minHeight: 48, alignment: .leading)
                             }
@@ -78,8 +82,11 @@ struct RulesView: View {
                         }
                     } footer: {
                         Text("Regeln gelten nur für neue Aktivitäten. Frühere Zuordnungen bleiben, wie sie sind.")
+                            .foregroundStyle(Theme.muted)
                     }
+                    .panelRows()
                 }
+                .paperList()
             }
         }
         .navigationTitle("Regeln")
@@ -107,14 +114,15 @@ struct PresetsView: View {
         List {
             if presets.isEmpty {
                 Section {
-                    Text("Ein Set bündelt Teile, die du oft zusammen nutzt, etwa Rad, Helm und Schuhe.").foregroundStyle(.secondary)
+                    Text("Ein Set bündelt Teile, die du oft zusammen nutzt, etwa Rad, Helm und Schuhe.").foregroundStyle(Theme.muted)
                 }
+                .panelRows()
             } else {
-                Section("Sets") {
+                Section {
                     ForEach(presets, id: \.id) { p in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(p.name).font(.body.weight(.semibold))
-                            Text(names(p.memberGearIDs)).font(.footnote).foregroundStyle(.secondary)
+                            Text(names(p.memberGearIDs)).font(.footnote).foregroundStyle(Theme.muted)
                         }
                         .frame(minHeight: 48, alignment: .leading)
                         .accessibilityElement(children: .combine)
@@ -123,7 +131,10 @@ struct PresetsView: View {
                             Button("Löschen", role: .destructive) { Task { await model.run(.removePreset(p.id)) } }
                         }
                     }
+                } header: {
+                    SectionTitle("Sets")
                 }
+                .panelRows()
                 Section {
                     ForEach(profiles.filter { $0.enabled }.sorted { $0.sportTypeRaw < $1.sportTypeRaw }, id: \.id) { profile in
                         let sport = SportType(rawValue: profile.sportTypeRaw)
@@ -138,12 +149,15 @@ struct PresetsView: View {
                         .accessibilityIdentifier("defaultPreset.\(category.rawValue)")
                     }
                 } header: {
-                    Text("Standard-Set je Sportart")
+                    SectionTitle("Standard-Set je Sportart")
                 } footer: {
                     Text("Ein Standard-Set ordnet neue Aktivitäten dieser Sportart ohne Nachfrage zu.")
+                        .foregroundStyle(Theme.muted)
                 }
+                .panelRows()
             }
         }
+        .paperList()
         .navigationTitle("Sets")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -182,6 +196,7 @@ struct AddPresetView: View {
                         ForEach(SportCategory.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
                     }
                 }
+                .panelRows()
                 Section("Ausrüstung im Set") {
                     ForEach(candidates, id: \.id) { g in
                         Toggle(g.name, isOn: Binding(get: { selected.contains(g.id) },
@@ -189,7 +204,9 @@ struct AddPresetView: View {
                             .accessibilityIdentifier("presetMember.\(g.name)")
                     }
                 }
+                .panelRows()
             }
+            .paperList()
             .navigationTitle("Neues Set")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

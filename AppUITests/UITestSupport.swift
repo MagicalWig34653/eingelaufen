@@ -3,10 +3,10 @@ import XCTest
 extension XCTestCase {
     /// `fixture`: fresh (Onboarding), empty (fertig, ohne Daten), basic (5 Ausrüstungsteile, 4 Aktivitäten).
     @MainActor
-    func launch(_ fixture: String, health: String? = nil) -> XCUIApplication {
+    func launch(_ fixture: String, health: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture,
-                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + extra
         // Fake-Trainingsquelle (Debug): workouts, empty, locked, error, later, slow, slow-error, unavailable.
         // Ohne Angabe liefert sie nichts.
         if let health { app.launchArguments += ["-UITestHealth", health] }
@@ -116,6 +116,14 @@ extension XCUIApplication {
         start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
+    /// The actions of the detail page sit in the "Mehr" menu of its navigation bar.
+    func openMore() { buttons["detailMore"].firstMatch.tapWhenReady() }
+
+    func tapMore(_ id: String) {
+        openMore()
+        buttons[id].firstMatch.tapWhenReady()
+    }
+
     func tapRevealed(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(reveal(element), "Element fehlt: \(element)", file: file, line: line)
         element.tap()
@@ -178,10 +186,12 @@ extension XCTestCase {
         XCTFail("Sichern-Dialog schließt nicht")
     }
 
-    /// Öffnen-Dialog von `fileImporter`: die zuletzt gesicherte Backup-Datei wählen.
+    /// Open dialog of `fileImporter`: picks the newest backup file. Earlier tests leave their backups in the
+    /// simulator's Files app; the file name carries the time, so the highest label is the one just saved.
     @MainActor
     func openFromFilesPicker(_ app: XCUIApplication) {
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup")).firstMatch
+        let files = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup"))
+        let file = files.firstMatch
         if !file.waitForExistence(timeout: 10) {
             let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Durchsuchen", "Browse"])).firstMatch
             if browse.exists { browse.tap() }
@@ -189,7 +199,7 @@ extension XCTestCase {
             if onDevice.waitForExistence(timeout: 5) { onDevice.tap() }
         }
         XCTAssertTrue(file.waitForExistence(timeout: 10), "Backup-Datei im Öffnen-Dialog fehlt")
-        file.tap()
+        files.allElementsBoundByIndex.max { $0.label < $1.label }?.tap()
         let open = app.buttons.matching(NSPredicate(format: "label IN %@", ["Öffnen", "Open"])).firstMatch
         if open.waitForExistence(timeout: 2) { open.tap() }
     }

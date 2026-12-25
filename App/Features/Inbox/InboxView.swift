@@ -2,22 +2,26 @@ import GearCore
 import SwiftData
 import SwiftUI
 
-/// Zuordnungs-Posteingang (SPEC S05): offene Aktivitäten, je passendem Teil ein Knopf (der Vorschlag hervorgehoben),
-/// „Ändern“/„Mehrere wählen“ (mehrere Teile in einem Dialog), „Nicht zuordnen“ als gültige Entscheidung.
+/// Assignment inbox (SPEC S05): per open activity one choice card for each fitting gear (the proposal outlined),
+/// "Ändern"/"Mehrere wählen" (several items in one dialog) and "Nicht zuordnen" as a valid decision.
 struct InboxView: View {
     @Query private var pendings: [PendingEntity]
     @Query private var activities: [ActivityEntity]
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @Query private var statusChanges: [GearStatusChangeEntity]
     @Query private var installations: [InstallationEntity]
+    @Query private var rules: [MaintenanceRuleEntity]
+    @Query private var events: [MaintenanceEventEntity]
+    @Environment(\.modelContext) private var store
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @State private var editing: InboxEntry?
-    /// So viele Karten stehen in der Liste; beim Scrollen ans Ende kommen weitere dazu. Hunderte auf einmal hielten
-    /// den Bildschirm beim Öffnen und nach jedem Tipp auf (Karte 91BB6798).
+    /// So many entries are in the list; scrolling to the end adds more. Hundreds at once stalled the screen on
+    /// opening and after every tap (card 91BB6798).
     @State private var limit = Self.page
     private static let page = 20
-
-    private func name(_ id: UUID) -> String? { gear.first { $0.id == id }?.name }
+    /// Lanes follow after the first frame: opening the inbox must not wait for the ledger.
+    @State private var standings: [UUID: LimitStanding] = [:]
 
     private func loadMore() {
         #if DEBUG
@@ -29,36 +33,42 @@ struct InboxView: View {
     var body: some View {
         let rows = InboxEntries.rows(pendings: pendings, activities: activities)
         let shown = rows.prefix(limit).map(InboxEntries.entry)
-        // Einmal je Aufbau, nicht je Karte.
+        // Once per build, not per entry.
         let context = AssignmentContext(gear: gear.map(\.value), statusChanges: statusChanges.map(\.value),
                                         installations: installations.map(\.value))
-        Group {
+        let offers = shown.map { ($0, InboxQuery.choices(for: $0, in: context)) }
+        let pictures = pictures(for: offers)
+        let lanes = LaneKey(gear: Set(pictures.keys), pendings: pendings.count, rules: rules.count, events: events.count)
+        // A List, not a scroll view: rows are recycled and only the visible ones are built.
+        List {
             if rows.isEmpty {
-                ContentUnavailableView {
-                    Label("Alles zugeordnet", systemImage: "checkmark.circle")
-                } description: {
-                    Text("Neue Aktivitäten, bei denen die Ausrüstung nicht eindeutig ist, erscheinen hier.")
-                }
-                .accessibilityIdentifier("inboxEmpty")
+                empty.inboxRow()
             } else {
-                List {
-                    ForEach(shown) { entry in
-                        InboxCard(entry: entry, choices: InboxQuery.choices(for: entry, in: context), gearName: name,
-                                  onChange: { editing = entry })
-                    }
-                    if rows.count > shown.count {
-                        Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
-                            .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
-                            .accessibilityIdentifier("inboxMore")
-                            .onAppear { loadMore() }
-                            // Neu je Stufe: bleibt die Zeile sichtbar, lädt sie die nächste.
-                            .id(limit)
-                    }
+                ScreenHeadline(text: "Womit warst du unterwegs?").inboxRow(top: 0, bottom: 0)
+                ForEach(offers, id: \.0.id) { entry, choices in
+                    InboxEntryView(entry: entry, choices: choices, pictures: pictures, standings: standings, onChange: { editing = entry })
+                        // In a list row long lines were cut off at the largest text sizes; ask for the full height.
+                        .fixedSize(horizontal: false, vertical: true)
+                        .inboxRow()
                 }
-                .accessibilityIdentifier("inboxList")
+                if rows.count > shown.count {
+                    Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
+                        .font(.footnote).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, minHeight: 44)
+                        .accessibilityIdentifier("inboxMore")
+                        .onAppear { loadMore() }
+                        // New per step: while the row stays visible it loads the next one.
+                        .id(limit)
+                        .inboxRow()
+                }
             }
         }
+        .listStyle(.plain)
+        .paperList()
+        .accessibilityIdentifier("inboxList")
+        .foregroundStyle(Theme.text)
+        .task(id: lanes) { standings = standings(of: lanes.gear) }
         .navigationTitle("Zuordnung")
+        .headlineInContent()
         .sheet(item: $editing) { entry in
             let activity = activities.first { $0.id == entry.activity.id }
             if let activity {
@@ -69,97 +79,209 @@ struct InboxView: View {
             }
         }
     }
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                ScreenHeadline(text: "Alles zugeordnet")
+                Text("Neue Aktivitäten, bei denen die Ausrüstung nicht eindeutig ist, erscheinen hier.")
+                    .foregroundStyle(Theme.muted)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("inboxEmpty")
+            Button("Zur Übersicht") { dismiss() }.buttonStyle(PillButtonStyle())
+        }
+    }
+
+    /// Name and picture of every gear offered on the shown entries, derived once.
+    private func pictures(for offers: [(InboxEntry, [GearItem])]) -> [UUID: ChoicePicture] {
+        var ids = Set<UUID>()
+        for (entry, choices) in offers {
+            ids.formUnion(choices.map(\.id))
+            ids.formUnion(entry.pending.proposedGearIDs)
+        }
+        let found = gear.filter { ids.contains($0.id) }.map { item in
+            let category = SportCategory(rawValue: item.categoryRaw) ?? .other
+            return (item.id, ChoicePicture(
+                name: item.name, category: category,
+                relief: ReliefKind.matching(name: item.name, category: category,
+                                            subtype: item.subtypeRaw.flatMap(SportSubtype.init(rawValue:)),
+                                            isComponent: false)))
+        }
+        return Dictionary(found, uniquingKeysWith: { a, _ in a })
+    }
+
+    /// The lane of each offered gear: its own limit or the most urgent one of a mounted part.
+    private func standings(of ids: Set<UUID>) -> [UUID: LimitStanding] {
+        let mounted = installations.filter { $0.endedAt == nil && ids.contains($0.parentGearID) }
+        let parts = Dictionary(grouping: mounted, by: \.parentGearID).mapValues { $0.map(\.childGearID) }
+        let involved = ids.union(mounted.map(\.childGearID))
+        let limited = Array(involved.intersection(rules.map(\.gearID) + events.map(\.gearID)))
+        guard !limited.isEmpty,
+              let ledger = try? store.fetch(FetchDescriptor<LedgerEntryEntity>(predicate: #Predicate { limited.contains($0.gearID) }))
+        else { return [:] }
+        let reports = MaintenanceReports.build(gear: gear.filter { involved.contains($0.id) }, rules: rules, events: events,
+                                               ledger: ledger, installations: installations, now: Date())
+        let found = ids.compactMap { id in
+            LimitBoard.standing(of: id, parts: parts[id] ?? [], in: reports).map { (id, $0) }
+        }
+        return Dictionary(found, uniquingKeysWith: { a, _ in a })
+    }
 }
 
-private struct InboxCard: View {
+private struct LaneKey: Hashable {
+    var gear: Set<UUID>
+    var pendings: Int
+    var rules: Int
+    var events: Int
+}
+
+private struct ChoicePicture {
+    var name: String
+    var category: SportCategory
+    var relief: ReliefKind?
+}
+
+private extension View {
+    /// Entries sit directly on the paper, 30 points apart.
+    func inboxRow(top: CGFloat = 15, bottom: CGFloat = 15) -> some View {
+        timelineRows().listRowInsets(EdgeInsets(top: top, leading: 16, bottom: bottom, trailing: 16))
+    }
+}
+
+private struct InboxEntryView: View {
     let entry: InboxEntry
     let choices: [GearItem]
-    let gearName: (UUID) -> String?
+    let pictures: [UUID: ChoicePicture]
+    let standings: [UUID: LimitStanding]
     let onChange: () -> Void
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var remember = false
 
     private var pending: PendingAssignment { entry.pending }
     private var activity: ActivityRecord { entry.activity }
     private var category: SportCategory { SportCatalog.category(for: activity.sportType) }
     private var hasProposal: Bool { !pending.proposedGearIDs.isEmpty && (pending.state == .suggested || pending.state == .ignored) }
-    private var proposal: String { pending.proposedGearIDs.compactMap(gearName).joined(separator: ", ") }
-    /// Ein Vorschlag aus genau einem Teil steht nur einmal da, nämlich hervorgehoben.
+    private var proposal: String { pending.proposedGearIDs.compactMap { pictures[$0]?.name }.joined(separator: ", ") }
+    /// A proposal of exactly one item is listed only once, as the outlined card.
     private var others: [GearItem] {
         guard hasProposal, pending.proposedGearIDs.count == 1 else { return choices }
         return choices.filter { $0.id != pending.proposedGearIDs[0] }
     }
 
     var body: some View {
-        Section {
-            HStack(spacing: 12) {
-                SymbolBadge(systemName: DisplayNames.symbol(for: category))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(DisplayNames.name(for: category)).font(.body.weight(.semibold))
-                    Text(activity.startAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
-                    Text("\(DisplayNames.durationText(activity.durationSeconds)) · \(DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData))")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .frame(minHeight: 48)
-            .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 9) {
+            summary.padding(.bottom, 5)
 
             if hasProposal {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("Vorschlag", systemImage: "lightbulb").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                    Text(InboxTexts.reason(pending.reason)).font(.footnote).foregroundStyle(.secondary)
+                Button { confirm() } label: {
+                    card(pending.proposedGearIDs.first, name: proposal,
+                         badge: pending.reason == .history ? "Wie zuletzt" : "Vorschlag", outlined: true)
                 }
-            } else {
-                Text(InboxTexts.reason(pending.reason)).font(.footnote).foregroundStyle(.secondary)
+                .buttonStyle(.plain)
+                .accessibilityLabel(spoken("Vorschlag bestätigen: \(proposal)", pending.proposedGearIDs.first))
+                .accessibilityIdentifier("inboxConfirm")
+            }
+            ForEach(others) { item in
+                Button { choose(item.id) } label: { card(item.id, name: item.name, badge: nil, outlined: false) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(spoken("Zuordnen: \(item.name)", item.id))
+                    .accessibilityIdentifier("inboxGear.\(item.name)")
             }
 
-            // Ein Tipp ordnet zu (Karte 6B8506DE).
             if hasProposal || !others.isEmpty {
-                VStack(spacing: 8) {
-                    if hasProposal {
-                        Button { confirm() } label: {
-                            // Kein `Label`: in der Liste rückt es das Symbol in die Randspalte und färbt es wie den Grund.
-                            HStack(spacing: 8) {
-                                Image(systemName: "checkmark")
-                                Text(proposal).fontWeight(.semibold)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 36)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityLabel("Vorschlag bestätigen: \(proposal)")
-                        .accessibilityIdentifier("inboxConfirm")
-                    }
-                    ForEach(others) { item in
-                        Button { choose(item.id) } label: {
-                            Text(item.name).frame(maxWidth: .infinity, minHeight: 36)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel("Zuordnen: \(item.name)")
-                        .accessibilityIdentifier("inboxGear.\(item.name)")
+                Toggle(isOn: $remember) { Text("Für ähnliche Aktivitäten merken").font(.body.weight(.semibold)) }
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("inboxRemember")
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 11)
+                    .panelCard()
+                    .padding(.top, 5)
+            }
+            buttons.padding(.top, 5)
+        }
+    }
+
+    private var summary: some View {
+        let distance = activity.distanceMeters.map { DisplayNames.lengthText($0) }
+        let duration = DisplayNames.durationText(activity.durationSeconds)
+        return VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    BigValue(text: distance ?? duration).fixedSize()
+                    Spacer(minLength: 14)
+                    if distance != nil { Text(duration).foregroundStyle(Theme.muted).fixedSize() }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    BigValue(text: distance ?? duration)
+                    if distance != nil { Text(duration).foregroundStyle(Theme.muted) }
+                }
+            }
+            Text("\(DisplayNames.name(for: category)), \(activity.startAt.formatted(date: .abbreviated, time: .shortened))")
+                .foregroundStyle(Theme.muted)
+            if distance == nil {
+                Text("Ohne gemessene Distanz").font(.footnote).foregroundStyle(Theme.muted)
+            }
+            Text(InboxTexts.reason(pending.reason)).font(.footnote).foregroundStyle(Theme.muted)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func card(_ id: UUID?, name: String, badge: LocalizedStringKey?, outlined: Bool) -> some View {
+        let picture = id.flatMap { pictures[$0] }
+        let standing = id.flatMap { standings[$0] }
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Group {
+                // Without a limit the relief has no tread (a dark square for a tyre): the sport symbol reads better.
+                if let kind = picture?.relief, let standing {
+                    ReliefThumbnail(kind: kind, ratio: standing.ratio)
+                } else {
+                    SymbolBadge(systemName: DisplayNames.symbol(forGear: name, category: picture?.category ?? category))
+                }
+            }
+            .frame(width: 66, height: 62)
+            VStack(alignment: .leading, spacing: 2) {
+                if let badge { Text(badge).font(.footnote).foregroundStyle(Theme.muted) }
+                Text(name).font(.body.weight(.semibold))
+                if let standing {
+                    TrackLane(ratio: standing.ratio, state: standing.state)
+                    if standing.state >= .dueSoon {
+                        Text(LimitTexts.status(standing)).font(.footnote.weight(.semibold)).foregroundStyle(Theme.errorText)
                     }
                 }
-                Toggle("Für ähnliche Aktivitäten merken", isOn: $remember).accessibilityIdentifier("inboxRemember")
-                HStack(spacing: 12) { changeButton.buttonStyle(.bordered); dismissButton }
-            } else {
-                // Ohne Knöpfe steht die Hauptaktion untereinander: der längere Text bricht sonst in der Zeile um.
-                VStack(spacing: 12) { changeButton.buttonStyle(.borderedProminent); dismissButton }
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 10)
+        .panelCard(radius: 26)
+        .overlay {
+            if outlined { RoundedRectangle(cornerRadius: 26).strokeBorder(Theme.accent, lineWidth: 2.5) }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 26))
     }
 
-    private var dismissButton: some View {
-        Button { dismissEntry() } label: {
-            Text("Nicht zuordnen").frame(maxWidth: .infinity, minHeight: 36)
-        }
-        .buttonStyle(.bordered)
-        .accessibilityIdentifier("inboxDismiss")
+    /// The lane is decoration for VoiceOver, so the card label says the status too.
+    private func spoken(_ action: String.LocalizationValue, _ id: UUID?) -> String {
+        let text = String(localized: action)
+        guard let standing = id.flatMap({ standings[$0] }) else { return text }
+        return "\(text), \(LimitTexts.status(standing))"
     }
 
-    private var changeButton: some View {
-        Button(action: onChange) {
-            Text(changeTitle).frame(maxWidth: .infinity, minHeight: 36)
+    private var buttons: some View {
+        VStack(spacing: 9) {
+            Button(changeTitle, action: onChange)
+                .buttonStyle(PillButtonStyle(filled: !hasProposal && others.isEmpty))
+                .accessibilityIdentifier("inboxChange")
+            Button("Nicht zuordnen") { dismissEntry() }
+                .buttonStyle(PillButtonStyle(filled: false))
+                .accessibilityIdentifier("inboxDismiss")
         }
-        .accessibilityIdentifier("inboxChange")
     }
 
     private var changeTitle: LocalizedStringKey {

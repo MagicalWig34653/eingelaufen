@@ -61,6 +61,7 @@ enum CostText {
 struct CostView: View {
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @State private var filter = CostFilter()
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Nur Sportarten, zu denen es Ausrüstung gibt (plus die gerade gewählte).
     private var categories: [SportCategory] {
@@ -72,18 +73,20 @@ struct CostView: View {
     var body: some View {
         List {
             Section {
-                Picker("Sportart", selection: $filter.category) {
+                choice("Sportart", value: filter.category.map(DisplayNames.name(for:)) ?? String(localized: "Alle Sportarten"),
+                       selection: $filter.category) {
                     Text("Alle Sportarten").tag(SportCategory?.none)
                     ForEach(categories, id: \.self) { Text(DisplayNames.name(for: $0)).tag(Optional($0)) }
                 }
                 .accessibilityIdentifier("costSport")
-                Picker("Zeitraum", selection: $filter.period) {
+                choice("Zeitraum", value: DisplayNames.name(for: filter.period), selection: $filter.period) {
                     ForEach(HistoryPeriod.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
                 }
                 .accessibilityIdentifier("costPeriod")
             } footer: {
                 if filter.period != .all {
                     Text("Wartungskosten zählen nach dem Datum der Wartung. Ein Kaufpreis zählt nur mit Kaufdatum im Zeitraum.")
+                        .foregroundStyle(Theme.muted)
                 }
             }
             CostSections(filter: $filter)
@@ -91,6 +94,29 @@ struct CostView: View {
         .accessibilityIdentifier("costsList")
         .navigationTitle("Kosten")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Like a menu picker, but with a readable value and below the name at the largest text sizes, never cut off.
+    private func choice<Value: Hashable>(_ title: LocalizedStringKey, value: String, selection: Binding<Value>,
+                                         @ViewBuilder options: () -> some View) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return Menu {
+            Picker(title, selection: selection, content: options).pickerStyle(.inline)
+        } label: {
+            layout {
+                Text(title).foregroundStyle(Theme.text)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                HStack(spacing: 4) {
+                    Text(value)
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
+                }
+                .foregroundStyle(Theme.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
     }
 }
 
@@ -130,6 +156,7 @@ private struct CostSections: View {
                 .accessibilityIdentifier("costsTotal")
             } footer: {
                 Text("Kaufpreis plus erfasste Wartungskosten, Teile beim Rad mitgerechnet. Fehlende Beträge sind nicht mitgerechnet.")
+                    .foregroundStyle(Theme.muted)
             }
             Section("Je Ausrüstung") {
                 ForEach(result.rows) { row in
@@ -140,22 +167,23 @@ private struct CostSections: View {
             if result.gearWithoutCost > 0 {
                 Section {
                     Text(result.gearWithoutCost == 1 ? "1 Gegenstand ohne Kosten" : "\(result.gearWithoutCost) Gegenstände ohne Kosten")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                 } footer: {
                     Text("Den Kaufpreis trägst du im Detail der Ausrüstung ein, Wartungskosten bei der Wartung.")
+                        .foregroundStyle(Theme.muted)
                 }
             }
         } else {
             Section {
                 VStack(spacing: 12) {
-                    Image(systemName: "eurosign.circle").font(.largeTitle).foregroundStyle(.secondary)
+                    Image(systemName: "eurosign.circle").font(.largeTitle).foregroundStyle(Theme.muted)
                     Text(filter.isActive ? "Keine Kosten für diesen Filter" : "Noch keine Kosten").font(.headline)
                     Text(filter.isActive ? "Im gewählten Zeitraum oder für diese Sportart gibt es keine erfassten Beträge."
                          : "Trage bei einer Ausrüstung den Kaufpreis ein oder erfasse Kosten bei einer Wartung.")
-                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                     if filter.isActive {
                         Button("Filter zurücksetzen") { filter = CostFilter() }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(PillButtonStyle())
                             .accessibilityIdentifier("costFilterReset")
                     }
                 }
@@ -185,9 +213,9 @@ private struct CostRow: View {
                 Spacer()
                 Text(CostText.money(row.grandTotalMinor)).font(.body.weight(.semibold))
             }
-            if let partOf { Text("Teil von \(partOf)").font(.footnote).foregroundStyle(.secondary) }
-            Text(CostText.summary(row)).font(.footnote).foregroundStyle(.secondary)
-            Text(CostText.perKilometer(row.perKilometer)).font(.footnote).foregroundStyle(.secondary)
+            if let partOf { Text("Teil von \(partOf)").font(.footnote).foregroundStyle(Theme.muted) }
+            Text(CostText.summary(row)).font(.footnote).foregroundStyle(Theme.muted)
+            Text(CostText.perKilometer(row.perKilometer)).font(.footnote).foregroundStyle(Theme.muted)
         }
         .padding(.leading, partOf == nil ? 0 : 16)
         .frame(minHeight: 44, alignment: .leading)

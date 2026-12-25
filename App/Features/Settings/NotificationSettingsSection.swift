@@ -21,6 +21,7 @@ struct NotificationSettingsSection: View {
                 Text("Nur Zuordnung").tag(NotificationLevel.assignmentOnly)
                 Text("Zuordnung und Wartung").tag(NotificationLevel.assignmentAndMaintenance)
             }
+            .wrappingPicker()
             .accessibilityIdentifier("notificationLevel")
 
             if preferences.level != .off {
@@ -36,14 +37,16 @@ struct NotificationSettingsSection: View {
             if let authorization {
                 Label(statusText(authorization), systemImage: authorization == .authorized ? "bell" : "bell.slash")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                     .accessibilityIdentifier("notificationStatus")
             }
         } header: {
-            Text("Mitteilungen")
+            SectionTitle("Mitteilungen")
         } footer: {
             Text("In der Ruhezeit bleibt es still, Hinweise kommen danach. Mehrere offene Zuordnungen kommen als eine Mitteilung, an Wartung wird höchstens alle 7 Tage erinnert.")
+                .foregroundStyle(Theme.muted)
         }
+        .panelRows()
         .task(id: scenePhase) { authorization = await model.notificationAuthorization() }
     }
 

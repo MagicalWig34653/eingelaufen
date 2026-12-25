@@ -30,6 +30,18 @@ final class LiveActivityUITests: XCTestCase {
         springboard.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
 
+    /// iOS asks below the Live Activity, whether the app may (still) show them; the picture should show the activity alone.
+    @MainActor
+    private func allowLiveActivities() -> Bool {
+        // The system's language, not the app's: German on the Mac here, English on GitHub's.
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Immer erlauben", "Allow", "Always Allow"])).firstMatch
+        guard allow.waitForExistence(timeout: 4) else { return false }
+        allow.tap()
+        XCTAssertTrue(waitForDisappearance(of: allow, timeout: 10))
+        Thread.sleep(forTimeInterval: 1) // the card settles; a tap during the animation is lost
+        return true
+    }
+
     /// Mitteilungszentrale von oben herunterziehen.
     @MainActor
     private func openCoverSheet() {
@@ -82,10 +94,13 @@ final class LiveActivityUITests: XCTestCase {
         openCoverSheet()
         let confirm = liveActivityButton("Übernehmen: Canyon Endurace")
         XCTAssertTrue(isInCoverSheet(confirm), "Live Activity mit Vorschlag erscheint")
+        let asked = allowLiveActivities()
         XCTAssertTrue(liveActivityButton("Wählen: Cube Agree").exists, "zweite Taste: Alternative")
         shotScreen("\(tag)-m7-2-waehrend-live-activity")
 
         confirm.tap()
+        // Right after the system question iOS sometimes drops the first tap (seen twice on GitHub's Macs).
+        if asked, !waitForDisappearance(of: confirm, timeout: 8), confirm.exists { confirm.tap() }
         XCTAssertTrue(waitForDisappearance(of: confirm, timeout: 20), "Live Activity verschwindet nach der Auflösung")
         XCTAssertFalse(isInCoverSheet(confirm, swipes: 1), "auch nicht im Verlauf der Mitteilungszentrale")
         shotScreen("\(tag)-m7-3-nachher-mitteilungszentrale")
@@ -95,8 +110,10 @@ final class LiveActivityUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Verlauf"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["inboxLink"].waitForExistence(timeout: 4), "nichts mehr offen")
         app.tabBars.buttons["Verlauf"].tap()
-        XCTAssertTrue(app.buttons.matching(identifier: "activityRow.Canyon Endurace").element(boundBy: 1).waitForExistence(timeout: 8),
-                      "beide Fahrten tragen den Canyon")
+        let rides = app.buttons.matching(identifier: "activityRow.Canyon Endurace")
+        XCTAssertTrue(rides.firstMatch.waitForExistence(timeout: 8))
+        // At the largest text size the list builds only one row at a time; that run is for the pictures.
+        if tag != "xxl" { XCTAssertTrue(rides.element(boundBy: 1).waitForExistence(timeout: 8), "beide Fahrten tragen den Canyon") }
         shotScreen("\(tag)-m7-4-nachher-app")
     }
 
@@ -113,7 +130,7 @@ final class LiveActivityUITests: XCTestCase {
         XCTAssertTrue(isInCoverSheet(confirm), "Live Activity erscheint")
         shotScreen("\(tag)-m7-5-abbruch-1-live-activity")
         // Auf den Kopf der Aktivität tippen, nicht auf eine Taste.
-        let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Ausrüstung zuordnen")).firstMatch
+        let header = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Womit warst du unterwegs?")).firstMatch
         XCTAssertTrue(header.exists)
         header.tap()
         XCTAssertTrue(app.navigationBars["Zuordnung"].waitForExistence(timeout: 15), "Posteingang ist offen")

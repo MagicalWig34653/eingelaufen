@@ -20,6 +20,20 @@ final class HistoryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["filterDone"].waitForNonExistence(timeout: 5))
     }
 
+    /// Sport and event type are chips above the timeline.
+    private func chip(_ app: XCUIApplication, _ id: String) {
+        let chip = app.buttons["historyChip.\(id)"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 8), "chip \(id)")
+        // The row scrolls sideways: drag it until the chip is fully on screen.
+        for _ in 0..<4 where chip.frame.minX < 0 || chip.frame.maxX > app.frame.width {
+            let y = chip.frame.midY, origin = app.coordinate(withNormalizedOffset: .zero)
+            let toLeft = chip.frame.maxX > app.frame.width
+            origin.withOffset(CGVector(dx: app.frame.width * (toLeft ? 0.85 : 0.15), dy: y))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: app.frame.width * (toLeft ? 0.25 : 0.75), dy: y)))
+        }
+        chip.tap()
+    }
+
     private func reset(_ app: XCUIApplication) {
         app.buttons["historyFilterReset"].tapWhenReady()
         XCTAssertTrue(app.buttons["historyFilterReset"].waitForNonExistence(timeout: 5))
@@ -49,12 +63,13 @@ final class HistoryUITests: XCTestCase {
     func testEveryFilterChangesListAndSums() {
         let app = openHistory()
 
-        choose(app, "filterSport", "Laufen")
+        chip(app, "running")
+        XCTAssertTrue(app.buttons["historyChip.running"].isSelected)
         XCTAssertTrue(row(app, "activityRow.Canyon Endurace").waitForNonExistence(timeout: 5), "Radfahrten sind ausgeblendet")
         shows(app, "1 Aktivität · 1 Wartung")
         shows(app, "7,5 km")
         XCTAssertTrue(row(app, "maintenanceRow.cleaned").exists)
-        reset(app)
+        chip(app, "all")
 
         choose(app, "filterGear", "Kette")
         shows(app, "2 Aktivitäten · 1 Wartung · 1 Teilewechsel", "Die Fahrten mit montierter Kette zählen mit")
@@ -63,17 +78,17 @@ final class HistoryUITests: XCTestCase {
         XCTAssertTrue(row(app, "maintenanceRow.lubricated").exists)
         reset(app)
 
-        choose(app, "filterType", "Wartungen")
+        chip(app, "maintenance")
         shows(app, "2 Wartungen")
         XCTAssertTrue(row(app, "activityRow.Canyon Endurace").waitForNonExistence(timeout: 5))
         XCTAssertFalse(app.element(id: "historyDistance").exists, "Ohne Aktivitäten steht keine Distanz da, auch nicht 0")
         XCTAssertFalse(row(app, "maintenanceRow.partReplaced").exists)
 
-        choose(app, "filterType", "Teilewechsel")
+        chip(app, "partChange")
         shows(app, "3 Teilewechsel")
         XCTAssertTrue(row(app, "maintenanceRow.partReplaced").exists)
         XCTAssertTrue(row(app, "maintenanceRow.lubricated").waitForNonExistence(timeout: 5))
-        reset(app)
+        chip(app, "all")
         shows(app, "3 Aktivitäten · 2 Wartungen · 3 Teilewechsel")
     }
 
@@ -116,7 +131,7 @@ final class HistoryUITests: XCTestCase {
         let app = openHistory()
         choose(app, "filterGear", "Laufschuhe Pegasus")
         row(app, "maintenanceRow.cleaned").tapWhenReady()
-        app.tapRevealed(app.buttons["detailDelete"])
+        app.tapMore("detailDelete")
         app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.tapWhenReady()
         XCTAssertTrue(row(app, "activityRow.Canyon Endurace").waitForExistence(timeout: 8),
                       "Der Verlauf zeigt wieder alles statt eines Filters auf Gelöschtes")
