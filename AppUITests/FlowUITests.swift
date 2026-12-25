@@ -88,7 +88,7 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["gear.Laufschuhe Pegasus"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["gear.Alte Laufschuhe"].exists, "Archiviertes ist standardmäßig ausgeblendet")
         app.buttons["gear.Laufschuhe Pegasus"].tap()
-        app.tapRevealed(app.buttons["detailArchive"])
+        app.tapMore("detailArchive")
         app.sheets.firstMatch.buttons["Archivieren"].tapWhenReady()   // Bestätigungsdialog (Aktionsblatt)
         XCTAssertTrue(app.navigationBars["Ausrüstung"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["gear.Laufschuhe Pegasus"].exists)
@@ -122,8 +122,9 @@ final class FlowUITests: XCTestCase {
         app.buttons["keyboardDone"].tapWhenReady()
         app.buttons["activitySave"].tapWhenReady()
         // Verlauf: neue Aktivität mit beiden Ausrüstungsteilen.
-        let entry = app.element(labelContaining: "45 min · 12,5 km")
+        let entry = app.element(labelContaining: "12,5 km")
         XCTAssertTrue(entry.waitForExistence(timeout: 8))
+        XCTAssertTrue(entry.label.contains("45 min"), "Distanz und Dauer in einer Zeile: \(entry.label)")
         // Ausrüstungsdetail: 2 Nutzungen (vorher 2 Fahrten mit dem Rad: 42,3 + ohne Distanz → unvollständig), jetzt 3.
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Canyon Endurace"].tapWhenReady()
@@ -146,7 +147,7 @@ final class FlowUITests: XCTestCase {
         let app = launch("basic")
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Radschuhe"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailRename"])
+        app.tapMore("detailRename")
         let alert = app.alerts["Umbenennen"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         let field = alert.textFields.firstMatch

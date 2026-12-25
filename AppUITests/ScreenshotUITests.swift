@@ -34,8 +34,8 @@ final class ScreenshotUITests: XCTestCase {
             app.buttons["gear.Canyon Endurace"].tap()
             XCTAssertTrue(app.buttons["detailName"].exists || app.staticTexts["detailName"].waitForExistence(timeout: 8))
             shot(app, "\(tag)-6-detail")
-            XCTAssertTrue(app.reveal(app.buttons["detailAddActivity"]))
-            app.buttons["detailAddActivity"].tap()
+            app.openMore()
+            app.buttons["detailAddActivity"].tapWhenReady()
             XCTAssertTrue(app.buttons["activitySave"].waitForExistence(timeout: 8))
             shot(app, "\(tag)-7-aktivitaet-eintragen")
             app.buttons["activityCancel"].tap()
@@ -211,13 +211,13 @@ final class ScreenshotUITests: XCTestCase {
 
         // Nach dem Export lokal umbenennen: die Vorschau zeigt dann einen abweichenden Eintrag.
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
-        app.buttons["gear.Tennisschläger"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailRename"])
+        app.tapRevealed(app.buttons["gear.Tennisschläger"])
+        app.tapMore("detailRename")
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText(" alt")
         app.alerts.buttons["Speichern"].tap()
-        app.tapRevealed(app.buttons["detailDelete"])
+        app.tapMore("detailDelete")
         XCTAssertTrue(app.sheets.firstMatch.buttons["confirmDeleteGear"].firstMatch.waitForExistence(timeout: 5))
         shot(app, "\(tag)-m8-4-ausruestung-loeschen")
         closeDialog()
@@ -311,7 +311,7 @@ final class ScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-m92-3-detail-kosten")
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["gear.Helm"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailPurchasePrice"])
+        app.tapMore("detailPurchasePrice")
         let alert = app.alerts["Kaufpreis"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         shot(app, "\(tag)-m92-4-kaufpreis")

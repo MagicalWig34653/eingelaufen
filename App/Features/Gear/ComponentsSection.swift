@@ -20,13 +20,18 @@ enum ComponentSheet: Identifiable, Hashable {
     }
 }
 
-/// Komponenten eines Gegenstands (SPEC S04, 4.3, 4.4): aktuelle mit Menü (Ersetzen, Umbauen, Ausbauen), frühere bleiben aufrufbar.
+/// Parts of a gear (SPEC S04, 4.3, 4.4): current ones as tiles with their standing, earlier ones stay reachable.
 struct ComponentsSection: View {
     let gearID: UUID
     let isArchived: Bool
     @Binding var sheet: ComponentSheet?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var installations: [InstallationEntity]
+    @Query private var allInstallations: [InstallationEntity]
     @Query private var allGear: [GearEntity]
+    @Query private var rules: [MaintenanceRuleEntity]
+    @Query private var events: [MaintenanceEventEntity]
+    @Query private var ledger: [LedgerEntryEntity]
 
     init(gearID: UUID, isArchived: Bool, sheet: Binding<ComponentSheet?>) {
         self.gearID = gearID
@@ -36,45 +41,97 @@ struct ComponentsSection: View {
     }
 
     private var entries: [ComponentHistoryEntry] { ComponentHistory.entries(parent: gearID, installations: installations.map(\.value)) }
-    private func name(_ id: UUID) -> String { allGear.first { $0.id == id }?.name ?? String(localized: "Unbekannt") }
 
     var body: some View {
         let current = entries.filter(\.isCurrent), previous = entries.filter { !$0.isCurrent }
-        Section("Komponenten") {
+        let byID = Dictionary(allGear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let reports = MaintenanceReports.build(gear: allGear, rules: rules, events: events, ledger: ledger,
+                                               installations: allInstallations, now: Date())
+        let standings = Dictionary(reports.compactMap(\.standing).map { ($0.gearID, $0) }, uniquingKeysWith: { a, _ in a })
+        // Most urgent first; what cannot be judged comes last.
+        let sorted = current.sorted {
+            let a = standings[$0.childID], b = standings[$1.childID]
+            return (a?.state ?? .unknown, a?.ratio ?? -1) > (b?.state ?? .unknown, b?.ratio ?? -1)
+        }
+        VStack(alignment: .leading, spacing: 10) {
+            PageSectionTitle("Teile")
             if current.isEmpty {
-                Text("Noch keine Komponenten. Das ist in Ordnung: alles ist optional.").font(.footnote).foregroundStyle(.secondary)
-            }
-            ForEach(current, id: \.installationID) { entry in
-                let childName = name(entry.childID)
-                NavigationLink(value: GearRoute(id: entry.childID)) {
+                Card {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(childName)
-                        Text("seit \(DisplayNames.day(entry.startedAt))").font(.footnote).foregroundStyle(.secondary)
+                        Text("Noch keine Teile").font(.body.weight(.semibold))
+                        Text("Das ist in Ordnung, alles ist optional.").font(.subheadline).foregroundStyle(Theme.muted)
                     }
-                    .frame(minHeight: 44, alignment: .leading)
+                    .padding(.vertical, 12)
                 }
-                .accessibilityIdentifier("component.\(childName)")
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top),
+                                         count: typeSize.isAccessibilitySize ? 1 : 3), spacing: 8) {
+                    ForEach(sorted, id: \.installationID) { entry in
+                        tile(entry, gear: byID[entry.childID], standing: standings[entry.childID])
+                    }
+                }
             }
-            Button("Komponente hinzufügen", systemImage: "plus.circle") { sheet = .add }
+            Button("Teil hinzufügen") { sheet = .add }
+                .buttonStyle(PillButtonStyle(filled: false))
                 .disabled(isArchived)
                 .accessibilityIdentifier("componentAdd")
-        }
-        if !previous.isEmpty {
-            Section("Frühere Komponenten") {
-                ForEach(previous, id: \.installationID) { entry in
-                    let childName = name(entry.childID)
-                    NavigationLink(value: GearRoute(id: entry.childID)) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(childName)
-                            Text("\(DisplayNames.day(entry.startedAt)) bis \(DisplayNames.day(entry.endedAt ?? entry.startedAt))")
-                                .font(.footnote).foregroundStyle(.secondary)
+            if !previous.isEmpty {
+                PageSectionTitle("Frühere Teile")
+                Card {
+                    ForEach(previous, id: \.installationID) { entry in
+                        let childName = byID[entry.childID]?.name ?? String(localized: "Unbekannt")
+                        if entry.installationID != previous.first?.installationID { Divider() }
+                        NavigationLink(value: GearRoute(id: entry.childID)) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(childName).font(.body.weight(.semibold))
+                                    Text("\(DisplayNames.day(entry.startedAt)) bis \(DisplayNames.day(entry.endedAt ?? entry.startedAt))")
+                                        .font(.footnote).foregroundStyle(Theme.muted)
+                                }
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Theme.muted).accessibilityHidden(true)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 54)
+                            .contentShape(Rectangle())
                         }
-                        .frame(minHeight: 44, alignment: .leading)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("previousComponent.\(childName)")
                     }
-                    .accessibilityIdentifier("previousComponent.\(childName)")
                 }
             }
         }
+    }
+
+    private func tile(_ entry: ComponentHistoryEntry, gear: GearEntity?, standing: LimitStanding?) -> some View {
+        let name = gear?.name ?? String(localized: "Unbekannt")
+        let category = gear.flatMap { SportCategory(rawValue: $0.categoryRaw) } ?? .other
+        let line = LimitTexts.short(standing)
+        let urgent = (standing?.state ?? .unknown) >= .dueSoon
+        let since = String(localized: "seit \(DisplayNames.day(entry.startedAt))")
+        return NavigationLink(value: GearRoute(id: entry.childID)) {
+            VStack(alignment: .leading, spacing: 3) {
+                GearPicture(kind: gear.flatMap { ReliefKind.of($0, isComponent: true) }, category: category,
+                            ratio: standing?.ratio, side: 72)
+                    .frame(maxWidth: .infinity)
+                Text(name).font(.subheadline.weight(.semibold))
+                if let standing { TrackLane(ratio: standing.ratio, state: standing.state, height: 12) }
+                Text(line)
+                    .font(.footnote.weight(urgent ? .semibold : .regular))
+                    .foregroundStyle(urgent ? Theme.errorText : Theme.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 19))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel([name, standing.map(LimitTexts.status) ?? line, since].joined(separator: ", "))
+        .accessibilityIdentifier("component.\(name)")
     }
 }
 

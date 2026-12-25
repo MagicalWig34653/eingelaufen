@@ -13,6 +13,7 @@ final class InboxUITests: XCTestCase {
         XCTAssertTrue(link.label.contains("2"), "zwei offene Aktivitäten: \(link.label)")
         link.tap()
         XCTAssertTrue(app.navigationBars["Zuordnung"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Womit warst du unterwegs?"].waitForExistence(timeout: 8), "headline of the design")
     }
 
     @MainActor

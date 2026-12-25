@@ -10,6 +10,14 @@
 - **E-01 (23.11.):** Name **Eingelaufen**, Bundle-ID `de.linolaske.eingelaufen` (Frage 3555E3BC). Recherche: `docs/NAMENSRECHERCHE.md`.
 - **E-03 (23.11., Frage BDCE15A9):** „Namen ändern und dann veröffentlichen“. Lesart des Brains: Repo in `eingelaufen` umbenennen, öffentlich, AGPL-3.0-or-later. Reihenfolge und Stand siehe PLAN.md E-03 und Abschnitt „Veröffentlichung“ unten.
 
+## Neues Design (seit 23.12.2026, Karte BCDD7EF9)
+Teil 1 steht: Farben (`App/Design/Theme.swift`), Schrift Anybody (OFL, `App/Resources/Fonts`), Bahn (`Track.swift`), Relief-Bilder (`Relief.swift`), Übersicht, App-Icon „Bahn-E“, Build 7. Rechenlogik `GearCore/Maintenance/LimitBoard.swift`. Vorführbestand `-UITestFixture design`.
+Teil 3 (Karte C5DDFD99): Zuordnung, Verlauf (Filter-Chips, Zeitraum und Ausrüstung im Filterblatt), Einstellungen samt Unterseiten, Aktivität, „Neue Aktivität“ und Live-Aktivität im neuen Design (`App/Design/ScreenStyle.swift`). Bilder `docs/screenshots/design3/` (`scripts/screenshots_design3.sh`). Offen: Ausrüstung/Detail (Karte 056EFDDF), neue Grafiken (Karte CAAF3035); Onboarding, Kosten, Wartungsformular haben noch das alte Aussehen.
+
+## Neues Design 2 (23.12.2026, Karte 056EFDDF): gebaut und auf GitHub geprüft, TestFlight offen
+Ausrüstungsliste, Detail-, Schuh- und Radseite im Bahn-Design, Zweig `brain/new-design-gear-056efddf`. Geprüft auf GitHubs Macs (Stand `20f93dc`): Kern und App-Tests grün, 85 UI-Tests, 77 grün. 3 der 8 roten beim gezielten Nachlauf grün; 5 bleiben rot wie auf `main` in derselben Umgebung (4 Mitteilungstests, `ResponsivenessUITests.testNoHangWithLargeStock`). Bilder hell, dunkel, größte Schrift angesehen. Offen: mit „Design 3“ (Karte C5DDFD99, ebenfalls geändert: `Localizable.xcstrings`, `entscheidungen.md`) zusammenführen und daraus einen TestFlight-Build machen (Build 8 ist dort vergeben); Schuh- und Radzeichnungen aus Karte CAAF3035/92CE56D8 statt Relief.
+**Zusammenführung mit Design 3** (Zweig `brain/design-integration-056efddf`, Stand `6638b11`): auf GitHubs Macs 231 App- und UI-Tests, 226 grün; rot nur 3 `NotificationUITests`, `testNotificationScreens` und `testNoHangWithLargeStock` (auch ohne diese Änderungen rot, Ausnahme beim Brain angefragt). Kern grün. Vor dem Merge nach `main` muss Design 3 abgenommen sein; TestFlight-Build offen.
+
 ## Was steht
 | Bereich | Stand |
 |---|---|

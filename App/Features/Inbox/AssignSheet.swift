@@ -78,6 +78,7 @@ struct AssignSheet: View {
                     } footer: {
                         Text("Ein Set wählt seine Teile aus. Du kannst die Auswahl danach ändern.")
                     }
+                    .panelRows()
                 }
                 gearSection("Passende Ausrüstung", matching)
                 gearSection("Weitere Ausrüstung", others)
@@ -87,8 +88,10 @@ struct AssignSheet: View {
                     } footer: {
                         Text("Legt eine Regel für künftige Aktivitäten an. Frühere Zuordnungen ändern sich nicht.")
                     }
+                    .panelRows()
                 }
             }
+            .paperList()
             .navigationTitle("Ausrüstung")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -122,6 +125,7 @@ struct AssignSheet: View {
                     .accessibilityIdentifier("gearToggle.\(g.name)")
                 }
             }
+            .panelRows()
         }
     }
 
