@@ -96,7 +96,7 @@ import UIKit
         defer { window.isHidden = true }
 
         /// `content`: the read the screen fills itself with after its first layout; both count against the limit.
-        func screen(_ name: String, _ view: some View, content: () throws -> Void = {}) async rethrows {
+        func screen(_ name: String, _ view: some View, content: () throws -> Void = {}) async throws {
             try await Self.measure("Bildschirm \(name)", limit: .milliseconds(500)) {
                 // A fresh context per screen, so no screen profits from rows another one loaded.
                 let host = UIHostingController(rootView: NavigationStack { view }
@@ -115,9 +115,9 @@ import UIKit
         try await screen("Verlauf", HistoryView(showSettings: .constant(false))) {
             _ = try HistoryData.load(ModelContext(container), filter: HistoryFilter())
         }
-        await screen("Ausrüstung", GearListView(showSettings: .constant(false)))
-        await screen("Gegenstand", GearDetailView(gearID: bike.id))
-        await screen("Kosten", CostView())
-        await screen("Posteingang", InboxView())
+        try await screen("Ausrüstung", GearListView(showSettings: .constant(false)))
+        try await screen("Gegenstand", GearDetailView(gearID: bike.id))
+        try await screen("Kosten", CostView())
+        try await screen("Posteingang", InboxView())
     }
 }
