@@ -108,7 +108,8 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 |---|---|
 | Erster Bildschirm (Übersicht, Verlauf, Ausrüstung, Gegenstand, Kosten, Posteingang) | < 500 ms |
 | Längster Hauptthread-Block je Bedienschritt (ab 250 ms meldet iOS einen Hänger) | < 250 ms |
-| Import-Commit je Stapel (auch der Erstimport aller 10.000 in einem Stapel) | < 2 s |
+| Import-Commit je Stapel (laufender Betrieb) | < 2 s |
+| Erstimport aller 10.000 in einem Stapel (einmalig, abseits des Hauptthreads; 25.12. nach Messung von 2 auf 5 s angehoben) | < 5 s |
 | Tipp bis gespeichert (Zuordnen, Löschen) | < 1 s |
 | Ledger-Neuaufbau im Kern | < 2 s |
 

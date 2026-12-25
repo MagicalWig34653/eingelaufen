@@ -5,15 +5,21 @@ import SwiftUI
 /// Zuordnungs-Posteingang (SPEC S05): offene Aktivitäten, je passendem Teil ein Knopf (der Vorschlag hervorgehoben),
 /// „Ändern“/„Mehrere wählen“ (mehrere Teile in einem Dialog), „Nicht zuordnen“ als gültige Entscheidung.
 struct InboxView: View {
-    @Query(filter: PendingEntity.open) private var pendings: [PendingEntity]
+    @State private var entries: [InboxEntry]?
 
-    var body: some View { InboxList(pendings: pendings) }
+    var body: some View {
+        Group {
+            if let entries { InboxList(entries: entries) } else { StockPlaceholder() }
+        }
+        .stockValue($entries, key: 0) { try InboxEntries.load($0) }
+        .navigationTitle("Zuordnung")
+    }
 }
 
-/// Own view so that only the activities of open entries are loaded.
+/// Gets finished values: a `@Query` over hundreds of open entries reloads them on the main thread after every tap (M9.3).
 private struct InboxList: View {
-    let pendings: [PendingEntity]
-    @Query private var activities: [ActivityEntity]
+    let entries: [InboxEntry]
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @Query private var statusChanges: [GearStatusChangeEntity]
     @Query private var installations: [InstallationEntity]
@@ -24,10 +30,8 @@ private struct InboxList: View {
     @State private var limit = Self.page
     private static let page = 20
 
-    init(pendings: [PendingEntity]) {
-        self.pendings = pendings
-        let ids = pendings.map(\.activityID)
-        _activities = Query(filter: #Predicate<ActivityEntity> { ids.contains($0.id) })
+    private func activityRow(_ id: UUID) -> ActivityEntity? {
+        try? modelContext.fetch(FetchDescriptor<ActivityEntity>(predicate: #Predicate { $0.id == id })).first
     }
 
     private func name(_ id: UUID) -> String? { gear.first { $0.id == id }?.name }
@@ -40,13 +44,12 @@ private struct InboxList: View {
     }
 
     var body: some View {
-        let rows = InboxEntries.rows(pendings: pendings, activities: activities)
-        let shown = rows.prefix(limit).map(InboxEntries.entry)
+        let shown = entries.prefix(limit)
         // Einmal je Aufbau, nicht je Karte.
         let context = AssignmentContext(gear: gear.map(\.value), statusChanges: statusChanges.map(\.value),
                                         installations: installations.map(\.value))
         Group {
-            if rows.isEmpty {
+            if entries.isEmpty {
                 ContentUnavailableView {
                     Label("Alles zugeordnet", systemImage: "checkmark.circle")
                 } description: {
@@ -59,8 +62,8 @@ private struct InboxList: View {
                         InboxCard(entry: entry, choices: InboxQuery.choices(for: entry, in: context), gearName: name,
                                   onChange: { editing = entry })
                     }
-                    if rows.count > shown.count {
-                        Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
+                    if entries.count > shown.count {
+                        Text(entries.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(entries.count - shown.count) ältere Aktivitäten")
                             .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
                             .accessibilityIdentifier("inboxMore")
                             .onAppear { loadMore() }
@@ -71,10 +74,8 @@ private struct InboxList: View {
                 .accessibilityIdentifier("inboxList")
             }
         }
-        .navigationTitle("Zuordnung")
         .sheet(item: $editing) { entry in
-            let activity = activities.first { $0.id == entry.activity.id }
-            if let activity {
+            if let activity = activityRow(entry.activity.id) {
                 AssignSheet(activity: activity, initial: Set(entry.pending.proposedGearIDs), showsRemember: true,
                             allowsEmpty: false) { gear, remember in
                     await model.run(.resolvePending(id: entry.pending.id, action: .choose(gear: gear), remember: remember)) != nil

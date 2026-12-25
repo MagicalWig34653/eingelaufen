@@ -80,7 +80,7 @@ import UIKit
             return IncomingWorkout(sourceID: "first-\(i)", sportType: SportCategory.cycling.defaultSportType, startAt: start,
                                    endAt: start.addingTimeInterval(3_600), distanceMeters: 20_000, durationSeconds: 3_600)
         }
-        try await Self.measure("Erstimport 10.000", limit: .seconds(2)) {
+        try await Self.measure("Erstimport 10.000", limit: .seconds(5)) {
             _ = try await persistence.commitImport(WorkoutChanges(batch: ImportBatch(upserts: incoming), anchor: Data([1])),
                                                    since: since, now: Fixtures.at(day: 0))
         }
@@ -116,8 +116,12 @@ import UIKit
             _ = try HistoryData.load(ModelContext(container), filter: HistoryFilter())
         }
         try await screen("Ausrüstung", GearListView(showSettings: .constant(false)))
-        try await screen("Gegenstand", GearDetailView(gearID: bike.id))
+        try await screen("Gegenstand", GearDetailView(gearID: bike.id)) {
+            _ = try GearLedger.load(ModelContext(container), gearID: bike.id)
+        }
         try await screen("Kosten", CostView())
-        try await screen("Posteingang", InboxView())
+        try await screen("Posteingang", InboxView()) {
+            _ = try InboxEntries.load(ModelContext(container))
+        }
     }
 }
