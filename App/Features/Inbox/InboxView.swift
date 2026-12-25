@@ -236,8 +236,9 @@ private struct InboxEntryView: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Group {
-                if let kind = picture?.relief {
-                    ReliefThumbnail(kind: kind, ratio: standing?.ratio)
+                // Without a limit the relief has no tread (a dark square for a tyre): the sport symbol reads better.
+                if let kind = picture?.relief, let standing {
+                    ReliefThumbnail(kind: kind, ratio: standing.ratio)
                 } else {
                     SymbolBadge(systemName: DisplayNames.symbol(for: picture?.category ?? category))
                 }

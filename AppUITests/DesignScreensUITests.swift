@@ -78,5 +78,6 @@ final class DesignScreensUITests: XCTestCase {
                 print("AUDIT \(screen): attempt \(attempt) did not complete | \(error.localizedDescription)")
             }
         }
+        XCTFail("Accessibility audit of \(screen) did not complete, so nothing was checked")
     }
 }
