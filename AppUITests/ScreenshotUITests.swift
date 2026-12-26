@@ -172,20 +172,15 @@ final class ScreenshotUITests: XCTestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
         var found: XCUIElement?
-        // On a fresh simulator the permission dialog shows up late and swallows the Home press. Each further launch is
-        // already allowed and schedules the notification anew, so that it arrives over the Home Screen in both looks.
+        // The banner is pictured over the app, in both looks: expanded over the Home Screen the simulator adds a stray
+        // keyboard. A fresh simulator asks for permission late, so a further launch schedules the notification anew.
         for _ in 1...3 where found == nil {
             app = XCUIApplication()
             app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
                                    "-UITestNotificationDelay", "30", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
             app.launch()
             XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
-            if allow.waitForExistence(timeout: 10) {
-                allow.tap()
-                continue
-            }
-            XCUIDevice.shared.press(.home)
-            XCUIDevice.shared.press(.home) // closes what the Home Screen may still have open, e.g. a stray keyboard
+            if allow.waitForExistence(timeout: 10) { allow.tap() }
             found = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard)
         }
         guard let banner = found else {
