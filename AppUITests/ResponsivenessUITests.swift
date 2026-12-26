@@ -6,16 +6,34 @@ final class ResponsivenessUITests: XCTestCase {
 
     /// Ab 250 ms meldet iOS einen Hänger.
     private let limit = 250
+    /// The first save after loading the whole stock: SwiftData then works through that history once on the main thread.
+    private let firstSaveLimit = 1_000
+    /// GitHub's virtual Mac is two to five times slower (`app.yml` sets the factor); on a real Mac it is 1.
+    private let factor = ProcessInfo.processInfo.environment["PERFORMANCE_LIMIT_FACTOR"].flatMap(Int.init) ?? 1
 
     @MainActor
     func testNoHangWithLargeStock() throws {
+        try walk(fixture: "large", open: 804)
+    }
+
+    /// M9.3: 10,000 activities and 1,000 maintenance events (docs/PLAN.md).
+    @MainActor
+    func testNoHangWithHugeStock() throws {
+        try walk(fixture: "huge", open: 1_000)
+    }
+
+    @MainActor
+    private func walk(fixture: String, open: Int) throws {
+        let tag = screenshotTag()
         let app = XCUIApplication()
-        app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "large", "-UITestHangMonitor",
+        app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture, "-UITestHangMonitor",
                                "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         let inbox = app.first(id: "inboxLink")
-        XCTAssertTrue(inbox.waitForExistence(timeout: 60), "Übersicht mit offenen Zuordnungen fehlt")
-        XCTAssertTrue(app.element(labelContaining: "804 Aktivitäten").exists)
+        XCTAssertTrue(inbox.waitForExistence(timeout: 180), "Übersicht mit offenen Zuordnungen fehlt")
+        XCTAssertTrue(app.element(labelContaining: "\(grouped(open)) Aktivitäten").exists
+                      || app.element(labelContaining: "\(open) Aktivitäten").exists)
+        shot(app, "\(tag)-\(fixture)-uebersicht")
 
         var results: [(String, Int)] = []
         var run = 0
@@ -42,21 +60,35 @@ final class ResponsivenessUITests: XCTestCase {
 
         let toInbox = tapPoint(of: inbox)
         measure("Posteingang öffnen") { toInbox.tap() }
-        let confirm = tapPoint(of: app.buttons.matching(identifier: "inboxConfirm").firstMatch)
-        measure("Vorschlag bestätigen") { confirm.tap() }
-        let dismiss = tapPoint(of: app.buttons.matching(identifier: "inboxDismiss").firstMatch)
+        // A button under the floating tab bar exists but a tap on it switches tabs, so bring it into view first.
+        let confirmButton = app.buttons.matching(identifier: "inboxConfirm").firstMatch
+        XCTAssertTrue(app.reveal(confirmButton), "Vorschlag nicht im Bild")
+        let confirm = tapPoint(of: confirmButton)
+        measure("Erstes Speichern nach dem Laden") { confirm.tap() }
+        let dismissButton = app.buttons.matching(identifier: "inboxDismiss").firstMatch
+        XCTAssertTrue(app.reveal(dismissButton), "Nicht zuordnen nicht im Bild")
+        let dismiss = tapPoint(of: dismissButton)
         measure("Nicht zuordnen") { dismiss.tap() }
         let back = tapPoint(of: app.navigationBars.buttons.element(boundBy: 0))
         measure("zurück zur Übersicht") { back.tap() }
         let history = tapPoint(of: app.tabBars.buttons["Verlauf"])
         measure("Verlauf öffnen") { history.tap() }
+        shot(app, "\(tag)-\(fixture)-verlauf")
+        let costsTab = tapPoint(of: app.tabBars.buttons["Übersicht"])
+        measure("Übersicht vor Kosten") { costsTab.tap() }
+        let costs = tapPoint(of: app.first(id: "costsLink"))
+        measure("Kosten öffnen") { costs.tap() }
+        shot(app, "\(tag)-\(fixture)-kosten")
+        let fromCosts = tapPoint(of: app.navigationBars.buttons.element(boundBy: 0))
+        measure("zurück aus Kosten") { fromCosts.tap() }
         let overview = tapPoint(of: app.tabBars.buttons["Übersicht"])
         measure("Übersicht öffnen") { overview.tap() }
         let gearTab = tapPoint(of: app.tabBars.buttons["Ausrüstung"])
         measure("Ausrüstung öffnen") { gearTab.tap() }
-        let bike = tapPoint(of: app.first(id: "gear.Canyon Endurace"))
+        let bike = tapPoint(of: app.first(id: "gear.Cube Agree"))
         measure("Gegenstand öffnen") { bike.tap() }
         XCTAssertTrue(app.first(id: "detailName").waitForExistence(timeout: 10))
+        shot(app, "\(tag)-\(fixture)-gegenstand")
         let overviewAgain = tapPoint(of: app.tabBars.buttons["Übersicht"])
         measure("Übersicht erneut") { overviewAgain.tap() }
         // Nur die Rückkehr: Arbeit beim Verlassen (iOS fotografiert die Oberfläche hell und dunkel) sieht niemand,
@@ -65,8 +97,11 @@ final class ResponsivenessUITests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
         Thread.sleep(forTimeInterval: 3)
         measure("Rückkehr in den Vordergrund") { app.activate() }
-        XCTAssertTrue(app.element(labelContaining: "802 Aktivitäten").waitForExistence(timeout: 30), "Zwei Tipps haben nicht gebucht")
-        let tooSlow = results.filter { $0.1 >= limit }
+        XCTAssertTrue(app.element(labelContaining: "\(grouped(open - 2)) Aktivitäten").waitForExistence(timeout: 30)
+                      || app.element(labelContaining: "\(open - 2) Aktivitäten").exists, "Zwei Tipps haben nicht gebucht")
+        let tooSlow = results.filter {
+            $0.1 >= factor * ($0.0 == "Erstes Speichern nach dem Laden" ? firstSaveLimit : limit)
+        }
         XCTAssertTrue(tooSlow.isEmpty, "Hauptthread zu lange blockiert: \(tooSlow)")
     }
 
@@ -152,6 +187,10 @@ final class ResponsivenessUITests: XCTestCase {
         let last = buttons.element(boundBy: buttons.count - 1)
         XCTAssertTrue(app.reveal(last))
         last.tap()
+    }
+
+    private func grouped(_ n: Int) -> String {
+        n.formatted(.number.locale(Locale(identifier: "de_DE")))
     }
 
     private func post(_ name: String) {

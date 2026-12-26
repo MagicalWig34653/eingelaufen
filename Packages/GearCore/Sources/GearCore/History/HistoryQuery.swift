@@ -116,7 +116,7 @@ public enum HistoryQuery {
             let entry = HistoryEntry.maintenance(m)
             return fits(entry) ? entry : nil
         }
-        entries.sort { a, b in a.date != b.date ? a.date > b.date : a.id.uuidString < b.id.uuidString }
+        entries.sort { a, b in a.date != b.date ? a.date > b.date : a.id < b.id }
         return HistoryResult(entries: entries, summary: summarize(entries, usage: usage), parts: parts)
     }
 

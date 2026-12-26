@@ -5,8 +5,21 @@ import SwiftUI
 /// Zuordnungs-Posteingang (SPEC S05): offene Aktivitäten, je passendem Teil ein Knopf (der Vorschlag hervorgehoben),
 /// „Ändern“/„Mehrere wählen“ (mehrere Teile in einem Dialog), „Nicht zuordnen“ als gültige Entscheidung.
 struct InboxView: View {
-    @Query private var pendings: [PendingEntity]
-    @Query private var activities: [ActivityEntity]
+    @State private var entries: [InboxEntry]?
+
+    var body: some View {
+        Group {
+            if let entries { InboxList(entries: entries) } else { StockPlaceholder() }
+        }
+        .stockValue($entries, key: 0) { try InboxEntries.load($0) }
+        .navigationTitle("Zuordnung")
+    }
+}
+
+/// Gets finished values: a `@Query` over hundreds of open entries reloads them on the main thread after every tap (M9.3).
+private struct InboxList: View {
+    let entries: [InboxEntry]
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
     @Query private var statusChanges: [GearStatusChangeEntity]
     @Query private var installations: [InstallationEntity]
@@ -16,6 +29,10 @@ struct InboxView: View {
     /// den Bildschirm beim Öffnen und nach jedem Tipp auf (Karte 91BB6798).
     @State private var limit = Self.page
     private static let page = 20
+
+    private func activityRow(_ id: UUID) -> ActivityEntity? {
+        try? modelContext.fetch(FetchDescriptor<ActivityEntity>(predicate: #Predicate { $0.id == id })).first
+    }
 
     private func name(_ id: UUID) -> String? { gear.first { $0.id == id }?.name }
 
@@ -27,13 +44,12 @@ struct InboxView: View {
     }
 
     var body: some View {
-        let rows = InboxEntries.rows(pendings: pendings, activities: activities)
-        let shown = rows.prefix(limit).map(InboxEntries.entry)
+        let shown = entries.prefix(limit)
         // Einmal je Aufbau, nicht je Karte.
         let context = AssignmentContext(gear: gear.map(\.value), statusChanges: statusChanges.map(\.value),
                                         installations: installations.map(\.value))
         Group {
-            if rows.isEmpty {
+            if entries.isEmpty {
                 ContentUnavailableView {
                     Label("Alles zugeordnet", systemImage: "checkmark.circle")
                 } description: {
@@ -46,9 +62,13 @@ struct InboxView: View {
                         InboxCard(entry: entry, choices: InboxQuery.choices(for: entry, in: context), gearName: name,
                                   onChange: { editing = entry })
                     }
-                    if rows.count > shown.count {
-                        Text(rows.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(rows.count - shown.count) ältere Aktivitäten")
+                    if entries.count > shown.count {
+                        HStack(spacing: 8) {
+                            ProgressView().accessibilityHidden(true)
+                            Text(entries.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(entries.count - shown.count) ältere Aktivitäten")
+                        }
                             .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
+                            .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("inboxMore")
                             .onAppear { loadMore() }
                             // Neu je Stufe: bleibt die Zeile sichtbar, lädt sie die nächste.
@@ -58,10 +78,8 @@ struct InboxView: View {
                 .accessibilityIdentifier("inboxList")
             }
         }
-        .navigationTitle("Zuordnung")
         .sheet(item: $editing) { entry in
-            let activity = activities.first { $0.id == entry.activity.id }
-            if let activity {
+            if let activity = activityRow(entry.activity.id) {
                 AssignSheet(activity: activity, initial: Set(entry.pending.proposedGearIDs), showsRemember: true,
                             allowsEmpty: false) { gear, remember in
                     await model.run(.resolvePending(id: entry.pending.id, action: .choose(gear: gear), remember: remember)) != nil
@@ -125,7 +143,7 @@ private struct InboxCard: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 36)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentAction()
                         .accessibilityLabel("Vorschlag bestätigen: \(proposal)")
                         .accessibilityIdentifier("inboxConfirm")
                     }
@@ -142,7 +160,7 @@ private struct InboxCard: View {
                 HStack(spacing: 12) { changeButton.buttonStyle(.bordered); dismissButton }
             } else {
                 // Ohne Knöpfe steht die Hauptaktion untereinander: der längere Text bricht sonst in der Zeile um.
-                VStack(spacing: 12) { changeButton.buttonStyle(.borderedProminent); dismissButton }
+                VStack(spacing: 12) { changeButton.prominentAction(); dismissButton }
             }
         }
     }

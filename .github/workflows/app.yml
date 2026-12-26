@@ -1,12 +1,12 @@
 name: App
 
 # Review pictures: ScreenshotUITests on an iPhone simulator, light and dark, uploaded as artifacts.
-# Also the offline proof (docs/REVIEW.md): app tests, Release binary check, sockets of the running app.
-# Manual: `gh workflow run app.yml`. A pull request runs it only when this file, the check scripts or the picture tests
+# Also the app tests (incl. the M9.3 performance limits), the hang walks and the offline proof (docs/REVIEW.md).
+# Manual: `gh workflow run app.yml`. A pull request runs it when this file, the app, its tests or the check scripts
 # change.
 on:
   pull_request:
-    paths: ['.github/workflows/app.yml', 'AppUITests/ScreenshotUITests.swift', 'AppUITests/UITestSupport.swift', 'scripts/check_offline.sh', 'scripts/watch_sockets.sh']
+    paths: ['.github/workflows/app.yml', 'App/**', 'AppTests/**', 'AppUITests/**', 'scripts/check_offline.sh', 'scripts/watch_sockets.sh']
   workflow_dispatch:
 
 permissions:
@@ -18,6 +18,8 @@ concurrency:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app
+  # The virtual runner is two to five times slower than a real Mac: here the M9.3 limits only catch regressions.
+  TEST_RUNNER_PERFORMANCE_LIMIT_FACTOR: '4'
 
 jobs:
   pictures:
@@ -57,6 +59,13 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
             -retry-tests-on-failure -test-iterations 2 \
             -only-testing:EingelaufenTests CODE_SIGNING_ALLOWED=NO || status=1
+          # Hang walks over the large stocks (cards 91BB6798, 078C6909).
+          mkdir -p "$RUNNER_TEMP/shots/walk"
+          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots/walk" TEST_RUNNER_SCREENSHOT_TAG=light \
+            xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen -destination "id=$device" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2 \
+            -only-testing:EingelaufenUITests/ResponsivenessUITests CODE_SIGNING_ALLOWED=NO || status=1
           scripts/watch_sockets.sh "$RUNNER_TEMP/offline/sockets.txt" & watcher=$!
           for look in light dark; do
             mkdir -p "$RUNNER_TEMP/shots/$look"
@@ -68,7 +77,8 @@ jobs:
               xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen -destination "id=$device" \
               -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
               -retry-tests-on-failure -test-iterations 2 \
-              -only-testing:EingelaufenUITests/ScreenshotUITests CODE_SIGNING_ALLOWED=NO || status=1
+              -only-testing:EingelaufenUITests/ScreenshotUITests -only-testing:EingelaufenUITests/LargeStockScreenshotUITests \
+              CODE_SIGNING_ALLOWED=NO || status=1
           done
           kill $watcher
           # Fails without samples of the running app (nothing proven) or with any internet socket.

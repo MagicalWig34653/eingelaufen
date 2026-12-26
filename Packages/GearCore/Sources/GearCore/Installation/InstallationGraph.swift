@@ -74,7 +74,7 @@ public struct InstallationGraph: Sendable {
 
     public func children(of parent: UUID, at t: Date) -> [UUID] {
         let ids = Set((byParent[parent] ?? []).filter { $0.isActive(at: t) }.map(\.childGearID))
-        return ids.sorted { $0.uuidString < $1.uuidString }
+        return ids.sorted()
     }
 
     /// Weg vom Teil nach oben zum Zeitpunkt `t`: direktes Elternteil zuerst, oberste Ausrüstung zuletzt, ohne `child`.
@@ -101,7 +101,7 @@ public struct InstallationGraph: Sendable {
                 queue.append(child)
             }
         }
-        return result.sorted { $0.uuidString < $1.uuidString }
+        return result.sorted()
     }
 
     /// Die offene (nicht beendete) Montage einer Komponente.
@@ -188,6 +188,6 @@ public struct InstallationGraph: Sendable {
         for v in adjacency.keys.sorted(by: { $0.uuidString < $1.uuidString }) where indices[v] == nil {
             connect(v)
         }
-        return result.sorted { $0.uuidString < $1.uuidString }
+        return result.sorted()
     }
 }

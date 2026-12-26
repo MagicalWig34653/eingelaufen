@@ -579,9 +579,19 @@ actor PersistenceActor {
     }
 
     private func deleteActivity(_ id: UUID, now: Date) throws -> CommandOutcome {
+        let before = try dataset()
         let next: GearDataset
-        do { next = try DataDeletion.deleteActivity(id, in: try dataset(), now: now) } catch is DeletionError { throw PersistenceError.activityNotFound }
-        try replaceTruth(with: next, now: now)
+        do { next = try DataDeletion.deleteActivity(id, in: before, now: now) } catch is DeletionError { throw PersistenceError.activityNotFound }
+        // Only what changed: rewriting the whole stock took seconds with 10,000 activities (M9.3).
+        try persist(next.activities, was: before.activities, id: \ActivityEntity.id,
+                    insert: ActivityEntity.init, update: { $0.update(from: $1) })
+        try persist(next.segments, was: before.segments, id: \ActivitySegmentEntity.id,
+                    insert: ActivitySegmentEntity.init, update: { $0.update(from: $1) })
+        try persist(next.assignments, was: before.assignments, id: \AssignmentEntity.id,
+                    insert: AssignmentEntity.init, update: { _, _ in })
+        try persist(next.pendings, was: before.pendings, id: \PendingEntity.id,
+                    insert: PendingEntity.init, update: { $0.update(from: $1) })
+        try rebuildLedger(for: [id], now: now)
         try enqueue(.activityChanged, [id], now: now)
         return CommandOutcome(activityID: id)
     }
@@ -723,7 +733,7 @@ extension PersistenceActor: ImportStore {
 
 
 private extension Array where Element: Identifiable, Element.ID == UUID {
-    func sortedByID() -> [Element] { sorted { $0.id.uuidString < $1.id.uuidString } }
+    func sortedByID() -> [Element] { sorted { $0.id < $1.id } }
 }
 
 /// Stellt Outbox-Einträge nach dem Commit zu (ARCHITEKTUR A-04). Mindestens einmal: Handler müssen

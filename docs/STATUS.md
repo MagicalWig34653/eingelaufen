@@ -35,7 +35,21 @@
 | Tests (bis M4) | Kern **260** und App **91** grün; UI **42** grün (27.11.; zuvor Kern 234, App 77, UI 36): voller Lauf 32 grün, die 4 übrigen fielen aus, weil sich eine fremde App („LAB invoice“) auf unserem Simulator in den Vordergrund schob (Aufnahmen), Wiederholung dieser 4 grün. Der rote Komponententausch-Test vom 25.11. ist behoben (Ursache im Testhelfer, rot 088fbc8, grün 3c1dbd2). |
 | Board | Todolino-Unterprojekt `1F2204B9-850F-4A39-8A56-7232BE9C754F`, Repo-Schlüssel `local/sportausruestung` |
 
-**M9.6 (25.12., Karte F695F6A4):** Offline-Nachweis und Review-Unterlagen in `docs/REVIEW.md`; nichts in App Store Connect eingetragen. Flugmodus-Test am iPhone: bestanden (Lino, 25.12.). Offen: Speicher vom iPhone-Backup ausnehmen (entschieden, noch nicht gebaut); Datenschutzerklärung und Einträge in App Store Connect (Lino).
+**M9.6 (25.12., Karte F695F6A4):** Offline-Nachweis und Review-Unterlagen in `docs/REVIEW.md`; nichts in App Store Connect eingetragen. Flugmodus-Test am iPhone: bestanden (Lino, 25.12.). Speicher vom iPhone-Backup ausgenommen (25.12., Karte ADDEC51D, `docs/REVIEW.md` Abschnitt 8; am Gerät mit echtem iCloud-Backup ungeprüft). Offen: Datenschutzerklärung und Einträge in App Store Connect (Lino).
+
+**M9.3 Leistung (26.12., Karte 078C6909):** Bestand „huge“ mit 10.000 Aktivitäten, 1.000 Wartungen und 1.000 offenen Zuordnungen (erfunden, nur Debug). Grenzen in `docs/PLAN.md` (M9). Große Bildschirme lesen abseits des Hauptthreads und zeigen solange „Wird geladen“; ein Lesefehler wird gemeldet („Laden fehlgeschlagen“, „Erneut versuchen“).
+
+| Messung auf Linos Mac (Simulator, Mac stark ausgelastet) | Wert | Grenze |
+|---|---|---|
+| Erstimport 10.000 in einem Stapel | 2,7 s (ein früherer Lauf: 2,4 s) | 5 s |
+| Import 100 neue / ohne Neues | 912 / 452 ms | 2 s |
+| Zuordnen / Aktivität löschen | 589 / 672 ms | 1 s |
+| Bildschirm Übersicht / Verlauf / Ausrüstung | 340 / 384 / 146 ms | 500 ms |
+| Bildschirm Gegenstand / Posteingang / Kosten | 74 / 101 / 144 ms | 500 ms |
+| Längster Hänger je Bedienschritt (ohne erstes Speichern) | 136 ms | 250 ms |
+| Erstes Speichern nach dem Laden (einmalig) | 369 ms | 1 s |
+
+Kern (`GearCore`, lokal 26.12., 374 Tests grün): Ledger neu 97 ms, Erstimport 200 ms, Stapel von 100 39 ms (Grenze 1 s), Verlauf 35 ms. Der Stapel lag vorher bei 760 ms lokal und riss in CI knapp die Grenze (1.042 ms, Lauf 51902889851): Die Gewohnheits-Suche las je neuer Aktivität die ganze Historie und hört jetzt nach den neuesten Treffern auf. Ausgangswerte vor dem Umbau (ausgelasteter Mac): Erstimport 371 s, Stapel 5,3 s, Ledger neu 8,4 s, Verlauf 487 ms. In CI gelten die App-Grenzen mal 4 (virtueller Mac).
 
 ## TestFlight-Rückmeldungen 29.11. (Build 3, 30.11.)
 - **Hänger (Karte 91BB6798, 8fb08fa):** mit erfundenem Bestand in Rückmeldungsgröße (Fixture `large`: 1503 Aktivitäten, 804 offen) reproduziert. Ursachen: (1) Der Schreiber lief auf dem Hauptthread, weil der SwiftData-Executor den Thread des Aufrufers nutzt; `PersistenceActor.apply` ruft ihn jetzt aus einer eigenen Aufgabe. (2) Posteingang und Übersicht wandelten alle Einträge mehrfach in Werte um, die Liste baute 804 Karten, der Verlauf fragte je Zeile ab. UI-Messung Simulator (ms, vorher → nachher): Posteingang öffnen 526 → 141, Bestätigen 402 → 146, Nicht zuordnen 438 → 43, Verlauf 856 → 200, Schreiber auf dem Hauptthread 92 → 0. Tests: `ResponsivenessTests` (Schreiber < 50 ms), `ResponsivenessUITests` (je Schritt < 250 ms). Auf dem Gerät noch nicht nachgemessen.

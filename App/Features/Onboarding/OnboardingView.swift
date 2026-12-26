@@ -110,7 +110,7 @@ struct OnboardingView: View {
             switch step {
             case 0:
                 Button("Weiter") { step = 1 }
-                    .buttonStyle(.borderedProminent).accessibilityIdentifier("onboardingNext")
+                    .prominentAction().accessibilityIdentifier("onboardingNext")
             case 1:
                 Button("Mit Apple Health verbinden") {
                     asking = true
@@ -122,7 +122,7 @@ struct OnboardingView: View {
                         asking = false
                     }
                 }
-                .buttonStyle(.borderedProminent).disabled(asking).accessibilityIdentifier("onboardingHealthConnect")
+                .prominentAction().disabled(asking).accessibilityIdentifier("onboardingHealthConnect")
                 Button("Später") {
                     connectHealth = false
                     step = 2
@@ -131,11 +131,11 @@ struct OnboardingView: View {
             default:
                 if gear.isEmpty {
                     Button("Vorlage wählen") { showAddGear = true }
-                        .buttonStyle(.borderedProminent).accessibilityIdentifier("onboardingChooseTemplate")
+                        .prominentAction().accessibilityIdentifier("onboardingChooseTemplate")
                     Button("Später") { finish() }.accessibilityIdentifier("onboardingFirstGearLater")
                 } else {
                     Button("Fertig") { finish() }
-                        .buttonStyle(.borderedProminent).accessibilityIdentifier("onboardingDone")
+                        .prominentAction().accessibilityIdentifier("onboardingDone")
                 }
             }
         }
