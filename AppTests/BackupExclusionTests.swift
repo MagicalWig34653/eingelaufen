@@ -10,9 +10,10 @@ import Testing
     private let fm = FileManager.default
 
     /// Excluded if the item or one of its parent directories carries the flag (a directory excludes its contents).
+    /// Only up to the app's container: the simulator's folders on the Mac are excluded themselves.
     private func isExcluded(_ file: URL) -> Bool {
         var url = URL(fileURLWithPath: file.path)
-        while url.path.count > 1 {
+        while url.path.count > NSHomeDirectory().count {
             if (try? url.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup == true { return true }
             url = URL(fileURLWithPath: url.deletingLastPathComponent().path)
         }
