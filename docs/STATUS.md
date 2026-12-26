@@ -35,7 +35,7 @@
 | Tests (bis M4) | Kern **260** und App **91** grün; UI **42** grün (27.11.; zuvor Kern 234, App 77, UI 36): voller Lauf 32 grün, die 4 übrigen fielen aus, weil sich eine fremde App („LAB invoice“) auf unserem Simulator in den Vordergrund schob (Aufnahmen), Wiederholung dieser 4 grün. Der rote Komponententausch-Test vom 25.11. ist behoben (Ursache im Testhelfer, rot 088fbc8, grün 3c1dbd2). |
 | Board | Todolino-Unterprojekt `1F2204B9-850F-4A39-8A56-7232BE9C754F`, Repo-Schlüssel `local/sportausruestung` |
 
-**M9.6 (25.12., Karte F695F6A4):** Offline-Nachweis und Review-Unterlagen in `docs/REVIEW.md`; nichts in App Store Connect eingetragen. Flugmodus-Test am iPhone: bestanden (Lino, 25.12.). Offen: Speicher vom iPhone-Backup ausnehmen (entschieden, noch nicht gebaut); Datenschutzerklärung und Einträge in App Store Connect (Lino).
+**M9.6 (25.12., Karte F695F6A4):** Offline-Nachweis und Review-Unterlagen in `docs/REVIEW.md`; nichts in App Store Connect eingetragen. Flugmodus-Test am iPhone: bestanden (Lino, 25.12.). Speicher vom iPhone-Backup ausgenommen (25.12., Karte ADDEC51D, `docs/REVIEW.md` Abschnitt 8; am Gerät mit echtem iCloud-Backup ungeprüft). Offen: Datenschutzerklärung und Einträge in App Store Connect (Lino).
 
 **M9.3 Leistung (26.12., Karte 078C6909):** Bestand „huge“ mit 10.000 Aktivitäten, 1.000 Wartungen und 1.000 offenen Zuordnungen (erfunden, nur Debug). Grenzen in `docs/PLAN.md` (M9). Große Bildschirme lesen abseits des Hauptthreads und zeigen solange „Wird geladen“; ein Lesefehler wird gemeldet („Laden fehlgeschlagen“, „Erneut versuchen“).
 
