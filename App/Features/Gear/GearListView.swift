@@ -34,7 +34,7 @@ struct GearListView: View {
                 } description: {
                     Text("Lege dein erstes Ausrüstungsteil an.")
                 } actions: {
-                    Button("Ausrüstung hinzufügen") { showAddGear = true }.buttonStyle(.borderedProminent)
+                    Button("Ausrüstung hinzufügen") { showAddGear = true }.prominentAction()
                         .accessibilityIdentifier("gearListAdd")
                 }
             } else {
