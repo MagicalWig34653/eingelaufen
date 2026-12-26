@@ -45,6 +45,7 @@ struct GearDetailView: View {
             }
         }
         .stockValue($ledger, key: gearID) { [gearID] in try GearLedger.load($0, gearID: gearID) }
+        .navigationTitle(rows.first?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -124,7 +125,6 @@ struct GearDetailView: View {
                 GearHistorySection(activityIDs: ledger.history)
             }
         }
-        .navigationTitle(gear.name)
         .alert("Umbenennen", isPresented: $showRename) {
             TextField("Name", text: $newName)
             Button("Speichern") { Task { await model.run(.renameGear(id: gearID, name: newName)) } }

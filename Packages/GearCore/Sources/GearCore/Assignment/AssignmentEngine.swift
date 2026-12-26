@@ -52,7 +52,8 @@ public struct AssignmentContext: Sendable {
     public var presets: [GearPreset]
     public var sportProfiles: [SportProfile]
     public var rules: [AssignmentRule]
-    public var history: [ConfirmedAssignment]
+    /// Oldest first; the engine stops reading once it has enough of the newest ones.
+    public private(set) var history: [ConfirmedAssignment]
     /// Nur für tageszeitliche Regeln (Wochentag); Persistenz bleibt UTC (SPEC 10.4).
     public var calendar: Calendar
     public var policy: EnginePolicy
@@ -67,7 +68,8 @@ public struct AssignmentContext: Sendable {
         self.presets = presets
         self.sportProfiles = sportProfiles
         self.rules = rules
-        self.history = history
+        let inOrder = zip(history, history.dropFirst()).allSatisfy { $0.confirmedAt <= $1.confirmedAt }
+        self.history = inOrder ? history : history.sorted { $0.confirmedAt < $1.confirmedAt }
         self.calendar = calendar
         self.policy = policy
     }
@@ -183,14 +185,12 @@ public enum AssignmentEngine {
 
     private static func habitualSet(sport: SportType, candidates: [UUID], _ c: AssignmentContext) -> Set<UUID>? {
         let pool = Set(candidates)
-        // Keep only the newest entries of the window: sorting the whole history per new workout was too slow (M9.3).
+        // Newest first and stop at the window: reading the whole history per new workout was too slow (M9.3).
         var recent: [ConfirmedAssignment] = []
         for entry in c.history.reversed()
         where entry.sportType == sport && !entry.gearIDs.isEmpty && entry.gearIDs.allSatisfy(pool.contains) {
-            let position = recent.firstIndex { entry.confirmedAt > $0.confirmedAt } ?? recent.count
-            guard position < c.policy.historyWindow else { continue }
-            recent.insert(entry, at: position)
-            if recent.count > c.policy.historyWindow { recent.removeLast() }
+            guard recent.count < c.policy.historyWindow else { break }
+            recent.append(entry)
         }
         guard recent.count >= c.policy.minHistory else { return nil }
         let sets = Set(recent.map { Set($0.gearIDs) })

@@ -63,8 +63,12 @@ private struct InboxList: View {
                                   onChange: { editing = entry })
                     }
                     if entries.count > shown.count {
-                        Text(entries.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(entries.count - shown.count) ältere Aktivitäten")
+                        HStack(spacing: 8) {
+                            ProgressView().accessibilityHidden(true)
+                            Text(entries.count - shown.count == 1 ? "Noch 1 ältere Aktivität" : "Noch \(entries.count - shown.count) ältere Aktivitäten")
+                        }
                             .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
+                            .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("inboxMore")
                             .onAppear { loadMore() }
                             // Neu je Stufe: bleibt die Zeile sichtbar, lädt sie die nächste.
@@ -139,7 +143,7 @@ private struct InboxCard: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 36)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentAction()
                         .accessibilityLabel("Vorschlag bestätigen: \(proposal)")
                         .accessibilityIdentifier("inboxConfirm")
                     }
@@ -156,7 +160,7 @@ private struct InboxCard: View {
                 HStack(spacing: 12) { changeButton.buttonStyle(.bordered); dismissButton }
             } else {
                 // Ohne Knöpfe steht die Hauptaktion untereinander: der längere Text bricht sonst in der Zeile um.
-                VStack(spacing: 12) { changeButton.buttonStyle(.borderedProminent); dismissButton }
+                VStack(spacing: 12) { changeButton.prominentAction(); dismissButton }
             }
         }
     }

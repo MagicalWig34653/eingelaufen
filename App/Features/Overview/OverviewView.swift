@@ -23,7 +23,7 @@ struct OverviewView: View {
                     Text("Lege dein erstes Ausrüstungsteil an. Mit einer Vorlage genügt ein Name.")
                 } actions: {
                     Button("Erstes Ausrüstungsteil hinzufügen") { showAddGear = true }
-                        .buttonStyle(.borderedProminent)
+                        .prominentAction()
                         .controlSize(.large)
                         .accessibilityIdentifier("addFirstGear")
                 }

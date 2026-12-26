@@ -1,3 +1,4 @@
+import GearCore
 import SwiftData
 import SwiftUI
 
@@ -45,7 +46,7 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
                     } description: {
                         Text("Deine Daten konnten nicht gelesen werden. Es wurde nichts geändert.")
                     } actions: {
-                        retryButton.buttonStyle(.borderedProminent)
+                        retryButton.prominentAction()
                     }
                 }
             }
@@ -71,7 +72,12 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
         failed = false
         do {
             #if DEBUG
-            // UI test switches: keep the placeholder, or fail the first read of each screen.
+            // UI test switches: keep the placeholder, or fail the first read of each screen. The "Detail" ones leave
+            // overview and history alone, so that the screens behind them stay reachable.
+            let detail = Value.self == GearLedger.self || Value.self == [InboxEntry].self
+            if detail, AppEnvironment.arguments.contains("-UITestHoldDetailReads") { try await Task.sleep(for: .seconds(3_600)) }
+            if detail, attempt == 0, AppEnvironment.arguments.contains("-UITestFailDetailReads") { throw CocoaError(.fileReadUnknown) }
+            if value != nil, AppEnvironment.arguments.contains("-UITestFailStockReloads") { throw CocoaError(.fileReadUnknown) }
             if AppEnvironment.arguments.contains("-UITestHoldStockReads") { try await Task.sleep(for: .seconds(3_600)) }
             if attempt == 0, AppEnvironment.arguments.contains("-UITestFailStockReads") { throw CocoaError(.fileReadUnknown) }
             #endif

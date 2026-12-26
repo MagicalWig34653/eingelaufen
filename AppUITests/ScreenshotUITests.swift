@@ -357,6 +357,39 @@ final class LargeStockScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-gross-gegenstand-verlauf")
     }
 
+    /// Gear detail and inbox while reading and after a failed read, and the note above values that could not be reloaded.
+    @MainActor
+    func testDetailLoadingAndError() {
+        let tag = screenshotTag()
+        for (name, argument) in [("laden", "-UITestHoldDetailReads"), ("fehler", "-UITestFailDetailReads"),
+                                 ("veraltet", "-UITestFailStockReloads")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inbox", argument,
+                                   "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+            app.launch()
+            app.first(id: "inboxLink").tapWhenReady(timeout: 30)
+            func check(_ screen: String) {
+                if name == "laden" {
+                    XCTAssertTrue(app.element(labelContaining: "Wird geladen").waitForExistence(timeout: 20))
+                } else {
+                    XCTAssertTrue(app.buttons["stockRetry"].waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
+                }
+                shot(app, "\(tag)-\(screen)-\(name)")
+            }
+            if name == "veraltet" {
+                app.buttons["inboxDismiss"].firstMatch.tapWhenReady(timeout: 20)
+                check("posteingang")
+            } else {
+                check("posteingang")
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                app.tabBars.buttons["Ausrüstung"].tap()
+                app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'gear.'")).firstMatch.tapWhenReady(timeout: 20)
+                check("gegenstand")
+            }
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testStockLoadingAndError() {
         let tag = screenshotTag()

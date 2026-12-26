@@ -23,7 +23,7 @@ struct HistoryView: View {
                     } description: {
                         Text("Trage eine Aktivität ein oder verbinde Apple Health in den Einstellungen, damit deine Ausrüstung mitzählt.")
                     } actions: {
-                        Button("Aktivität eintragen") { showAddActivity = true }.buttonStyle(.borderedProminent)
+                        Button("Aktivität eintragen") { showAddActivity = true }.prominentAction()
                             .accessibilityIdentifier("historyAdd")
                     }
                 } else {
@@ -126,7 +126,7 @@ private struct HistoryTimeline: View {
             } description: {
                 Text("Für „\(filterDescription)“ gibt es nichts im Verlauf.")
             } actions: {
-                Button("Filter zurücksetzen") { filter = HistoryFilter() }.buttonStyle(.borderedProminent)
+                Button("Filter zurücksetzen") { filter = HistoryFilter() }.prominentAction()
                     .accessibilityIdentifier("historyEmptyReset")
                 Button("Filter ändern") { showFilter = true }
                     .accessibilityIdentifier("historyEmptyChange")

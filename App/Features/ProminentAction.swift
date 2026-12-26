@@ -9,5 +9,5 @@ extension View {
 
 enum ProminentAction {
     /// The tint turns light in dark mode, where the system's white label is unreadable on it.
-    static let label = UIColor.white
+    static let label = UIColor.systemBackground
 }
