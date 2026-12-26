@@ -398,11 +398,13 @@ final class LargeStockScreenshotUITests: XCTestCase {
         let tag = screenshotTag()
         let app = launchStates("inbox", "-UITestFailStockReloads")
         app.first(id: "inboxLink").tapWhenReady(timeout: 30)
-        let cards = app.buttons.matching(identifier: "inboxDismiss")
-        XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 20))
-        XCTAssertEqual(cards.count, 2)
+        let dismiss = app.buttons.matching(identifier: "inboxDismiss").firstMatch
+        // The ride on top, which gets dismissed.
+        let dismissed = app.element(labelContaining: "35 km")
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 20))
+        XCTAssertTrue(dismissed.exists)
         shot(app, "\(tag)-posteingang-veraltet-1-vorher")
-        cards.firstMatch.tap()
+        dismiss.tap()
         let retry = app.buttons["stockRetry"]
         XCTAssertTrue(retry.waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
         shot(app, "\(tag)-posteingang-veraltet-2-waehrend")
@@ -410,7 +412,7 @@ final class LargeStockScreenshotUITests: XCTestCase {
         XCTAssertTrue(retry.waitForExistence(timeout: 20), "Hinweis fehlt nach erneutem Fehler")
         retry.tap()
         assertNoStaleNote(app)
-        XCTAssertTrue(cards.element(boundBy: 1).waitForNonExistence(timeout: 20), "Werte nicht neu geladen")
+        XCTAssertTrue(dismissed.waitForNonExistence(timeout: 20), "Werte nicht neu geladen")
         shot(app, "\(tag)-posteingang-veraltet-3-nachher")
     }
 
