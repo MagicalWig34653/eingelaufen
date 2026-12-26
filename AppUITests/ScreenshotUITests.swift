@@ -171,18 +171,22 @@ final class ScreenshotUITests: XCTestCase {
 
         app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
-                               "-UITestNotificationDelay", "45", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-UITestNotificationDelay", "2", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
-        // Answer the permission dialog while the app is in front: it shows up late on a fresh simulator, swallows the
-        // Home press, and a grant given after the app was suspended schedules nothing. The delay above outlasts this wait.
+        // The picture is taken in Notification Center, not of the banner: a banner's timing depends on the runner and on
+        // when the permission dialog shows up, a delivered notification stays in the list in both looks.
         let allow = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
         if allow.waitForExistence(timeout: 30) { allow.tap() }
+        Thread.sleep(forTimeInterval: 10) // delivery, and the in-app banner leaves again
         XCUIDevice.shared.press(.home)
-        // The notification must arrive over the Home Screen in every look, never as an in-app banner.
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
-        guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else { return XCTFail("keine Mitteilung") }
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
+        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
+        guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else {
+            shot(springboard, "\(tag)-m6-2-missing")
+            return XCTFail("keine Mitteilung")
+        }
         banner.press(forDuration: 1.5)
         XCTAssertTrue(springboard.buttons["Vorschlag übernehmen"].waitForExistence(timeout: 8))
         shot(springboard, "\(tag)-m6-2-mitteilung-aktionen")

@@ -182,15 +182,16 @@ extension XCTestCase {
     /// Öffnen-Dialog von `fileImporter`: die zuletzt gesicherte Backup-Datei wählen.
     @MainActor
     func openFromFilesPicker(_ app: XCUIApplication) {
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup")).firstMatch
-        if !file.waitForExistence(timeout: 10) {
+        let backups = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup"))
+        if !backups.firstMatch.waitForExistence(timeout: 10) {
             let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Durchsuchen", "Browse"])).firstMatch
             if browse.exists { browse.tap() }
             let onDevice = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Auf meinem iPhone", "On My iPhone"])).firstMatch
             if onDevice.waitForExistence(timeout: 5) { onDevice.tap() }
         }
-        XCTAssertTrue(file.waitForExistence(timeout: 10), "Backup-Datei im Öffnen-Dialog fehlt")
-        file.tap()
+        XCTAssertTrue(backups.firstMatch.waitForExistence(timeout: 60), "Backup-Datei im Öffnen-Dialog fehlt")
+        // A retried test leaves the earlier export behind: the name carries the time, so the greatest label is the newest.
+        backups.allElementsBoundByIndex.max { $0.label < $1.label }?.tap()
         let open = app.buttons.matching(NSPredicate(format: "label IN %@", ["Öffnen", "Open"])).firstMatch
         if open.waitForExistence(timeout: 2) { open.tap() }
     }
