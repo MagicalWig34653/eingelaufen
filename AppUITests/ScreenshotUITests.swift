@@ -171,31 +171,14 @@ final class ScreenshotUITests: XCTestCase {
 
         app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
-                               "-UITestNotificationDelay", "2", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-UITestNotificationDelay", "6", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
-        // The picture is taken in Notification Center, not of the banner: a banner's timing depends on the runner and on
-        // when the permission dialog shows up, a delivered notification stays in the list in both looks.
-        let allow = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
-        if allow.waitForExistence(timeout: 120) { allow.tap() } // the first request of a fresh simulator can take that long
-        Thread.sleep(forTimeInterval: 10) // delivery, and the in-app banner leaves again
         XCUIDevice.shared.press(.home)
-        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
-        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
-        guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else {
-            shot(springboard, "\(tag)-m6-2-missing")
-            return XCTFail("keine Mitteilung")
-        }
-        Thread.sleep(forTimeInterval: 2) // the list is still sliding in
+        guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else { return XCTFail("keine Mitteilung") }
         banner.press(forDuration: 1.5)
-        if !springboard.buttons["Vorschlag übernehmen"].waitForExistence(timeout: 8) {
-            shot(springboard, "\(tag)-m6-2-collapsed")
-            if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
-                try? springboard.debugDescription.write(toFile: "\(dir)/\(tag)-springboard.txt", atomically: true, encoding: .utf8)
-            }
-            XCTFail("notification actions missing")
-        }
+        XCTAssertTrue(springboard.buttons["Vorschlag übernehmen"].waitForExistence(timeout: 8))
         shot(springboard, "\(tag)-m6-2-mitteilung-aktionen")
         springboard.buttons["Später"].tap()
     }
