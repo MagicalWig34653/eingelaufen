@@ -28,6 +28,8 @@ run -only-testing:EingelaufenTests/BackupExclusionTests
 
 for appearance in light dark; do
   remove
+  # The appearance the test sets itself does not take on a fresh runner simulator; set it for the whole simulator.
+  xcrun simctl ui "$device" appearance "$appearance"
   TEST_RUNNER_SCREENSHOT_TAG="$appearance" run -only-testing:EingelaufenUITests/NewPhoneUITests/testOldPhoneWithData
   # What a device backup holds: the app's files, without caches, temporary files and anything flagged as excluded.
   backup="$(mktemp -d)"
@@ -42,6 +44,7 @@ for appearance in light dark; do
   rm -rf "$backup"
   TEST_RUNNER_SCREENSHOT_TAG="$appearance" run -only-testing:EingelaufenUITests/NewPhoneUITests/testNewPhoneFromBackup
 done
+xcrun simctl ui "$device" appearance light
 
 remove
 # The first save dialog on a fresh runner simulator sometimes never appears: the export is retried once.

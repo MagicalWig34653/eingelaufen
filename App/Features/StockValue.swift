@@ -1,6 +1,9 @@
 import GearCore
 import SwiftData
 import SwiftUI
+#if DEBUG
+import os
+#endif
 
 /// Screens that need thousands of rows read them off the main thread and show the finished values (M9.3): a `@Query`
 /// over 10,000 activities loads them on the main thread and blocks it. Writes still go only through `PersistenceActor`.
@@ -72,13 +75,16 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
         failed = false
         do {
             #if DEBUG
-            // UI test switches: keep the placeholder, or fail the first read of each screen. The "Detail" ones leave
-            // overview and history alone, so that the screens behind them stay reachable.
+            // UI test switches: keep the placeholder until the test releases it, fail the first read of each screen, or
+            // fail its first two reloads (the note has to survive a failed retry and go away after a good one). The
+            // "Detail" ones leave overview and history alone, so that the screens behind them stay reachable.
             let detail = Value.self == GearLedger.self || Value.self == [InboxEntry].self
-            if detail, AppEnvironment.arguments.contains("-UITestHoldDetailReads") { try await Task.sleep(for: .seconds(3_600)) }
+            if detail, AppEnvironment.arguments.contains("-UITestHoldDetailReads") { try await StockHold.wait() }
             if detail, attempt == 0, AppEnvironment.arguments.contains("-UITestFailDetailReads") { throw CocoaError(.fileReadUnknown) }
-            if value != nil, AppEnvironment.arguments.contains("-UITestFailStockReloads") { throw CocoaError(.fileReadUnknown) }
-            if AppEnvironment.arguments.contains("-UITestHoldStockReads") { try await Task.sleep(for: .seconds(3_600)) }
+            if value != nil, attempt < 2, AppEnvironment.arguments.contains("-UITestFailStockReloads") {
+                throw CocoaError(.fileReadUnknown)
+            }
+            if AppEnvironment.arguments.contains("-UITestHoldStockReads") { try await StockHold.wait() }
             if attempt == 0, AppEnvironment.arguments.contains("-UITestFailStockReads") { throw CocoaError(.fileReadUnknown) }
             #endif
             let container = context.container, load = load
@@ -90,6 +96,23 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
         }
     }
 }
+
+#if DEBUG
+/// Holds stock reads until the UI test posts a Darwin notification (test and app are separate processes).
+private enum StockHold {
+    private static let released = OSAllocatedUnfairLock(initialState: false)
+    private static let observer: Void = CFNotificationCenterAddObserver(
+        CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in StockHold.release() },
+        "de.linolaske.eingelaufen.uitest.releaseStock" as CFString, nil, .deliverImmediately)
+
+    static func wait() async throws {
+        _ = observer
+        while !released.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(100)) }
+    }
+
+    fileprivate static func release() { released.withLock { $0 = true } }
+}
+#endif
 
 /// Placeholder in the shape of the list that follows, while the stock is being read.
 struct StockPlaceholder: View {
