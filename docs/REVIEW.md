@@ -23,7 +23,7 @@ Die Ergebnisse liegen am Lauf „App“ als Anhang `offline-proof`, die Bildschi
 
 ## 2. Backup-Rundreise
 
-Export und Wiederherstellen auf einem leeren „neuen Gerät“ stellt Bestand, Montagen, Regeln, Wartung, Posteingang und Foto wieder her: Test T-14 im Rechenkern und `BackupServiceTests.roundTripWithPhotos` in den App-Tests (voller Lauf auf GitHub). Die Bedien-Tests mit den iOS-Dateidialogen (`DataUITests`) laufen dort nicht, weil der Sichern-Dialog auf den GitHub-Simulatoren nicht erscheint; sie liefen zuletzt am 11.12.2026 im vollen Lauf am Mac (74 UI-Tests grün, `docs/STATUS.md`).
+Export und Wiederherstellen auf einem leeren „neuen Gerät“ stellt Bestand, Montagen, Regeln, Wartung, Posteingang und Foto wieder her: Test T-14 im Rechenkern und `BackupServiceTests.roundTripWithPhotos` in den App-Tests (voller Lauf auf GitHub). Die Bedien-Tests mit den iOS-Dateidialogen (`DataUITests`) gehören nicht zum GitHub-Lauf „App“; sie liefen zuletzt am 11.12.2026 im vollen Lauf am Mac (74 UI-Tests grün, `docs/STATUS.md`). Sichern- und Öffnen-Dialog nutzt auf GitHub der Lauf „New iPhone“ (Abschnitt 8); auf frischen GitHub-Simulatoren erscheint der Sichern-Dialog teils erst nach mehr als 15 Sekunden, der Test wartet deshalb bis zu 60.
 
 ## 3. Privacy Manifest
 
