@@ -185,6 +185,7 @@ final class ScreenshotUITests: XCTestCase {
                 continue
             }
             XCUIDevice.shared.press(.home)
+            XCUIDevice.shared.press(.home) // closes what the Home Screen may still have open, e.g. a stray keyboard
             found = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard)
         }
         guard let banner = found else {

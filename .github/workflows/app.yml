@@ -60,10 +60,6 @@ jobs:
           scripts/watch_sockets.sh "$RUNNER_TEMP/offline/sockets.txt" & watcher=$!
           for look in light dark; do
             mkdir -p "$RUNNER_TEMP/shots/$look"
-            # Each look starts on a clean simulator, so the import picker only finds the backup this pass exported.
-            xcrun simctl shutdown "$device"
-            xcrun simctl erase "$device"
-            xcrun simctl bootstatus "$device" -b
             xcrun simctl ui "$device" appearance $look
             # A fresh simulator lays its keyboard tip over the pictures.
             xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
