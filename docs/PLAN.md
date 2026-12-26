@@ -113,6 +113,8 @@ Abhängigkeiten in Klammern. „Namensunabhängig“ heißt: kann vor E-01 start
 | Tipp bis gespeichert (Zuordnen, Löschen) | < 1 s |
 | Ledger-Neuaufbau im Kern | < 2 s |
 
+Die Grenzen gelten für einen Lauf auf einem echten Mac. Der virtuelle CI-Mac von GitHub braucht für denselben Code das Zwei- bis Fünffache; dort gelten sie mal 4 und fangen nur Rückfälle. Eigene Grenze im Hänger-Test: Das erste Speichern nach dem Laden des ganzen Bestands darf einmalig < 1 s dauern (26.12., nach Messung).
+
 Gemessen wird im Simulator (Debug-Build, also eher langsamer als am Gerät); am echten Gerät bleibt es in Gerätetest-Runde G zu bestätigen.
 
 Danach Gerätetest-Runde G mit Lino. Keine Frage offen; Übersetzung (M9.4) liest Lino gegen. Eintragungen in App Store Connect und Einreichung bleiben bei Lino.

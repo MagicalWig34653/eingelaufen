@@ -10,6 +10,10 @@ import UIKit
 /// with a store on disk as on the device. Limits are wall-clock in the simulator (debug build).
 @Suite(.serialized) struct PerformanceTests {
 
+    /// GitHub's virtual Mac runs the same code two to five times slower; CI widens every limit by this factor
+    /// (`app.yml`), a run on a real Mac keeps them as written.
+    private static let factor = ProcessInfo.processInfo.environment["PERFORMANCE_LIMIT_FACTOR"].flatMap(Int.init) ?? 1
+
     private static func milliseconds(_ d: Duration) -> Int {
         Int(d.components.seconds * 1_000 + d.components.attoseconds / 1_000_000_000_000_000)
     }
@@ -19,6 +23,7 @@ import UIKit
         let start = ContinuousClock.now
         try await work()
         let took = ContinuousClock.now - start
+        let limit = limit * factor
         print("MESSUNG App \(name): \(milliseconds(took)) ms (Grenze \(milliseconds(limit)) ms)")
         #expect(took < limit, "\(name): \(milliseconds(took)) ms")
     }
