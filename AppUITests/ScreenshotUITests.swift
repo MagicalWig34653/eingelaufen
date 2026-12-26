@@ -169,14 +169,24 @@ final class ScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-m6-1-einstellungen-mitteilungen")
         app.terminate()
 
-        app = XCUIApplication()
-        app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
-                               "-UITestNotificationDelay", "6", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
-        app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
-        XCUIDevice.shared.press(.home)
-        guard let banner = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard) else { return XCTFail("keine Mitteilung") }
+        let allow = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Erlauben", "Allow"])).firstMatch
+        var found: XCUIElement?
+        // The banner is pictured over the app, in both looks: expanded over the Home Screen the simulator adds a stray
+        // keyboard. A fresh simulator asks for permission late, so a further launch schedules the notification anew.
+        for _ in 1...3 where found == nil {
+            app = XCUIApplication()
+            app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inboxOne", "-UITestNotifications",
+                                   "-UITestNotificationDelay", "30", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+            app.launch()
+            XCTAssertTrue(app.reveal(app.buttons["inboxLink"]))
+            if allow.waitForExistence(timeout: 10) { allow.tap() }
+            found = waitForBanner(containing: "Ausrüstung bestätigen", on: springboard)
+        }
+        guard let banner = found else {
+            shot(springboard, "\(tag)-m6-2-missing")
+            return XCTFail("keine Mitteilung")
+        }
         banner.press(forDuration: 1.5)
         XCTAssertTrue(springboard.buttons["Vorschlag übernehmen"].waitForExistence(timeout: 8))
         shot(springboard, "\(tag)-m6-2-mitteilung-aktionen")

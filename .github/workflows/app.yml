@@ -70,14 +70,15 @@ jobs:
           for look in light dark; do
             mkdir -p "$RUNNER_TEMP/shots/$look"
             xcrun simctl ui "$device" appearance $look
-            # A launch can hang on a runner simulator right after the appearance switch: a failed test is retried once.
-            # testDataScreens is left out: the system's save dialog does not appear on a fresh runner simulator.
+            # A fresh simulator lays its keyboard tip over the pictures.
+            xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+            # A launch can hang on a runner simulator right after boot: a failed test is retried once.
             TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots/$look" TEST_RUNNER_SCREENSHOT_TAG=$look \
               xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen -destination "id=$device" \
               -derivedDataPath "$RUNNER_TEMP/dd" -collect-test-diagnostics never -parallel-testing-enabled NO \
               -retry-tests-on-failure -test-iterations 2 \
               -only-testing:EingelaufenUITests/ScreenshotUITests -only-testing:EingelaufenUITests/LargeStockScreenshotUITests \
-              -skip-testing:EingelaufenUITests/ScreenshotUITests/testDataScreens CODE_SIGNING_ALLOWED=NO || status=1
+              CODE_SIGNING_ALLOWED=NO || status=1
           done
           kill $watcher
           # Fails without samples of the running app (nothing proven) or with any internet socket.
