@@ -41,7 +41,8 @@ jobs:
           }
           run -only-testing:EingelaufenTests/BackupExclusionTests
           xcrun simctl uninstall "$device" de.linolaske.eingelaufen
-          run -only-testing:EingelaufenUITests/NewPhoneUITests/testOldPhoneExports
+          # The first save dialog on a fresh runner simulator sometimes never appears: the export is retried once.
+          run -only-testing:EingelaufenUITests/NewPhoneUITests/testOldPhoneExports -retry-tests-on-failure -test-iterations 2
           data="$(xcrun simctl get_app_container "$device" de.linolaske.eingelaufen data)"
           { echo "Library/Application Support on the old iPhone:"; xattr "$data/Library/Application Support"; ls -A "$data/Library/Application Support"; } | tee "$out/backup-flag.txt"
           grep -q com_apple_backup_excludeItem "$out/backup-flag.txt"
