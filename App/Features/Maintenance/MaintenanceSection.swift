@@ -7,6 +7,7 @@ import SwiftUI
 struct MaintenanceSection: View {
     let gearID: UUID
     let isArchived: Bool
+    let entries: [UsageLedgerEntry]
     let components: [(id: UUID, name: String)]
     @Binding var componentSheet: ComponentSheet?
     @Binding var form: MaintenanceFormKind?
@@ -15,14 +16,14 @@ struct MaintenanceSection: View {
     @Environment(AppModel.self) private var model
     @Query private var events: [MaintenanceEventEntity]
     @Query private var rules: [MaintenanceRuleEntity]
-    @Query private var ledger: [LedgerEntryEntity]
     @Query private var installations: [InstallationEntity]
     @Query private var gearRows: [GearEntity]
 
-    init(gearID: UUID, isArchived: Bool, components: [(id: UUID, name: String)], componentSheet: Binding<ComponentSheet?>,
+    init(gearID: UUID, isArchived: Bool, entries: [UsageLedgerEntry], components: [(id: UUID, name: String)], componentSheet: Binding<ComponentSheet?>,
          form: Binding<MaintenanceFormKind?>, ruleSheet: Binding<RuleSheet?>, partDialog: Binding<Bool>) {
         self.gearID = gearID
         self.isArchived = isArchived
+        self.entries = entries
         self.components = components
         _componentSheet = componentSheet
         _form = form
@@ -30,12 +31,11 @@ struct MaintenanceSection: View {
         _partDialog = partDialog
         _events = Query(filter: #Predicate { $0.gearID == gearID }, sort: \.performedAt, order: .reverse)
         _rules = Query(filter: #Predicate { $0.gearID == gearID })
-        _ledger = Query(filter: #Predicate { $0.gearID == gearID })
         _gearRows = Query(filter: #Predicate { $0.id == gearID })
     }
 
     private var report: GearMaintenanceReport {
-        MaintenanceEvaluator.report(gearID: gearID, rules: rules.map(\.value), events: events.map(\.value), entries: ledger.map(\.value),
+        MaintenanceEvaluator.report(gearID: gearID, rules: rules.map(\.value), events: events.map(\.value), entries: entries,
                                     installations: installations.map(\.value), gear: gearRows.map(\.value), now: Date())
     }
 

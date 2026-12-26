@@ -155,7 +155,7 @@ private struct CostSections: View {
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     if filter.isActive {
                         Button("Filter zurücksetzen") { filter = CostFilter() }
-                            .buttonStyle(.borderedProminent)
+                            .prominentAction()
                             .accessibilityIdentifier("costFilterReset")
                     }
                 }

@@ -36,6 +36,9 @@ enum Fixtures {
         case "large":
             try? await persistence.load(large)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
+        case "huge":
+            try? await persistence.load(huge)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .later)), now: at(day: 0))
         case "paging":
             try? await persistence.load(paging)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling], health: .later)), now: at(day: 0))
@@ -46,7 +49,20 @@ enum Fixtures {
 
     /// Bestand in der Größe der TestFlight-Rückmeldung (Karte 91BB6798), alles erfunden: 1503 Fahrten und Läufe,
     /// davon 804 offen (jede zweite mit Vorschlag), die übrigen 699 zugeordnet, dazu Räder, Schuhe, Helm und Regeln.
-    static var large: GearDataset {
+    static var large: GearDataset { stock(activities: 1_503, open: 804, perDay: 1) }
+
+    /// M9.3 (docs/PLAN.md): 10,000 activities, 1,000 of them open, 1,000 maintenance events, all invented.
+    static var huge: GearDataset {
+        var d = stock(activities: 10_000, open: 1_000, perDay: 4)
+        let kinds: [MaintenanceKind] = [.cleaned, .lubricated, .inspected, .repaired]
+        d.maintenanceEvents = (0..<1_000).map { i in
+            MaintenanceEvent(gearID: d.gear[i % d.gear.count].id, kind: kinds[i % kinds.count],
+                             performedAt: at(day: -Double(i) * 2 - 1), costMinor: i % 5 == 0 ? 1_500 : nil)
+        }
+        return d
+    }
+
+    private static func stock(activities: Int, open: Int, perDay: Int) -> GearDataset {
         func item(_ name: String, _ category: SportCategory, _ subtype: SportSubtype?) -> GearItem {
             GearItem(name: name, createdAt: at(day: -1_600), category: category, subtype: subtype)
         }
@@ -57,17 +73,17 @@ enum Fixtures {
         d.gear = bikes + shoes + extras
         d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: -1_600)) }
         d.installations = [Installation(parentGearID: bikes[0].id, childGearID: extras[2].id, startedAt: at(day: -1_600))]
-        for i in 0..<1_503 {
+        for i in 0..<activities {
             let cycling = i % 3 != 0
-            let start = at(day: -Double(i) - 1)
+            let start = at(day: -Double(i / perDay) - 1, hour: 9 + Double(i % perDay) * 2)
             let candidates = (cycling ? bikes : shoes).map(\.id)
             let own = candidates[i % candidates.count]
-            let a = ActivityRecord(source: .healthKit, sourceID: "large-\(i)",
+            let a = ActivityRecord(source: .healthKit, sourceID: "stock-\(i)",
                                    sportType: (cycling ? SportCategory.cycling : .running).defaultSportType,
                                    startAt: start, endAt: start.addingTimeInterval(3_600),
                                    distanceMeters: Double(5_000 + i % 40 * 1_000), durationSeconds: 3_600, sourceName: "Testuhr")
             d.activities.append(a)
-            if i < 804 {
+            if i < open {
                 d.pendings.append(i % 2 == 0
                     ? PendingAssignment(activityID: a.id, state: .suggested, proposedGearIDs: [own],
                                         alternatives: candidates.filter { $0 != own }.map { [$0] },

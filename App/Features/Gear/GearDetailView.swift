@@ -9,8 +9,8 @@ struct GearDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var rows: [GearEntity]
     @Query private var summaries: [GearUsageSummaryEntity]
-    @Query private var ledger: [LedgerEntryEntity]
-    @Query(sort: \ActivityEntity.startAt, order: .reverse) private var activities: [ActivityEntity]
+    /// Thousands of ledger entries are read off the main thread (M9.3); `nil` until the first read is done.
+    @State private var ledger: GearLedger?
     @State private var showRename = false
     @State private var newName = ""
     @State private var showPrice = false
@@ -32,17 +32,20 @@ struct GearDetailView: View {
         self.gearID = gearID
         _rows = Query(filter: #Predicate { $0.id == gearID })
         _summaries = Query(filter: #Predicate { $0.gearID == gearID })
-        _ledger = Query(filter: #Predicate { $0.gearID == gearID })
         _mounted = Query(filter: #Predicate { $0.childGearID == gearID && $0.endedAt == nil })
         _childInstallations = Query(filter: #Predicate { $0.parentGearID == gearID && $0.endedAt == nil })
     }
 
     var body: some View {
         Group {
-            if let gear = rows.first { content(gear) } else {
+            if let gear = rows.first {
+                if let ledger { content(gear, ledger) } else { StockPlaceholder() }
+            } else {
                 ContentUnavailableView("Nicht gefunden", systemImage: "questionmark.folder")
             }
         }
+        .stockValue($ledger, key: gearID) { [gearID] in try GearLedger.load($0, gearID: gearID) }
+        .navigationTitle(rows.first?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -53,12 +56,10 @@ struct GearDetailView: View {
         return DisplayNames.installedIn(path: ids.reversed().compactMap { names[$0] })
     }
 
-    private func content(_ gear: GearEntity) -> some View {
+    private func content(_ gear: GearEntity, _ ledger: GearLedger) -> some View {
         let status = GearStatus(rawValue: gear.statusRaw) ?? .active
         let category = SportCategory(rawValue: gear.categoryRaw) ?? .other
         let usage = summaries.first?.value ?? UsageSummary(uses: 0, distanceMeters: .noData, durationSeconds: .noData)
-        let used = Set(ledger.map(\.activityID))
-        let history = activities.filter { used.contains($0.id) }
         return List {
             Section {
                 HStack(spacing: 12) {
@@ -83,17 +84,17 @@ struct GearDetailView: View {
                 }
             }
             Section("Nutzung") {
-                LabeledContent("Nutzungen", value: "\(usage.uses)").accessibilityIdentifier("usageUses")
+                LabeledContent("Nutzungen", value: usage.uses.formatted()).accessibilityIdentifier("usageUses")
                 LabeledContent("Distanz", value: DisplayNames.distance(usage.distanceMeters)).accessibilityIdentifier("usageDistance")
                 LabeledContent("Dauer", value: DisplayNames.duration(usage.durationSeconds))
-                if case let .value(since) = UsageQuery(entries: ledger.map(\.value), installations: allInstallations.map(\.value)).sinceInstallation(of: gearID) {
-                    LabeledContent("Seit Einbau", value: since.uses == 1 ? "1 Nutzung" : "\(since.uses) Nutzungen")
+                if case let .value(since) = UsageQuery(entries: ledger.entries, installations: allInstallations.map(\.value)).sinceInstallation(of: gearID) {
+                    LabeledContent("Seit Einbau", value: since.uses == 1 ? "1 Nutzung" : "\(since.uses.formatted()) Nutzungen")
                         .accessibilityIdentifier("sinceInstallation")
                 }
             }
             costSection(gear, usage: usage)
             ComponentsSection(gearID: gearID, isArchived: status == .archived, sheet: $componentSheet)
-            MaintenanceSection(gearID: gearID, isArchived: status == .archived,
+            MaintenanceSection(gearID: gearID, isArchived: status == .archived, entries: ledger.entries,
                                components: childInstallations.compactMap { c in allGear.first { $0.id == c.childGearID }.map { (id: $0.id, name: $0.name) } },
                                componentSheet: $componentSheet, form: $maintenanceForm, ruleSheet: $ruleSheet, partDialog: $partDialog)
             Section("Aktionen") {
@@ -120,13 +121,10 @@ struct GearDetailView: View {
                         Text("Die Ausrüstung wird mit Montagen, Wartungen und Zuordnungen endgültig gelöscht. Die Aktivitäten bleiben erhalten. Willst du sie nur ausblenden, archiviere sie.")
                     }
             }
-            if !history.isEmpty {
-                Section("Verlauf") {
-                    ForEach(history, id: \.id) { ActivityRow(activity: $0) }
-                }
+            if !ledger.history.isEmpty {
+                GearHistorySection(activityIDs: ledger.history)
             }
         }
-        .navigationTitle(gear.name)
         .alert("Umbenennen", isPresented: $showRename) {
             TextField("Name", text: $newName)
             Button("Speichern") { Task { await model.run(.renameGear(id: gearID, name: newName)) } }
@@ -211,5 +209,51 @@ struct GearDetailView: View {
 
     private func set(_ status: GearStatus) {
         Task { await model.run(.setGearStatus(id: gearID, status: status, effectiveAt: Date())) }
+    }
+}
+
+/// The activities of one gear, newest first. A bike can have thousands, so they are loaded page by page.
+private struct GearHistorySection: View {
+    let activityIDs: [UUID]
+    @State private var limit = Self.page
+    private static let page = 30
+
+    var body: some View {
+        Section("Verlauf") {
+            GearHistoryRows(ids: Array(activityIDs.prefix(limit)))
+            if activityIDs.count > limit {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 44)
+                    .onAppear { limit += Self.page }
+                    .id(limit)
+            }
+        }
+    }
+}
+
+private struct GearHistoryRows: View {
+    @Query private var activities: [ActivityEntity]
+
+    init(ids: [UUID]) {
+        _activities = Query(filter: #Predicate<ActivityEntity> { ids.contains($0.id) },
+                            sort: \.startAt, order: .reverse)
+    }
+
+    var body: some View {
+        ForEach(activities, id: \.id) { ActivityRow(activity: $0.value) }
+    }
+}
+
+/// The ledger of one item as values, with its activities newest first.
+struct GearLedger: Sendable {
+    var entries: [UsageLedgerEntry]
+    var history: [UUID]
+
+    static func load(_ context: ModelContext, gearID: UUID) throws -> GearLedger {
+        let entries = try context.fetch(FetchDescriptor<LedgerEntryEntity>(predicate: #Predicate { $0.gearID == gearID }))
+            .map(\.value)
+        var latest: [UUID: Date] = [:]
+        for entry in entries { latest[entry.key.activityID] = entry.occurredAt }
+        let history = latest.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
+        return GearLedger(entries: entries, history: history)
     }
 }
