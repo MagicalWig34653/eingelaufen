@@ -84,6 +84,8 @@ final class AppModel {
 
     // MARK: Apple Health (SPEC 6.1)
 
+    func healthChoice() async -> HealthChoice { (try? await persistence.settings().healthChoice) ?? .undecided }
+
     /// Systemdialog für die Leserechte. Ein Erfolg sagt nichts darüber, was der Nutzer erlaubt hat (F-04).
     func requestHealthAccess() async -> Bool {
         do {

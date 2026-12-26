@@ -1,6 +1,7 @@
 import Foundation
 import GearCore
 import HealthKit
+import UIKit
 
 /// Echte Trainingsquelle (SPEC 6.1, PLATTFORM F-01…F-06): nur lesen, verankerte Abfrage, Beobachter mit
 /// Background Delivery. Auf dem Gerät noch nicht erprobt (Spike S-1).
@@ -26,15 +27,16 @@ actor HealthKitWorkoutSource: HealthWorkoutSource {
     func fetchChanges(since: Date?, anchor: Data?) async throws -> WorkoutChanges {
         try ensureAvailable()
         let window = since.map { HKQuery.predicateForSamples(withStart: $0, end: nil, options: .strictStartDate) }
-        // Unlesbarer Anker: von vorn abfragen, der Import ist idempotent.
-        let previous = anchor.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: $0) }
+        // Unreadable anchor, or one made on another iPhone (`DeviceAnchor`): read from the start, the import is idempotent.
+        let device = await UIDevice.current.identifierForVendor?.uuidString
+        let previous = DeviceAnchor.open(anchor, device: device).flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: $0) }
         do {
             let result = try await HKAnchoredObjectQueryDescriptor(predicates: [.workout(window)], anchor: previous)
                 .result(for: store)
             let next = try NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true)
             let batch = ImportBatch(upserts: result.addedSamples.map(HKWorkoutMapper.incoming),
                                     deletedSourceIDs: result.deletedObjects.map(\.uuid.uuidString))
-            return WorkoutChanges(batch: batch, anchor: next)
+            return WorkoutChanges(batch: batch, anchor: DeviceAnchor.seal(next, device: device))
         } catch {
             throw Self.map(error)
         }

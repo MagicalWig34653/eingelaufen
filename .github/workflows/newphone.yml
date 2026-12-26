@@ -1,10 +1,11 @@
 name: New iPhone
 
-# Proof that the data stays out of the device backup and moves only through the app's export (docs/REVIEW.md):
-# the exclusion test, then export on one install, uninstall, import on the fresh install. Invented data only.
+# Proof for the move to a new iPhone (docs/REVIEW.md section 8), invented data only, see scripts/newphone.sh:
+# nothing is excluded from the device backup, the restored app adds nothing twice when it reads Health again,
+# and the app's own export and import still work.
 on:
   push:
-    paths: ['.github/workflows/newphone.yml', 'AppTests/BackupExclusionTests.swift', 'AppUITests/NewPhoneUITests.swift', 'App/Persistence/SchemaV1.swift', 'App/Persistence/BackupService.swift']
+    paths: ['.github/workflows/newphone.yml', 'scripts/newphone.sh', 'AppTests/BackupExclusionTests.swift', 'AppUITests/NewPhoneUITests.swift', 'App/Persistence/**', 'App/Integrations/HealthKit/**', 'Packages/GearCore/Sources/GearCore/Import/**']
   workflow_dispatch:
 
 permissions:
@@ -19,35 +20,18 @@ env:
 
 jobs:
   walkthrough:
-    name: Exclusion test and move to a new iPhone
+    name: Move to a new iPhone
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Tools
         run: brew install xcodegen
-      - name: Test, export, uninstall, import
+      - name: Backup, restore, export and import
         run: |
-          xcodegen generate
           runtime="$(xcrun simctl list runtimes ios -j | python3 -I -c 'import json,sys,re; print([r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and re.search(r"iOS-\d+-\d+$", r["identifier"])][-1]["identifier"])')"
           device="$(xcrun simctl create ci-iphone 'iPhone 18 Pro' "$runtime")"
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
-          out="$RUNNER_TEMP/newphone"; mkdir -p "$out"
-          run() {
-            TEST_RUNNER_NEWPHONE=1 TEST_RUNNER_SCREENSHOT_DIR="$out" xcodebuild test -project Eingelaufen.xcodeproj \
-              -scheme Eingelaufen -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/dd" \
-              -collect-test-diagnostics never -parallel-testing-enabled NO "$@" CODE_SIGNING_ALLOWED=NO
-          }
-          run -only-testing:EingelaufenTests/BackupExclusionTests
-          xcrun simctl uninstall "$device" de.linolaske.eingelaufen
-          # The first save dialog on a fresh runner simulator sometimes never appears: the export is retried once.
-          run -only-testing:EingelaufenUITests/NewPhoneUITests/testOldPhoneExports -retry-tests-on-failure -test-iterations 2
-          data="$(xcrun simctl get_app_container "$device" de.linolaske.eingelaufen data)"
-          { echo "Library/Application Support on the old iPhone:"; xattr "$data/Library/Application Support"; ls -A "$data/Library/Application Support"; } | tee "$out/backup-flag.txt"
-          grep -q com_apple_backup_excludeItem "$out/backup-flag.txt"
-          xcrun simctl uninstall "$device" de.linolaske.eingelaufen
-          run -only-testing:EingelaufenUITests/NewPhoneUITests/testNewPhoneImports
+          DERIVED_DATA="$RUNNER_TEMP/dd" scripts/newphone.sh "$device" "$RUNNER_TEMP/newphone"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
