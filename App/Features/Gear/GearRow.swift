@@ -18,7 +18,7 @@ struct GearRow: View {
 
     private var usageText: String {
         guard let s = summaries.first?.value, s.uses > 0 else { return "Noch nicht verwendet" }
-        let uses = s.uses == 1 ? "1 Nutzung" : "\(s.uses) Nutzungen"
+        let uses = s.uses == 1 ? "1 Nutzung" : "\(s.uses.formatted()) Nutzungen"
         if case .noData = s.distanceMeters { return uses }
         return "\(uses) · \(DisplayNames.distance(s.distanceMeters))"
     }

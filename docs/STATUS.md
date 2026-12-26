@@ -37,6 +37,20 @@
 
 **M9.6 (25.12., Karte F695F6A4):** Offline-Nachweis und Review-Unterlagen in `docs/REVIEW.md`; nichts in App Store Connect eingetragen. Flugmodus-Test am iPhone: bestanden (Lino, 25.12.). Offen: Speicher vom iPhone-Backup ausnehmen (entschieden, noch nicht gebaut); Datenschutzerklärung und Einträge in App Store Connect (Lino).
 
+**M9.3 Leistung (26.12., Karte 078C6909):** Bestand „huge“ mit 10.000 Aktivitäten, 1.000 Wartungen und 1.000 offenen Zuordnungen (erfunden, nur Debug). Grenzen in `docs/PLAN.md` (M9). Große Bildschirme lesen abseits des Hauptthreads und zeigen solange „Wird geladen“; ein Lesefehler wird gemeldet („Laden fehlgeschlagen“, „Erneut versuchen“).
+
+| Messung auf Linos Mac (Simulator, Mac stark ausgelastet) | Wert | Grenze |
+|---|---|---|
+| Erstimport 10.000 in einem Stapel | 2,7 s (ein früherer Lauf: 2,4 s) | 5 s |
+| Import 100 neue / ohne Neues | 912 / 452 ms | 2 s |
+| Zuordnen / Aktivität löschen | 589 / 672 ms | 1 s |
+| Bildschirm Übersicht / Verlauf / Ausrüstung | 340 / 384 / 146 ms | 500 ms |
+| Bildschirm Gegenstand / Posteingang / Kosten | 74 / 101 / 144 ms | 500 ms |
+| Längster Hänger je Bedienschritt (ohne erstes Speichern) | 136 ms | 250 ms |
+| Erstes Speichern nach dem Laden (einmalig) | 369 ms | 1 s |
+
+Kern (`GearCore`, CI-Lauf 51822462648): Ledger neu 206 ms, Erstimport 427 ms, Stapel von 100 903 ms (Grenze 1 s), Verlauf 93 ms. Ausgangswerte vor dem Umbau (ausgelasteter Mac): Erstimport 371 s, Stapel 5,3 s, Ledger neu 8,4 s, Verlauf 487 ms. In CI gelten die App-Grenzen mal 4 (virtueller Mac).
+
 ## TestFlight-Rückmeldungen 29.11. (Build 3, 30.11.)
 - **Hänger (Karte 91BB6798, 8fb08fa):** mit erfundenem Bestand in Rückmeldungsgröße (Fixture `large`: 1503 Aktivitäten, 804 offen) reproduziert. Ursachen: (1) Der Schreiber lief auf dem Hauptthread, weil der SwiftData-Executor den Thread des Aufrufers nutzt; `PersistenceActor.apply` ruft ihn jetzt aus einer eigenen Aufgabe. (2) Posteingang und Übersicht wandelten alle Einträge mehrfach in Werte um, die Liste baute 804 Karten, der Verlauf fragte je Zeile ab. UI-Messung Simulator (ms, vorher → nachher): Posteingang öffnen 526 → 141, Bestätigen 402 → 146, Nicht zuordnen 438 → 43, Verlauf 856 → 200, Schreiber auf dem Hauptthread 92 → 0. Tests: `ResponsivenessTests` (Schreiber < 50 ms), `ResponsivenessUITests` (je Schritt < 250 ms). Auf dem Gerät noch nicht nachgemessen.
 - Der Posteingang zeigt 20 Karten und lädt beim Scrollen weitere („Noch N ältere Aktivitäten“). UI-Tests (c2d20ae, rot per Mutation ohne `onAppear`): Zeile erscheint, verschwindet nach dem Nachladen und wenn Zuordnen den Rest auf 20 bringt (Debug-Bestand `paging`, 22 offen). Der Debug-Schalter `-UITestHoldInboxPaging` hält das Nachladen für die Bildfolge an und fehlt im Release-Binary.

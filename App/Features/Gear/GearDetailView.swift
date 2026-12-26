@@ -83,11 +83,11 @@ struct GearDetailView: View {
                 }
             }
             Section("Nutzung") {
-                LabeledContent("Nutzungen", value: "\(usage.uses)").accessibilityIdentifier("usageUses")
+                LabeledContent("Nutzungen", value: usage.uses.formatted()).accessibilityIdentifier("usageUses")
                 LabeledContent("Distanz", value: DisplayNames.distance(usage.distanceMeters)).accessibilityIdentifier("usageDistance")
                 LabeledContent("Dauer", value: DisplayNames.duration(usage.durationSeconds))
                 if case let .value(since) = UsageQuery(entries: ledger.entries, installations: allInstallations.map(\.value)).sinceInstallation(of: gearID) {
-                    LabeledContent("Seit Einbau", value: since.uses == 1 ? "1 Nutzung" : "\(since.uses) Nutzungen")
+                    LabeledContent("Seit Einbau", value: since.uses == 1 ? "1 Nutzung" : "\(since.uses.formatted()) Nutzungen")
                         .accessibilityIdentifier("sinceInstallation")
                 }
             }

@@ -91,8 +91,9 @@ struct StockPlaceholder: View {
     @Environment(\.stockReadFailed) private var failed
 
     var body: some View {
+        // The list stays after a failed read, only empty: it carries the large title and the background.
         List {
-            ForEach(0..<2, id: \.self) { _ in
+            ForEach(0..<(failed ? 0 : 2), id: \.self) { _ in
                 Section {
                     ForEach(0..<3, id: \.self) { _ in
                         VStack(alignment: .leading, spacing: 2) {
@@ -105,7 +106,6 @@ struct StockPlaceholder: View {
             }
         }
         .redacted(reason: .placeholder)
-        .opacity(failed ? 0 : 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Wird geladen")
         .accessibilityHidden(failed)
