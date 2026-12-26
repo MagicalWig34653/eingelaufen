@@ -45,7 +45,7 @@ Schreiben (`NSHealthUpdateUsageDescription`, nur vorsorglich; die App fragt nie 
 |---|---|
 | Datenerhebung | **„Daten werden nicht erfasst“** (Data Not Collected) |
 | Tracking | Nein |
-| Begründung | Apple zählt als „erfasst“ nur, was das Gerät verlässt und für uns zugänglich ist. Trainings, Ausrüstung und Kosten bleiben auf dem iPhone; das Backup exportiert nur der Nutzer selbst. |
+| Begründung | Apple zählt als „erfasst“ nur, was das Gerät verlässt und für uns zugänglich ist. Trainings, Ausrüstung und Kosten bleiben auf dem iPhone und im eigenen iPhone-Backup des Nutzers; eine Export-Datei sichert nur der Nutzer selbst. |
 | Verschlüsselung (Export Compliance) | keine eigene (`ITSAppUsesNonExemptEncryption = NO`, im Build) |
 
 ## 6. Review-Notizen (Entwurf, zum Einfügen auf Englisch)
@@ -62,21 +62,31 @@ Eingelaufen tracks the usage and maintenance of sports equipment (bikes, shoes, 
 - Background delivery is used to pick up new workouts so they can be assigned.
 - Local notifications (optional, no push): permission is requested only after onboarding, once a workout is waiting
   to be assigned or a maintenance reminder is switched on. The app is fully usable without it.
-- Backup: "Einstellungen" > "Daten" > "Backup exportieren" writes an unencrypted JSON file to a location the user picks.
+- Device backup: the app's data is part of the standard iOS device backup (iCloud Backup or computer backup). This
+  includes the workouts read from Apple Health (date, time, sport, duration, distance) together with the user's
+  equipment and maintenance records, so that nothing is lost when the user moves to a new iPhone. The app itself does
+  not sync or upload anything and has no iCloud entitlement.
+- Export: "Einstellungen" > "Daten" > "Backup exportieren" writes an unencrypted JSON file to a location the user picks.
 - The app's interface is German.
 ```
 
 ## 7. Datenschutzerklärung (Entwurf; Apple verlangt bei HealthKit eine erreichbare Adresse)
 
-> **Datenschutz bei Eingelaufen.** Eingelaufen speichert deine Ausrüstung, Aktivitäten, Wartungen und Kosten nur auf deinem iPhone. Es gibt kein Konto, keinen Server, keine Werbung und keine Analyse; wir erhalten keine Daten von dir. Wenn du Apple Health verbindest, liest die App Trainings und Distanzen und schreibt nichts nach Health. Ein Backup erstellst nur du; die Datei ist nicht verschlüsselt und liegt dort, wo du sie speicherst. Die App-Daten sind vom iPhone-Backup (iCloud oder Computer) ausgenommen; für ein neues iPhone brauchst du den Export der App. Löschen: Einstellungen › Daten › „Alle App-Daten löschen“, oder die App entfernen. Verantwortlich: *[Name und Kontakt einsetzen]*.
+> **Datenschutz bei Eingelaufen.** Eingelaufen speichert deine Ausrüstung, Aktivitäten, Wartungen und Kosten auf deinem iPhone, nicht bei uns. Es gibt kein Konto, keinen Server, keine Werbung und keine Analyse; wir erhalten keine Daten von dir. Wenn du Apple Health verbindest, liest die App Trainings und Distanzen und schreibt nichts nach Health. Ein Backup erstellst nur du; die Datei ist nicht verschlüsselt und liegt dort, wo du sie speicherst. Die Daten der App, auch die aus Apple Health gelesenen Trainings, sind Teil deines iPhone-Backups (iCloud oder Computer), wenn du es eingeschaltet hast; so sind sie auf einem neuen iPhone wieder da. Löschen: Einstellungen › Daten › „Alle App-Daten löschen“, oder die App entfernen. Verantwortlich: *[Name und Kontakt einsetzen]*.
 
-## 8. iPhone-Backup: erledigt (Richtlinie 5.1.3(ii), Lino 25.12.2026)
+## 8. iPhone-Backup: alle Daten, auch Trainings (Lino 26.12.2026)
 
-Die App schließt ihren gesamten Ordner „Application Support“ vom Geräte-Backup aus (iCloud und Computer): Datenbank samt Nebendateien, Fotos und die Merkliste der Live Activity. Eine App-Group gibt es nicht, das Widget speichert nichts. Ein neues iPhone bekommt die Daten nur über „Backup exportieren“ und „Backup importieren“. Test: `BackupExclusionTests`.
+**Im Backup** (iCloud und Computer) liegt alles, was die App speichert, im Ordner „Application Support“: Datenbank samt Nebendateien (darin auch die aus Apple Health gelesenen Trainings mit Zeit, Sportart, Dauer und Distanz), Fotos und die Merkliste der Live Activity. Die App gleicht nichts selbst mit iCloud ab: keine iCloud-Berechtigung, kein CloudKit. Build 12 hatte den Ordner ausgenommen; die App räumt dieses Kennzeichen bei jedem Start ab.
+
+**Risiko bei der Prüfung:** Richtlinie 5.1.3(ii) sagt, dass Apps keine persönlichen Gesundheitsinformationen in iCloud speichern dürfen. Ob Apple das iOS-Gerätebackup darunter fasst, ist offen. Lino hat entschieden, es so einzureichen. Lehnt Apple ab: Wortlaut an Lino, Rückweg ist der Ausschluss aus PR 12.
+
+**Neues iPhone:** Die App ist mit allen Daten wieder da, fragt bei früher verbundenem Health nach der Freigabe und liest Health von vorn. Trainings, die dort eine neue Kennung haben, erkennt sie an Quell-App, Sportart, Beginn und Ende und legt sie nicht doppelt an.
+
+Tests: `BackupExclusionTests` (nichts ausgenommen, auch nach Build 12), `NewPhoneImportTests` (Kern und App), `NewPhoneUITests` über `scripts/newphone.sh` (Lauf „New iPhone“).
 
 **Grenzen:**
-- Geprüft ist die Markierung an den Dateien, nicht ein echtes iCloud-Backup oder die Direktübertragung von iPhone zu iPhone.
-- Ein vor diesem Stand angelegtes iPhone-Backup enthält die Daten weiter, bis iOS es ersetzt.
+- Geprüft ist im Simulator ein nachgestellter Gerätewechsel (nur die Dateien übernommen, die ein Backup enthält), nicht ein echtes iCloud-Backup oder die Direktübertragung von iPhone zu iPhone.
+- Ob Health auf dem neuen iPhone dieselben Kennungen vergibt und ob sich die Geräte-Kennung der App ändert, ist am Gerät ungeprüft.
 - Die vom Nutzer gesicherte Export-Datei liegt dort, wo sie gespeichert wird (auch iCloud Drive, wenn er das wählt).
 
 ## 9. Offen

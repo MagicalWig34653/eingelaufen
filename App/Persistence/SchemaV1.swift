@@ -534,20 +534,20 @@ enum Stores {
         } else if let url {
             configuration = ModelConfiguration(schema: schema, url: url)
         } else {
-            try excludeFromDeviceBackup(.applicationSupportDirectory)
+            includeInDeviceBackup(.applicationSupportDirectory)
             configuration = ModelConfiguration("Eingelaufen", schema: schema)
         }
         return try ModelContainer(for: schema, migrationPlan: GearMigrationPlan.self, configurations: configuration)
     }
 
-    /// Workouts from Apple Health must not reach the iCloud or computer backup (App Review 5.1.3(ii)). Flagging the
-    /// directory covers everything in it: database and side files, photos, Live Activity memory. Set on every launch,
-    /// so installations of earlier builds are covered too. Moving to a new iPhone works through the app's export.
-    private static func excludeFromDeviceBackup(_ directory: URL) throws {
+    /// Everything the app stores, workouts from Apple Health included, goes into the iCloud or computer backup
+    /// (docs/entscheidungen.md, 26.12.2026). Build 12 had excluded this directory and the flag stays until cleared,
+    /// so it is cleared on every launch.
+    private static func includeInDeviceBackup(_ directory: URL) {
         var directory = directory
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try directory.setResourceValues(values)
+        values.isExcludedFromBackup = false
+        // On a first launch the directory does not exist yet; then there is no flag either.
+        try? directory.setResourceValues(values)
     }
 }

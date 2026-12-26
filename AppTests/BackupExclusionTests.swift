@@ -4,8 +4,9 @@ import SwiftData
 import Testing
 @testable import Eingelaufen
 
-/// Data imported from Apple Health must not reach the iPhone/iCloud backup (App Review 5.1.3(ii)). Uses the app's real
-/// storage locations: database with side files, photos, Live Activity memory. The app export stays the only way to move.
+/// Everything the app stores goes into the iPhone/iCloud backup, workouts from Apple Health included
+/// (docs/entscheidungen.md, 26.12.2026). Uses the app's real storage locations: database with side files, photos,
+/// Live Activity memory.
 @Suite(.serialized) struct BackupExclusionTests {
     private let fm = FileManager.default
 
@@ -20,18 +21,19 @@ import Testing
         return false
     }
 
-    @Test("Every file the app writes is excluded from the device backup")
-    func everyDataFileIsExcluded() async throws {
-        // Start from an unprotected directory, as an installation of an earlier build has it.
+    @Test("An update from build 12 brings every file back into the device backup")
+    func everyDataFileIsInTheBackup() async throws {
+        // As build 12 left it: the whole directory excluded.
         var support = URL.applicationSupportDirectory
         try fm.createDirectory(at: support, withIntermediateDirectories: true)
         var values = URLResourceValues()
-        values.isExcludedFromBackup = false
+        values.isExcludedFromBackup = true
         try support.setResourceValues(values)
+        #expect(isExcluded(URL.applicationSupportDirectory))
 
         let container = try Stores.makeContainer(inMemory: false)
         try await PersistenceActor(modelContainer: container).load(MapperTests.fullDataset(), now: t0)
-        let photo = "backup-exclusion/photo.jpg"
+        let photo = "backup-inclusion/photo.jpg"
         try MediaStore.standard.write(BackupMedia(path: photo, data: Data([0xFF, 0xD8])))
         FileShownStore().setShown([UUID()])
 
@@ -41,12 +43,11 @@ import Testing
                        URL.applicationSupportDirectory.appendingPathComponent("liveactivity-shown.json")]
         for file in written {
             #expect(fm.fileExists(atPath: file.path), "missing: \(file.lastPathComponent)")
-            #expect(isExcluded(file), "in the backup: \(file.lastPathComponent)")
+            #expect(!isExcluded(file), "not in the backup: \(file.lastPathComponent)")
         }
-        // Anything else below Application Support (external storage folder, future files) is covered too.
         for path in try fm.subpathsOfDirectory(atPath: URL.applicationSupportDirectory.path) {
             let file = URL.applicationSupportDirectory.appendingPathComponent(path)
-            #expect(isExcluded(file), "in the backup: \(path)")
+            #expect(!isExcluded(file), "not in the backup: \(path)")
         }
     }
 }

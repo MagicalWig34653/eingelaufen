@@ -177,8 +177,9 @@ public enum ImportReconciler {
             // 2. Bekannte Quell-IDs: aktualisieren bzw. wiederbeleben, nie neu entscheiden.
             var fresh: [IncomingWorkout] = []
             var revived: [ActivityRecord] = []
+            var renameable = renameCandidates(for: incoming, delivered: Set(latest.keys).union(deletions))
             for w in incoming {
-                guard let i = index(ofSource: w.sourceID) else { fresh.append(w); continue }
+                guard let i = index(ofSource: w.sourceID) ?? adopt(w, from: &renameable) else { fresh.append(w); continue }
                 // Vom Nutzer gelöscht (M8): die Quelle darf ihn weder ändern noch wiederbeleben.
                 if dataset.activities[i].removedByUser == true { continue }
                 if let record = update(at: i, with: w) {
@@ -233,6 +234,39 @@ public enum ImportReconciler {
 
             // 6. Löschungen (auch die ersetzten Vorgänger): Aktivität tombstonen, offene Einträge schließen.
             for o in deletable { tombstone(o.id) }
+        }
+
+        // MARK: Same workout, new source ID
+
+        /// A new iPhone brings the database along, but Health may hand out other IDs there. Same app, same sport, same
+        /// start and end is the same workout. Keyed by the start second, a scan per workout would be quadratic.
+        func renameCandidates(for incoming: [IncomingWorkout], delivered: Set<String>) -> [Int: [Int]] {
+            guard incoming.contains(where: { sourceIndex[$0.sourceID] == nil }) else { return [:] }
+            var result: [Int: [Int]] = [:]
+            for (i, a) in dataset.activities.enumerated() {
+                // A record whose own ID is in this batch is a different workout.
+                guard a.source == .healthKit, let sourceID = a.sourceID, !delivered.contains(sourceID) else { continue }
+                result[Self.second(a.startAt), default: []].append(i)
+            }
+            return result
+        }
+
+        static func second(_ date: Date) -> Int { Int(date.timeIntervalSinceReferenceDate.rounded()) }
+
+        /// Gives the record of this workout its new source ID; each record is taken once.
+        mutating func adopt(_ w: IncomingWorkout, from candidates: inout [Int: [Int]]) -> Int? {
+            let start = Self.second(w.startAt)
+            for key in [start, start - 1, start + 1] {
+                guard let n = candidates[key]?.firstIndex(where: { i in
+                    let a = dataset.activities[i]
+                    return a.sportType == w.sportType && a.sourceBundleID == w.sourceBundleID
+                        && abs(a.startAt.timeIntervalSince(w.startAt)) <= 1 && abs(a.endAt.timeIntervalSince(w.endAt)) <= 1
+                }), let i = candidates[key]?.remove(at: n) else { continue }
+                dataset.activities[i].sourceID = w.sourceID
+                sourceIndex[w.sourceID] = i
+                return i
+            }
+            return nil
         }
 
         // MARK: Update / Tombstone

@@ -25,7 +25,8 @@ enum AppEnvironment {
     static let model: AppModel = {
         #if DEBUG
         // Tests berühren auch HealthKit nie.
-        if arguments.contains("-EingelaufenInMemory") {
+        // `-UITestHealth` on the real store: the new-iPhone test needs files on disk and still no HealthKit.
+        if arguments.contains("-EingelaufenInMemory") || value(of: "-UITestHealth") != nil {
             // Live Activities nur mit `-UITestLiveActivities` echt (sonst blieben sie nach fremden Tests stehen).
             return AppModel(container: container, healthSource: DebugHealthSource.scenario(value(of: "-UITestHealth")),
                             notificationCenter: notificationCenter,
@@ -39,7 +40,7 @@ enum AppEnvironment {
     #if DEBUG
     /// UI-Tests: echte Mitteilungszentrale nur mit `-UITestNotifications`, sonst still (keine Systemdialoge in fremden Tests).
     static var notificationCenter: any NotificationCenterClient {
-        guard arguments.contains("-EingelaufenInMemory") else { return SystemNotificationCenter() }
+        guard arguments.contains("-EingelaufenInMemory") || value(of: "-UITestHealth") != nil else { return SystemNotificationCenter() }
         if arguments.contains("-UITestNotificationSwitch") { return SwitchableNotificationCenter() }
         guard arguments.contains("-UITestNotifications") else { return SilentNotificationCenter() }
         return SystemNotificationCenter(testDelay: value(of: "-UITestNotificationDelay").flatMap(TimeInterval.init))
@@ -135,6 +136,11 @@ struct EingelaufenApp: App {
         }
         #endif
         ready = true
+        // A restored iPhone has not been asked for Health access yet; without the question nothing new is read there.
+        // Where it was asked before, iOS answers without a dialog.
+        if await AppEnvironment.model.healthChoice() == .connected, await AppEnvironment.model.requestHealthAccess() {
+            await AppEnvironment.model.startHealth()
+        }
         await AppEnvironment.model.refreshNotifications(requestPermission: true)
         await AppEnvironment.model.refreshLiveActivity()
     }

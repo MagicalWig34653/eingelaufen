@@ -42,9 +42,39 @@ enum Fixtures {
         case "paging":
             try? await persistence.load(paging)
             _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling], health: .later)), now: at(day: 0))
+        case "phoneChange":
+            // The old iPhone of the backup test: Health connected, three imported workouts and one entered by hand.
+            try? await persistence.load(phoneChange)
+            _ = try? await persistence.apply(.completeOnboarding(OnboardingChoice(categories: [.cycling, .running], health: .connected,
+                                                                                  importWindow: .all)), now: at(day: 0))
         default:
             break   // „fresh“: frischer Start mit Onboarding
         }
+    }
+
+    /// Bike with chain and running shoes, as `DebugHealthSource` "phoneChange" and "phoneChangeRestored" know them.
+    static var phoneChange: GearDataset {
+        let bike = GearItem(name: "Canyon Endurace", createdAt: at(day: 0), category: .cycling, subtype: .roadBike)
+        let chain = GearItem(name: "Kette", createdAt: at(day: 0), category: .cycling)
+        let shoes = GearItem(name: "Laufschuhe Pegasus", createdAt: at(day: 0), category: .running, subtype: .roadRunning)
+        var d = GearDataset()
+        d.gear = [bike, chain, shoes]
+        d.statusChanges = d.gear.map { GearStatusChange(gearID: $0.id, status: .active, effectiveAt: at(day: 0)) }
+        d.installations = [Installation(parentGearID: bike.id, childGearID: chain.id, startedAt: at(day: 0))]
+        let workouts: [(String?, GearItem, Double, Double, Double)] = [
+            ("ui-old-ride", bike, 1, 70, 31), ("ui-ride", bike, 2, 95, 42.3), ("ui-run", shoes, 4, 40, 7.5), (nil, bike, 6, 30, 12),
+        ]
+        for (sourceID, gear, day, minutes, km) in workouts {
+            let a = ActivityRecord(source: sourceID == nil ? .manual : .healthKit, sourceID: sourceID,
+                                   sportType: gear.category.defaultSportType, startAt: at(day: day),
+                                   endAt: at(day: day).addingTimeInterval(minutes * 60), distanceMeters: km * 1_000,
+                                   durationSeconds: minutes * 60, sourceName: sourceID == nil ? nil : "Testuhr")
+            d.activities.append(a)
+            d.assignments.append(ActivityGearAssignment(activityID: a.id, gearID: gear.id, origin: .manual, createdAt: at(day: day)))
+        }
+        d.maintenanceEvents = [MaintenanceEvent(gearID: chain.id, kind: .lubricated, performedAt: at(day: 3), costMinor: 450)]
+        d.maintenanceRules = [MaintenanceRule(gearID: chain.id, kind: .lubricated, metric: .distance, intervalValue: 100_000)]
+        return d
     }
 
     /// Bestand in der Größe der TestFlight-Rückmeldung (Karte 91BB6798), alles erfunden: 1503 Fahrten und Läufe,
