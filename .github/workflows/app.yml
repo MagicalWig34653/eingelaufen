@@ -89,11 +89,14 @@ jobs:
         if: always()
         with:
           name: review-pictures
+          retention-days: 3
           path: ${{ runner.temp }}/shots
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
+        continue-on-error: true
         with:
           name: offline-proof
+          retention-days: 3
           path: ${{ runner.temp }}/offline
           if-no-files-found: error

@@ -13,7 +13,7 @@ Ja. Die App enthält keinen Code, der eine Verbindung aufbaut: kein Konto, kein 
 | Die fertig gebaute App (Release) bindet kein Netzwerk-Framework ein und ruft keine Netzwerk-Funktion auf | `scripts/check_offline.sh` | GitHub-Lauf „App“ |
 | Die laufende App öffnet keine Internet-Verbindung | `scripts/watch_sockets.sh` sieht während der Bedienabläufe jede Sekunde nach | GitHub-Lauf „App“ |
 
-Die Ergebnisse liegen am Lauf „App“ als Anhang `offline-proof`, die Bildschirmfotos als `review-pictures`. Den Lauf startet `gh workflow run app.yml`.
+Die Ergebnisse stehen im Protokoll des Laufs „App“, die Bildschirmfotos liegen als Anhang `review-pictures` daran (3 Tage). Bei rotem Lauf hängt zusätzlich `offline-proof` an (3 Tage). Den Lauf startet `gh workflow run app.yml`.
 
 **Letzter Nachweis (25.12.2026, Lauf 51722627896, Stand 11a9096):** 2 Programme (App, Widget) ohne Netzwerk-Code; 684 Messungen der laufenden App, 0 Internet-Verbindungen; 137 App-Tests grün.
 
