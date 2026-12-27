@@ -367,61 +367,138 @@ final class LargeStockScreenshotUITests: XCTestCase {
         shot(app, "\(tag)-gross-gegenstand-verlauf")
     }
 
-    /// Gear detail and inbox while reading and after a failed read, and the note above values that could not be reloaded.
+    /// Gear detail and inbox: placeholder and read error appear and disappear again. Pictures before, during and after.
     @MainActor
     func testDetailLoadingAndError() {
         let tag = screenshotTag()
-        for (name, argument) in [("laden", "-UITestHoldDetailReads"), ("fehler", "-UITestFailDetailReads"),
-                                 ("veraltet", "-UITestFailStockReloads")] {
-            let app = XCUIApplication()
-            app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "inbox", argument,
-                                   "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
-            app.launch()
-            app.first(id: "inboxLink").tapWhenReady(timeout: 30)
-            func check(_ screen: String) {
-                if name == "laden" {
-                    XCTAssertTrue(app.element(labelContaining: "Wird geladen").waitForExistence(timeout: 20))
-                } else {
-                    XCTAssertTrue(app.buttons["stockRetry"].waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
-                }
-                shot(app, "\(tag)-\(screen)-\(name)")
-            }
-            if name == "veraltet" {
-                app.buttons["inboxDismiss"].firstMatch.tapWhenReady(timeout: 20)
-                check("posteingang")
-            } else {
-                check("posteingang")
-                app.navigationBars.buttons.element(boundBy: 0).tap()
-                app.tabBars.buttons["Ausrüstung"].tap()
-                app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'gear.'")).firstMatch.tapWhenReady(timeout: 20)
-                check("gegenstand")
-            }
+        for (kind, argument) in [("laden", "-UITestHoldDetailReads"), ("fehler", "-UITestFailDetailReads")] {
+            let app = launchStates("inbox", argument)
+            XCTAssertTrue(app.first(id: "inboxLink").waitForExistence(timeout: 30))
+            shot(app, "\(tag)-posteingang-\(kind)-1-vorher")
+            app.first(id: "inboxLink").tap()
+            passState(app, kind, "\(tag)-posteingang-\(kind)")
             app.terminate()
+
+            // A second launch: a released hold stays released.
+            let gear = launchStates("inbox", argument)
+            gear.tabBars.buttons["Ausrüstung"].tapWhenReady(timeout: 30)
+            let row = gear.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'gear.'")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20))
+            shot(gear, "\(tag)-gegenstand-\(kind)-1-vorher")
+            row.tap()
+            passState(gear, kind, "\(tag)-gegenstand-\(kind)")
+            gear.terminate()
+        }
+    }
+
+    /// The note above values that could not be reloaded: it stays while a retry fails and goes away after a good one,
+    /// with the new values.
+    @MainActor
+    func testStaleNoteDisappearsAfterRetry() {
+        let tag = screenshotTag()
+        let app = launchStates("inbox", "-UITestFailStockReloads")
+        app.first(id: "inboxLink").tapWhenReady(timeout: 30)
+        let dismiss = app.buttons.matching(identifier: "inboxDismiss").firstMatch
+        // The ride on top, which gets dismissed.
+        let dismissed = app.element(labelContaining: "35 km")
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 20))
+        XCTAssertTrue(dismissed.exists)
+        shot(app, "\(tag)-posteingang-veraltet-1-vorher")
+        dismiss.tap()
+        let retry = app.buttons["stockRetry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
+        shot(app, "\(tag)-posteingang-veraltet-2-waehrend")
+        retry.tap()
+        XCTAssertTrue(retry.waitForExistence(timeout: 20), "Hinweis fehlt nach erneutem Fehler")
+        retry.tap()
+        assertNoStaleNote(app)
+        XCTAssertTrue(dismissed.waitForNonExistence(timeout: 20), "Werte nicht neu geladen")
+        shot(app, "\(tag)-posteingang-veraltet-3-nachher")
+    }
+
+    /// Leaving the screen without retrying drops the note: coming back reads afresh.
+    @MainActor
+    func testStaleNoteDisappearsWhenTheScreenIsLeft() {
+        let app = launchStates("inbox", "-UITestFailStockReloads")
+        app.first(id: "inboxLink").tapWhenReady(timeout: 30)
+        app.buttons.matching(identifier: "inboxDismiss").firstMatch.tapWhenReady(timeout: 20)
+        XCTAssertTrue(app.buttons["stockRetry"].waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.first(id: "inboxLink").tapWhenReady(timeout: 30)
+        XCTAssertTrue(app.buttons["inboxDismiss"].firstMatch.waitForExistence(timeout: 20))
+        assertNoStaleNote(app)
+    }
+
+    /// Nothing new: the history is read again on coming back to it, with unchanged data.
+    @MainActor
+    func testStaleNoteDisappearsWhenNothingChanged() {
+        let tag = screenshotTag()
+        let app = launchStates("history", "-UITestFailStockReloads")
+        app.tabBars.buttons["Verlauf"].tapWhenReady(timeout: 30)
+        let counts = app.element(id: "historyCounts")
+        XCTAssertTrue(counts.waitForExistence(timeout: 30))
+        let before = counts.label
+        shot(app, "\(tag)-verlauf-veraltet-1-vorher")
+        app.tabBars.buttons["Übersicht"].tap()
+        app.tabBars.buttons["Verlauf"].tap()
+        let retry = app.buttons["stockRetry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
+        shot(app, "\(tag)-verlauf-veraltet-2-waehrend")
+        retry.tap()
+        XCTAssertTrue(retry.waitForExistence(timeout: 20), "Hinweis fehlt nach erneutem Fehler")
+        retry.tap()
+        assertNoStaleNote(app)
+        XCTAssertEqual(counts.label, before)
+        shot(app, "\(tag)-verlauf-veraltet-3-nachher")
+    }
+
+    @MainActor
+    private func assertNoStaleNote(_ app: XCUIApplication) {
+        XCTAssertTrue(app.element(labelContaining: "nicht aktuell").waitForNonExistence(timeout: 20), "Hinweis bleibt stehen")
+        XCTAssertFalse(app.buttons["stockRetry"].exists)
+    }
+
+    /// Overview and history: placeholder and read error appear and disappear again.
+    @MainActor
+    func testStockLoadingAndError() {
+        let tag = screenshotTag()
+        for (kind, argument) in [("laden", "-UITestHoldStockReads"), ("fehler", "-UITestFailStockReads")] {
+            // The overview is the first screen: before it there is only the home screen of the iPhone.
+            XCUIDevice.shared.press(.home)
+            let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            XCTAssertTrue(home.wait(for: .runningForeground, timeout: 10))
+            shot(home, "\(tag)-uebersicht-\(kind)-1-vorher")
+            let app = launchStates("history", argument)
+            passState(app, kind, "\(tag)-uebersicht-\(kind)")
+            app.terminate()
+
+            let history = launchStates("history", argument)
+            history.tabBars.buttons["Ausrüstung"].tapWhenReady(timeout: 30)
+            shot(history, "\(tag)-verlauf-\(kind)-1-vorher")
+            history.tabBars.buttons["Verlauf"].tap()
+            passState(history, kind, "\(tag)-verlauf-\(kind)")
+            history.terminate()
         }
     }
 
     @MainActor
-    func testStockLoadingAndError() {
-        let tag = screenshotTag()
-        for (name, argument) in [("laden", "-UITestHoldStockReads"), ("fehler", "-UITestFailStockReads")] {
-            let app = XCUIApplication()
-            app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", "history", argument,
-                                   "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
-            app.launch()
-            for (screen, tab) in [("uebersicht", "Übersicht"), ("verlauf", "Verlauf")] {
-                app.tabBars.buttons[tab].tapWhenReady(timeout: 30)
-                if name == "laden" {
-                    XCTAssertTrue(app.element(labelContaining: "Wird geladen").waitForExistence(timeout: 20))
-                    shot(app, "\(tag)-\(screen)-laden")
-                } else {
-                    let retry = app.buttons["stockRetry"]
-                    XCTAssertTrue(retry.waitForExistence(timeout: 20), "Lesefehler ohne Meldung")
-                    shot(app, "\(tag)-\(screen)-fehler")
-                    retry.tap()
-                    XCTAssertTrue(retry.waitForNonExistence(timeout: 20), "Erneut versuchen lädt nicht")
-                }
-            }
-            app.terminate()
-        }
+    private func launchStates(_ fixture: String, _ argument: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture, argument,
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        return app
+    }
+
+    /// Takes the picture of the state ("laden" or "fehler"), ends it and takes the picture after it.
+    @MainActor
+    private func passState(_ app: XCUIApplication, _ kind: String, _ name: String) {
+        let placeholder = app.element(labelContaining: "Wird geladen"), retry = app.buttons["stockRetry"]
+        XCTAssertTrue((kind == "laden" ? placeholder : retry).waitForExistence(timeout: 30), "Zustand fehlt: \(name)")
+        shot(app, "\(name)-2-waehrend")
+        if kind == "laden" { releaseStockReads() } else { retry.tap() }
+        XCTAssertTrue(placeholder.waitForNonExistence(timeout: 20), "Platzhalter bleibt stehen: \(name)")
+        XCTAssertTrue(retry.waitForNonExistence(timeout: 20), "Fehlermeldung bleibt stehen: \(name)")
+        shot(app, "\(name)-3-nachher")
     }
 }

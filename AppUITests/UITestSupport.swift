@@ -146,6 +146,13 @@ extension XCTestCase {
                                              nil, nil, true)
     }
 
+    /// Releases the reads held by `-UITestHoldStockReads` or `-UITestHoldDetailReads`.
+    func releaseStockReads() {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("de.linolaske.eingelaufen.uitest.releaseStock" as CFString),
+                                             nil, nil, true)
+    }
+
     /// Fake-Trainingsquelle (Debug, Szenarien `slow`/`slow-error`): Der Abgleich läuft, bis der Test ihn freigibt.
     /// Darwin-Mitteilung, weil Test und App getrennte Prozesse im selben Simulator sind
     /// (Name wie `DebugHealthSource.releaseName`).
