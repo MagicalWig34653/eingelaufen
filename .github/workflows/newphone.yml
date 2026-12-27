@@ -4,8 +4,7 @@ name: New iPhone
 # nothing is excluded from the device backup, the restored app adds nothing twice when it reads Health again,
 # and the app's own export and import still work.
 on:
-  push:
-    paths: ['.github/workflows/newphone.yml', 'scripts/newphone.sh', 'AppTests/BackupExclusionTests.swift', 'AppUITests/NewPhoneUITests.swift', 'App/Persistence/**', 'App/Integrations/HealthKit/**', 'Packages/GearCore/Sources/GearCore/Import/**']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -13,7 +12,7 @@ permissions:
 
 concurrency:
   group: newphone-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app

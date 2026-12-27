@@ -2,11 +2,9 @@ name: App
 
 # Review pictures: ScreenshotUITests on an iPhone simulator, light and dark, uploaded as artifacts.
 # Also the app tests (incl. the M9.3 performance limits), the hang walks and the offline proof (docs/REVIEW.md).
-# Manual: `gh workflow run app.yml`. A pull request runs it when this file, the app, its tests or the check scripts
-# change.
+# Called by ci.yml in a Mac run; alone: `gh workflow run app.yml`.
 on:
-  pull_request:
-    paths: ['.github/workflows/app.yml', 'App/**', 'AppTests/**', 'AppUITests/**', 'scripts/check_offline.sh', 'scripts/watch_sockets.sh']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -14,7 +12,7 @@ permissions:
 
 concurrency:
   group: app-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app
