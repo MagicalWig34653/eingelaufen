@@ -96,7 +96,7 @@ final class NewPhoneUITests: XCTestCase {
         app.buttons["settingsDone"].tapWhenReady()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         XCTAssertTrue(app.buttons["gear.Canyon Endurace"].waitForExistence(timeout: 8), "Restored by the import")
-        XCTAssertTrue(app.buttons["gear.Tennisschläger"].exists)
+        XCTAssertTrue(app.reveal(app.buttons["gear.Tennisschläger"]), "Every gear came over")
         shot(app, "5-new-iphone-restored")
     }
 }
