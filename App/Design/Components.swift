@@ -135,7 +135,7 @@ extension ReliefKind {
 
 /// Picture and share for a gear without mounting. A bike borrows the standing of its worst tyre part.
 /// shortcut: stands in until the bike drawings exist (card CAAF3035).
-struct GearArt {
+struct GearArt: Sendable {
     let kind: ReliefKind?
     let ratio: Double?
 

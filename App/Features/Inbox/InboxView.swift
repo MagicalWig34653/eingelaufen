@@ -84,8 +84,7 @@ private struct InboxList: View {
         .accessibilityIdentifier("inboxList")
         .foregroundStyle(Theme.text)
         .headlineInContent()
-        .stockValue($standings, key: offered) { [offered] context in try InboxLanes.load(context, of: offered) }
-        .headlineInContent()
+        .stockValue($standings, key: offered, quiet: true) { [offered] context in try InboxLanes.load(context, of: offered) }
         .sheet(item: $editing) { entry in
             if let activity = activityRow(entry.activity.id) {
                 AssignSheet(activity: activity, initial: Set(entry.pending.proposedGearIDs), showsRemember: true,

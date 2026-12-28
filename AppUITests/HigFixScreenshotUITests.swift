@@ -19,7 +19,11 @@ final class HigFixScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.reveal(app.buttons["ruleAdd"]) || app.buttons[id].waitForExistence(timeout: 8))
         let button = app.buttons[id]
         XCTAssertTrue(button.waitForExistence(timeout: 8), id)
-        for _ in 0..<10 where !button.isHittable {
+        // Asking an off-screen button whether it is hittable fails the test, so look at its frame first.
+        func inReach() -> Bool {
+            app.frame.contains(CGPoint(x: button.frame.midX, y: button.frame.midY)) && button.isHittable
+        }
+        for _ in 0..<10 where !inReach() {
             let width = app.frame.width, middle = button.frame.midY
             if middle < app.frame.height * 0.2 || middle > app.frame.height * 0.8 {
                 app.drag(by: middle - app.frame.height / 2)
@@ -40,7 +44,7 @@ final class HigFixScreenshotUITests: XCTestCase {
         let app = launch("maintenance", extra: ["-UITestFailSave"])
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Canyon Endurace"].tapWhenReady()
-        app.tapRevealed(app.buttons["quick.repaired"])
+        tapInBar(app, "quick.repaired")
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 8))
         settled(app, "18-save-failed")
     }

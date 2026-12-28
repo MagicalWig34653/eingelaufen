@@ -120,7 +120,9 @@ import UIKit
         try await screen("Verlauf", HistoryView(showSettings: .constant(false))) {
             _ = try HistoryData.load(ModelContext(container), filter: HistoryFilter())
         }
-        try await screen("Ausrüstung", GearListView(showSettings: .constant(false)))
+        try await screen("Ausrüstung", GearListView(showSettings: .constant(false))) {
+            _ = try GearTile.load(ModelContext(container))
+        }
         try await screen("Gegenstand", GearDetailView(gearID: bike.id)) {
             _ = try GearLedger.load(ModelContext(container), gearID: bike.id)
         }

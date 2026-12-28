@@ -7,21 +7,15 @@ import SwiftUI
 struct GearListView: View {
     @Binding var showSettings: Bool
     @Query(sort: \GearEntity.name) private var gear: [GearEntity]
-    @Query(filter: #Predicate<InstallationEntity> { $0.endedAt == nil }) private var openInstallations: [InstallationEntity]
-    @Query private var installations: [InstallationEntity]
-    @Query private var summaries: [GearUsageSummaryEntity]
-    @Query private var rules: [MaintenanceRuleEntity]
-    @Query private var events: [MaintenanceEventEntity]
-    @Query private var ledger: [LedgerEntryEntity]
+    /// Tiles are derived off the main thread: the limits read the whole ledger.
+    @State private var tiles: [GearTile]?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var search = ""
     @State private var showArchived = false
     @State private var showAddGear = false
 
-    private var visible: [GearEntity] {
-        let mountedChildren = Set(openInstallations.map(\.childGearID))
-        return gear.filter { !mountedChildren.contains($0.id) }
-            .filter { showArchived || $0.statusRaw != GearStatus.archived.rawValue }
+    private var visible: [GearTile] {
+        (tiles ?? []).filter { showArchived || $0.status != .archived }
             .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
     }
 
@@ -37,12 +31,15 @@ struct GearListView: View {
                     Button("Ausrüstung hinzufügen") { showAddGear = true }.buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("gearListAdd")
                 }
+            } else if tiles == nil {
+                StockPlaceholder()
             } else {
                 list
                     .overlay { if visible.isEmpty { ContentUnavailableView.search(text: search) } }
                     .searchable(text: $search, prompt: "Ausrüstung suchen")
             }
         }
+        .stockValue($tiles, key: 0) { try GearTile.load($0) }
         .trackPage(title: String(localized: "Ausrüstung"))
         .toolbar {
             SettingsToolbarButton(showSettings: $showSettings)
@@ -63,39 +60,23 @@ struct GearListView: View {
     }
 
     private var list: some View {
-        // Derived once per build, on the main thread over the whole stock.
         let visible = visible
-        let reports = MaintenanceReports.build(gear: gear, rules: rules, events: events, ledger: ledger,
-                                               installations: installations, now: Date())
-        let standings = Dictionary(reports.compactMap(\.standing).map { ($0.gearID, $0) }, uniquingKeysWith: { a, _ in a })
-        let parts = Dictionary(grouping: openInstallations, by: \.parentGearID).mapValues { $0.map(\.childGearID) }
-        let usage = Dictionary(summaries.map { ($0.gearID, $0.value) }, uniquingKeysWith: { a, _ in a })
-        let byID = Dictionary(gear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let art = { (g: GearEntity) in
-            GearArt(g, isComponent: false, standing: standings[g.id], parts: (parts[g.id] ?? []).compactMap { byID[$0] },
-                    standings: standings)
-        }
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
                 Text("Ausrüstung")
                     .displayFont(31, relativeTo: .largeTitle, maximum: 36)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(SportCategory.allCases, id: \.self) { category in
-                    let items = visible.filter { $0.categoryRaw == category.rawValue }
+                    let items = visible.filter { $0.category == category }
                     if !items.isEmpty {
                         PageSectionTitle(LocalizedStringKey(DisplayNames.name(for: category)))
-                        let wide = items.filter { isBike($0, parts: parts) }
-                        let small = items.filter { !isBike($0, parts: parts) }
-                        ForEach(wide, id: \.id) { g in
-                            tile(g, wide: true, art: art(g), standing: standings[g.id], usage: usage[g.id],
-                                 parts: (parts[g.id] ?? []).map { standings[$0] })
-                        }
+                        let wide = items.filter(\.isBike)
+                        let small = items.filter { !$0.isBike }
+                        ForEach(wide) { tile($0, wide: true) }
                         if !small.isEmpty {
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top),
                                                      count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
-                                ForEach(small, id: \.id) { g in
-                                    tile(g, wide: false, art: art(g), standing: standings[g.id], usage: usage[g.id], parts: [])
-                                }
+                                ForEach(small) { tile($0, wide: false) }
                             }
                         }
                     }
@@ -106,15 +87,10 @@ struct GearListView: View {
         }
     }
 
-    private func isBike(_ gear: GearEntity, parts: [UUID: [UUID]]) -> Bool {
-        parts[gear.id] != nil || (gear.categoryRaw == SportCategory.cycling.rawValue && gear.subtypeRaw != nil)
-    }
-
-    private func tile(_ g: GearEntity, wide: Bool, art: GearArt, standing: LimitStanding?, usage: UsageSummary?,
-                      parts: [LimitStanding?]) -> some View {
-        let category = SportCategory(rawValue: g.categoryRaw) ?? .other
-        let status = GearStatus(rawValue: g.statusRaw) ?? .active
-        let used = usageText(usage)
+    private func tile(_ g: GearTile, wide: Bool) -> some View {
+        let category = g.category, status = g.status, art = g.art, standing = g.standing
+        let parts = wide ? g.partStandings : []
+        let used = usageText(g.usage)
         // A bike without its own limit speaks through its parts.
         let line = wide && standing == nil ? LimitTexts.parts(parts)
             : standing.map(LimitTexts.status) ?? String(localized: "Nicht beurteilbar")
@@ -160,5 +136,45 @@ struct GearListView: View {
         guard let s, s.uses > 0 else { return String(localized: "Noch nicht verwendet") }
         if case .noData = s.distanceMeters { return s.uses == 1 ? "1 Nutzung" : "\(s.uses) Nutzungen" }
         return DisplayNames.distance(s.distanceMeters)
+    }
+}
+
+/// Everything one tile shows, as plain values.
+struct GearTile: Identifiable, Sendable {
+    let id: UUID
+    let name: String
+    let category: SportCategory
+    let status: GearStatus
+    let isBike: Bool
+    let art: GearArt
+    let standing: LimitStanding?
+    let partStandings: [LimitStanding?]
+    let usage: UsageSummary?
+
+    /// Mounted parts live on the page of their gear, so they get no tile.
+    static func load(_ context: ModelContext) throws -> [GearTile] {
+        let gear = try context.fetch(FetchDescriptor<GearEntity>(sortBy: [SortDescriptor(\.name)]))
+        let installations = try context.fetch(FetchDescriptor<InstallationEntity>())
+        let reports = try MaintenanceReports.build(
+            gear: gear, rules: context.fetch(FetchDescriptor<MaintenanceRuleEntity>()),
+            events: context.fetch(FetchDescriptor<MaintenanceEventEntity>()),
+            ledger: context.fetch(FetchDescriptor<LedgerEntryEntity>()), installations: installations, now: Date())
+        let standings = Dictionary(reports.compactMap(\.standing).map { ($0.gearID, $0) }, uniquingKeysWith: { a, _ in a })
+        let open = installations.filter { $0.endedAt == nil }
+        let parts = Dictionary(grouping: open, by: \.parentGearID).mapValues { $0.map(\.childGearID) }
+        let mounted = Set(open.map(\.childGearID))
+        let usage = try Dictionary(context.fetch(FetchDescriptor<GearUsageSummaryEntity>()).map { ($0.gearID, $0.value) },
+                                   uniquingKeysWith: { a, _ in a })
+        let byID = Dictionary(gear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return gear.filter { !mounted.contains($0.id) }.map { g in
+            let children = parts[g.id] ?? []
+            return GearTile(
+                id: g.id, name: g.name, category: SportCategory(rawValue: g.categoryRaw) ?? .other,
+                status: GearStatus(rawValue: g.statusRaw) ?? .active,
+                isBike: !children.isEmpty || (g.categoryRaw == SportCategory.cycling.rawValue && g.subtypeRaw != nil),
+                art: GearArt(g, isComponent: false, standing: standings[g.id], parts: children.compactMap { byID[$0] },
+                             standings: standings),
+                standing: standings[g.id], partStandings: children.map { standings[$0] }, usage: usage[g.id])
+        }
     }
 }
