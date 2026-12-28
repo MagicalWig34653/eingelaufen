@@ -114,7 +114,7 @@ import UIKit
             }
             window.rootViewController = nil
         }
-        try await screen("Übersicht", OverviewView(showSettings: .constant(false))) {
+        try await screen("Übersicht", OverviewView(showSettings: .constant(false), openGear: { _ in })) {
             _ = try OverviewData.load(ModelContext(container))
         }
         try await screen("Verlauf", HistoryView(showSettings: .constant(false))) {

@@ -2695,6 +2695,336 @@
           }
         }
       }
+    },
+    "Messgrenze erreicht: Prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messgrenze erreicht: Prüfen"
+          }
+        }
+      }
+    },
+    "Kein Hinweis fällig, Messwert unter deiner Grenze": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Hinweis fällig, Messwert unter deiner Grenze"
+          }
+        }
+      }
+    },
+    "Nicht beurteilbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht beurteilbar"
+          }
+        }
+      }
+    },
+    "(unvollständig)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(unvollständig)"
+          }
+        }
+      }
+    },
+    "(Schätzung)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Schätzung)"
+          }
+        }
+      }
+    },
+    "Schmieren, %@ seit Beginn der Erfassung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmieren, %@ seit Beginn der Erfassung"
+          }
+        }
+      }
+    },
+    "Schmieren, %@ seit dem letzten Mal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmieren, %@ seit dem letzten Mal"
+          }
+        }
+      }
+    },
+    "Prüfen, %@ über deiner Grenze": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen, %@ über deiner Grenze"
+          }
+        }
+      }
+    },
+    "Prüfen, Grenze erreicht": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen, Grenze erreicht"
+          }
+        }
+      }
+    },
+    "Bald schmieren, noch %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bald schmieren, noch %@"
+          }
+        }
+      }
+    },
+    "Bald prüfen, noch %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bald prüfen, noch %@"
+          }
+        }
+      }
+    },
+    "Kein Hinweis fällig, noch %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Hinweis fällig, noch %@"
+          }
+        }
+      }
+    },
+    "%@: schmieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: schmieren"
+          }
+        }
+      }
+    },
+    "%@: prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: prüfen"
+          }
+        }
+      }
+    },
+    "%@: bald schmieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: bald schmieren"
+          }
+        }
+      }
+    },
+    "%@: bald prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: bald prüfen"
+          }
+        }
+      }
+    },
+    "1 Nutzung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Nutzung"
+          }
+        }
+      }
+    },
+    "%lld Nutzungen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Nutzungen"
+          }
+        }
+      }
+    },
+    "1 Tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Tag"
+          }
+        }
+      }
+    },
+    "%lld Tage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tage"
+          }
+        }
+      }
+    },
+    "Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst."
+          }
+        }
+      }
+    },
+    "Bahn %lld: %@, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahn %lld: %@, %@"
+          }
+        }
+      }
+    },
+    "Als Nächstes prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes prüfen"
+          }
+        }
+      }
+    },
+    "Eine Runde ist deine eigene Grenze, nicht der echte Verschleiß.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Runde ist deine eigene Grenze, nicht der echte Verschleiß."
+          }
+        }
+      }
+    },
+    "Zuletzt verwendet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt verwendet"
+          }
+        }
+      }
+    },
+    "Letzte Aktivität": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Aktivität"
+          }
+        }
+      }
+    },
+    "Kein Hinweis fällig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Hinweis fällig"
+          }
+        }
+      }
+    },
+    "Alles läuft rund": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles läuft rund"
+          }
+        }
+      }
+    },
+    "zu prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zu prüfen"
+          }
+        }
+      }
+    },
+    "Deine Bahnen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bahnen"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

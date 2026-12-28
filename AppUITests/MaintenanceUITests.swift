@@ -159,12 +159,13 @@ final class MaintenanceUITests: XCTestCase {
     }
 
     @MainActor
-    func testOverviewShowsAtMostThreeHints() {
+    func testOverviewShowsAtMostFourLanes() {
         let app = launch("maintenance")
         XCTAssertTrue(app.element(id: "hint.Kette").waitForExistence(timeout: 8))
-        XCTAssertTrue(app.element(id: "hint.Kette").label.contains("Prüfen"))
+        // The track design says what to do: a distance rule on lubrication reads "Schmieren".
+        XCTAssertTrue(app.element(id: "hint.Kette").label.contains("Schmieren"))
         let hints = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hint.'"))
-        XCTAssertLessThanOrEqual(hints.count, 3)
+        XCTAssertLessThanOrEqual(hints.count, 4)
     }
 
     @MainActor

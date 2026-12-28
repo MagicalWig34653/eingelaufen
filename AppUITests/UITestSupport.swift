@@ -186,7 +186,8 @@ extension XCTestCase {
         XCTFail("Sichern-Dialog schließt nicht")
     }
 
-    /// Öffnen-Dialog von `fileImporter`: die zuletzt gesicherte Backup-Datei wählen.
+    /// Open dialog of `fileImporter`: picks the newest backup file. Earlier tests leave their backups in the
+    /// simulator's Files app; the file name carries the time, so the highest label is the one just saved.
     @MainActor
     func openFromFilesPicker(_ app: XCUIApplication) {
         let backups = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup"))
