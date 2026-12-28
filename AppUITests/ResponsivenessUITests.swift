@@ -76,8 +76,12 @@ final class ResponsivenessUITests: XCTestCase {
         shot(app, "\(tag)-\(fixture)-verlauf")
         let costsTab = tapPoint(of: app.tabBars.buttons["Übersicht"])
         measure("Übersicht vor Kosten") { costsTab.tap() }
-        let costs = tapPoint(of: app.first(id: "costsLink"))
+        // The overview is longer than one screen: a tap below the fold would hit nothing.
+        let costsLink = app.first(id: "costsLink")
+        XCTAssertTrue(app.reveal(costsLink), "Kosten nicht im Bild")
+        let costs = tapPoint(of: costsLink)
         measure("Kosten öffnen") { costs.tap() }
+        XCTAssertTrue(app.navigationBars["Kosten"].waitForExistence(timeout: 10), "Kosten nicht geöffnet")
         shot(app, "\(tag)-\(fixture)-kosten")
         let fromCosts = tapPoint(of: app.navigationBars.buttons.element(boundBy: 0))
         measure("zurück aus Kosten") { fromCosts.tap() }

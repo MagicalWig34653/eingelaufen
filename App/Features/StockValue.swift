@@ -10,15 +10,18 @@ import os
 extension View {
     /// Fills `value` with `load`, again after every commit and whenever `key` changes. `load` gets its own context
     /// and returns plain values only.
+    /// `quiet` is for an extra read beside the screen's own one: its failure must not add a second message and retry.
     func stockValue<Key: Equatable & Sendable, Value: Sendable>(
-        _ value: Binding<Value?>, key: Key, load: @escaping @Sendable (ModelContext) throws -> Value) -> some View {
-        modifier(StockValue(value: value, key: key, load: load))
+        _ value: Binding<Value?>, key: Key, quiet: Bool = false,
+        load: @escaping @Sendable (ModelContext) throws -> Value) -> some View {
+        modifier(StockValue(value: value, key: key, quiet: quiet, load: load))
     }
 }
 
 private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModifier {
     @Binding var value: Value?
     let key: Key
+    let quiet: Bool
     let load: @Sendable (ModelContext) throws -> Value
     @Environment(\.modelContext) private var context
     /// Every command that changes data adds an outbox entry, so the newest one marks the state of the stock.
@@ -38,7 +41,18 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
         var attempt: Int
     }
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if quiet {
+            content.task(id: token) { await read() }
+        } else {
+            reporting(content)
+        }
+    }
+
+    private var token: Token { Token(key: key, change: changes.first?.id, attempt: attempt) }
+
+    private func reporting(_ content: Content) -> some View {
         content
             .environment(\.stockReadFailed, failed)
             // A first read that failed leaves nothing to show; a later one leaves the previous values, so say so.
@@ -62,7 +76,7 @@ private struct StockValue<Key: Equatable & Sendable, Value: Sendable>: ViewModif
                     .frame(maxWidth: .infinity).padding(8).background(.bar)
                 }
             }
-            .task(id: Token(key: key, change: changes.first?.id, attempt: attempt)) { await read() }
+            .task(id: token) { await read() }
     }
 
     private var retryButton: some View {
@@ -132,8 +146,10 @@ struct StockPlaceholder: View {
                         .frame(minHeight: 44)
                     }
                 }
+                .panelRows()
             }
         }
+        .paperList()
         .redacted(reason: .placeholder)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Wird geladen")

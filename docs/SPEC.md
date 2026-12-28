@@ -349,6 +349,13 @@ Ab v1 verfügbare Ereignistypen:
 
 Wartungsvorgang: `GearItem öffnen → Schnellaktion → Speichern`. Datum = jetzt; optional rückdatieren; optionale Notiz, Messwert, Kosten.
 
+**Geprüft** fragt vor dem Speichern „Nächste Prüfung in … km“ und zeigt „Dann wieder bei … km“. Die Angabe wird der Abstand der Prüfregel (Distanz) des Gegenstands; gibt es keine, entsteht sie. Ohne Angabe wird nur die Prüfung eingetragen, ein bisheriger Abstand bleibt.
+
+- Die Prüfung setzt das Profil und die Bahn **nicht** zurück: beide zählen ab Beginn des Teils. Die Grenze ist „Stand bei der letzten Prüfung + Abstand“. Fällig ist die Prüfung nach dem Abstand seit der letzten.
+- Nur ein **Teilewechsel** (neue Instanz, 8.4) beginnt bei null.
+- Für Prüfregeln nach Dauer oder Anzahl gilt dasselbe; Kalenderregeln zählen Tage seit der Prüfung.
+- Bestandsdaten (Regel und frühere Prüfungen) werden ohne Umschreiben so gelesen; Fälligkeiten verschieben sich nicht.
+
 ### 8.2 Intervall ≠ tatsächlicher Verschleiß
 
 Die UI unterscheidet **drei Statusarten**:
@@ -421,7 +428,7 @@ v1 optionales Feld für Kaufpreis und Wartungskosten. Basis-Auswertungen: Gesamt
 
 ### S07 — Wartung erfassen
 
-- Schnellaktionsleiste, sofortiges Speichern ohne Formular möglich.
+- Schnellaktionsleiste, sofortiges Speichern ohne Formular möglich; Ausnahme „Geprüft“ (fragt nach der nächsten Prüfung in km, 8.1).
 - Erweiterung für Datum, Messwerte, Kosten, Notizen.
 - Wenn kein Teil existiert, reicht „Ausrüstung gewartet“ statt erzwungener Komponentenanlage.
 

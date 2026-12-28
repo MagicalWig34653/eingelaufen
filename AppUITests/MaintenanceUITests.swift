@@ -19,9 +19,43 @@ final class MaintenanceUITests: XCTestCase {
         openBikeDetail(app)
         var actions = 0
         app.buttons["quick.lubricated"].tapWhenReady(); actions += 1
-        XCTAssertTrue(app.reveal(app.staticTexts["maintenanceEvent.lubricated"]), "Ereignis steht sofort in der Wartungsliste")
-        XCTAssertTrue(app.staticTexts["maintenanceEvent.lubricated"].label.contains("Geschmiert"))
+        XCTAssertTrue(app.reveal(app.buttons["maintenanceEvent.lubricated"]), "Ereignis steht sofort in der Wartungsliste")
+        XCTAssertTrue(app.buttons["maintenanceEvent.lubricated"].label.contains("Geschmiert"))
         XCTAssertLessThanOrEqual(actions, 3)
+    }
+
+    /// One tap saves, one tap takes it back (card 2F4D91A0).
+    @MainActor
+    func testQuickEntryCanBeTakenBack() {
+        let app = launch("maintenance")
+        openBikeDetail(app)
+        app.buttons["quick.repaired"].tapWhenReady()
+        let undo = app.buttons["undoMaintenance"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["maintenanceEvent.repaired"].exists)
+        app.tapRevealed(undo)
+        XCTAssertTrue(app.buttons["maintenanceEvent.repaired"].waitForNonExistence(timeout: 8))
+        XCTAssertFalse(undo.exists)
+    }
+
+    @MainActor
+    func testEntryCanBeChangedAndDeletedLater() {
+        let app = launch("maintenance")
+        openBikeDetail(app)
+        app.buttons["quick.cleaned"].tapWhenReady()
+        let row = app.buttons["maintenanceEvent.cleaned"]
+        app.tapRevealed(row)
+        let cost = app.textFields["maintenanceCost"]
+        cost.tapWhenReady()
+        cost.typeText("12,50")
+        app.buttons["keyboardDone"].tapWhenReady()
+        app.buttons["maintenanceSave"].tapWhenReady()
+        XCTAssertTrue(app.reveal(row))
+        XCTAssertTrue(row.label.contains("12,50"), row.label)
+        app.tapRevealed(row)
+        app.buttons["maintenanceDelete"].tapWhenReady()
+        app.alerts.buttons["Eintrag löschen"].firstMatch.tapWhenReady()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 8))
     }
 
     @MainActor
@@ -35,7 +69,7 @@ final class MaintenanceUITests: XCTestCase {
         value.typeText("0,4")
         app.buttons["keyboardDone"].tapWhenReady()
         app.buttons["maintenanceSave"].tapWhenReady(); actions += 1
-        let row = app.staticTexts["maintenanceEvent.wearMeasured"]
+        let row = app.buttons["maintenanceEvent.wearMeasured"]
         XCTAssertTrue(app.reveal(row))
         XCTAssertTrue(row.label.contains("0,4"), row.label)
         XCTAssertLessThanOrEqual(actions, 3)
@@ -159,12 +193,13 @@ final class MaintenanceUITests: XCTestCase {
     }
 
     @MainActor
-    func testOverviewShowsAtMostThreeHints() {
+    func testOverviewShowsAtMostFourLanes() {
         let app = launch("maintenance")
         XCTAssertTrue(app.element(id: "hint.Kette").waitForExistence(timeout: 8))
-        XCTAssertTrue(app.element(id: "hint.Kette").label.contains("Prüfen"))
+        // The track design says what to do: a distance rule on lubrication reads "Schmieren".
+        XCTAssertTrue(app.element(id: "hint.Kette").label.contains("Schmieren"))
         let hints = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hint.'"))
-        XCTAssertLessThanOrEqual(hints.count, 3)
+        XCTAssertLessThanOrEqual(hints.count, 4)
     }
 
     @MainActor

@@ -9,15 +9,19 @@ struct AddGearView: View {
     var body: some View {
         NavigationStack {
             List(SportCategory.allCases, id: \.self) { category in
-                NavigationLink(value: category) {
-                    HStack(spacing: 12) {
-                        SymbolBadge(systemName: DisplayNames.symbol(for: category))
-                        Text(DisplayNames.name(for: category))
+                Group {
+                    NavigationLink(value: category) {
+                        HStack(spacing: 12) {
+                            SymbolBadge(systemName: DisplayNames.symbol(for: category))
+                            Text(DisplayNames.name(for: category))
+                        }
+                        .frame(minHeight: 48)
                     }
-                    .frame(minHeight: 48)
+                    .accessibilityIdentifier("category.\(category.rawValue)")
                 }
-                .accessibilityIdentifier("category.\(category.rawValue)")
+                .panelRows()
             }
+            .paperList()
             .navigationTitle("Neue Ausrüstung")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: SportCategory.self) { TemplateListView(category: $0) }
@@ -41,25 +45,29 @@ private struct TemplateListView: View {
 
     var body: some View {
         List {
-            Section("Vorlagen") {
-                ForEach(GearTemplateCatalog.templates(for: category)) { template in
-                    NavigationLink(value: GearDraft(category: category, subtype: template.subtype, suggestedName: DisplayNames.name(for: template))) {
-                        HStack(spacing: 12) {
-                            SymbolBadge(systemName: template.symbol)
-                            Text(DisplayNames.name(for: template))
+            Group {
+                Section("Vorlagen") {
+                    ForEach(GearTemplateCatalog.templates(for: category)) { template in
+                        NavigationLink(value: GearDraft(category: category, subtype: template.subtype, suggestedName: DisplayNames.name(for: template))) {
+                            HStack(spacing: 12) {
+                                SymbolBadge(systemName: template.symbol)
+                                Text(DisplayNames.name(for: template))
+                            }
+                            .frame(minHeight: 48)
                         }
-                        .frame(minHeight: 48)
+                        .accessibilityIdentifier("template.\(template.id)")
                     }
-                    .accessibilityIdentifier("template.\(template.id)")
+                }
+                Section {
+                    NavigationLink(value: GearDraft(category: category, subtype: nil, suggestedName: "")) {
+                        Label("Frei hinzufügen", systemImage: "square.and.pencil").frame(minHeight: 48)
+                    }
+                    .accessibilityIdentifier("template.free")
                 }
             }
-            Section {
-                NavigationLink(value: GearDraft(category: category, subtype: nil, suggestedName: "")) {
-                    Label("Frei hinzufügen", systemImage: "square.and.pencil").frame(minHeight: 48)
-                }
-                .accessibilityIdentifier("template.free")
-            }
+            .panelRows()
         }
+        .paperList()
         .navigationTitle(DisplayNames.name(for: category))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -83,19 +91,24 @@ private struct NameStepView: View {
 
     var body: some View {
         Form {
-            Section {
-                TextField("Name", text: $name)
-                    .focused($focused)
-                    .textInputAutocapitalization(.sentences)
-                    .submitLabel(.done)
-                    .onSubmit { save() }
-                    .accessibilityIdentifier("gearNameField")
-            } header: {
-                Text(DisplayNames.name(for: draft.category))
-            } footer: {
-                Text("Mehr ist nicht nötig. Teile und Wartung kannst du später ergänzen.")
+            Group {
+                Section {
+                    TextField("Name", text: $name)
+                        .focused($focused)
+                        .textInputAutocapitalization(.sentences)
+                        .submitLabel(.done)
+                        .onSubmit { save() }
+                        .accessibilityIdentifier("gearNameField")
+                } header: {
+                    Text(DisplayNames.name(for: draft.category))
+                } footer: {
+                    Text("Mehr ist nicht nötig. Teile und Wartung kannst du später ergänzen.")
+                        .foregroundStyle(Theme.muted)
+                }
             }
+            .panelRows()
         }
+        .paperList()
         .navigationTitle("Name")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -154,6 +154,16 @@
           }
         }
       }
+    },
+    "Womit warst du unterwegs?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Womit warst du unterwegs?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
