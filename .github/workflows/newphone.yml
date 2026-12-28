@@ -32,8 +32,10 @@ jobs:
           device="$(xcrun simctl create ci-iphone 'iPhone 18 Pro' "$runtime")"
           DERIVED_DATA="$RUNNER_TEMP/dd" scripts/newphone.sh "$device" "$RUNNER_TEMP/newphone"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
+        continue-on-error: true
         with:
           name: new-iphone
+          retention-days: 3
           path: ${{ runner.temp }}/newphone
           if-no-files-found: error
