@@ -2,7 +2,7 @@
 
 **Stand:** 28.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 
-**Neues Design Teil 1 (28.12., Karte BCDD7EF9):** Farben hell/dunkel, Schrift Anybody (OFL im Bundle), Bahn und Übersicht nach der Vorlage, auf den Stand mit dem Hintergrund-Lesen der großen Bestände (M9.3) gebracht. Teil 2 und 3 liegen auf `brain/design-integration-056efddf` und sind noch nicht in main.
+**Neues Design (28.12., Karte BCDD7EF9, PR #19):** Teile 1–3, „Geprüft“, HIG-Änderungen und neue Zeichnungen sind in einem Zweig zusammengeführt; alle Ansichten nutzen das neue Aussehen. Die älteren Abschnitte unten zu einzelnen Zweigen sind damit überholt. Als Nächstes: CI, Bildsichtung, TestFlight für „Extern“.
 **Stand:** 11.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 
 ## HIG-Funde Blocker/hoch (25.12.2026, Karte 2F4D91A0): gebaut, nicht zusammengeführt
