@@ -132,8 +132,10 @@ struct StockPlaceholder: View {
                         .frame(minHeight: 44)
                     }
                 }
+                .panelRows()
             }
         }
+        .paperList()
         .redacted(reason: .placeholder)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Wird geladen")

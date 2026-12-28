@@ -72,25 +72,29 @@ struct CostView: View {
 
     var body: some View {
         List {
-            Section {
-                choice("Sportart", value: filter.category.map(DisplayNames.name(for:)) ?? String(localized: "Alle Sportarten"),
-                       selection: $filter.category) {
-                    Text("Alle Sportarten").tag(SportCategory?.none)
-                    ForEach(categories, id: \.self) { Text(DisplayNames.name(for: $0)).tag(Optional($0)) }
+            Group {
+                Section {
+                    choice("Sportart", value: filter.category.map(DisplayNames.name(for:)) ?? String(localized: "Alle Sportarten"),
+                           selection: $filter.category) {
+                        Text("Alle Sportarten").tag(SportCategory?.none)
+                        ForEach(categories, id: \.self) { Text(DisplayNames.name(for: $0)).tag(Optional($0)) }
+                    }
+                    .accessibilityIdentifier("costSport")
+                    choice("Zeitraum", value: DisplayNames.name(for: filter.period), selection: $filter.period) {
+                        ForEach(HistoryPeriod.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
+                    }
+                    .accessibilityIdentifier("costPeriod")
+                } footer: {
+                    if filter.period != .all {
+                        Text("Wartungskosten zählen nach dem Datum der Wartung. Ein Kaufpreis zählt nur mit Kaufdatum im Zeitraum.")
+                            .foregroundStyle(Theme.muted)
+                    }
                 }
-                .accessibilityIdentifier("costSport")
-                choice("Zeitraum", value: DisplayNames.name(for: filter.period), selection: $filter.period) {
-                    ForEach(HistoryPeriod.allCases, id: \.self) { Text(DisplayNames.name(for: $0)).tag($0) }
-                }
-                .accessibilityIdentifier("costPeriod")
-            } footer: {
-                if filter.period != .all {
-                    Text("Wartungskosten zählen nach dem Datum der Wartung. Ein Kaufpreis zählt nur mit Kaufdatum im Zeitraum.")
-                        .foregroundStyle(Theme.muted)
-                }
+                CostSections(filter: $filter)
             }
-            CostSections(filter: $filter)
+            .panelRows()
         }
+        .paperList()
         .accessibilityIdentifier("costsList")
         .navigationTitle("Kosten")
         .navigationBarTitleDisplayMode(.inline)

@@ -41,43 +41,47 @@ struct MaintenanceFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    DatePicker("Datum", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
-                    field(kind == .wearMeasured ? "Messwert" : "Messwert (optional)") { title in
-                        TextField(title, text: $measurementText, prompt: prompt("Zahl eingeben"))
-                            .keyboardType(.decimalPad).focused($numberFocused)
-                            .accessibilityIdentifier("maintenanceMeasurement")
-                    }
-                    field("Kosten in € (optional)") { title in
-                        TextField(title, text: $costText, prompt: prompt("Betrag eingeben"))
-                            .keyboardType(.decimalPad).focused($numberFocused)
-                            .accessibilityIdentifier("maintenanceCost")
-                    }
-                    field(kind == .custom ? "Bezeichnung" : "Notiz (optional)") { title in
-                        TextField(title, text: $notes, prompt: prompt("Text eingeben"), axis: .vertical)
-                            .accessibilityIdentifier("maintenanceNotes")
-                    }
-                } footer: {
-                    if kind == .wearMeasured { Text("Die Einheit legst du selbst fest, zum Beispiel Prozent Kettenlängung.").foregroundStyle(Theme.muted) }
-                }
-                if let editing {
+                Group {
                     Section {
-                        Button(role: .destructive) { confirmDelete = true } label: {
-                            Label("Eintrag löschen", systemImage: "trash").foregroundStyle(Theme.errorText)
+                        DatePicker("Datum", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
+                        field(kind == .wearMeasured ? "Messwert" : "Messwert (optional)") { title in
+                            TextField(title, text: $measurementText, prompt: prompt("Zahl eingeben"))
+                                .keyboardType(.decimalPad).focused($numberFocused)
+                                .accessibilityIdentifier("maintenanceMeasurement")
                         }
-                        .accessibilityIdentifier("maintenanceDelete")
-                        // An alert, because the consequence below the button stays readable and "Abbrechen" is offered.
-                        .alert("Diesen Eintrag löschen?", isPresented: $confirmDelete) {
-                            Button("Eintrag löschen", role: .destructive) {
-                                Task { if await model.run(.removeMaintenance(editing.id)) != nil { dismiss() } }
-                            }
-                            Button("Abbrechen", role: .cancel) {}
+                        field("Kosten in € (optional)") { title in
+                            TextField(title, text: $costText, prompt: prompt("Betrag eingeben"))
+                                .keyboardType(.decimalPad).focused($numberFocused)
+                                .accessibilityIdentifier("maintenanceCost")
+                        }
+                        field(kind == .custom ? "Bezeichnung" : "Notiz (optional)") { title in
+                            TextField(title, text: $notes, prompt: prompt("Text eingeben"), axis: .vertical)
+                                .accessibilityIdentifier("maintenanceNotes")
                         }
                     } footer: {
-                        Text("Die nächste Fälligkeit wird dann ohne ihn berechnet.").foregroundStyle(Theme.muted)
+                        if kind == .wearMeasured { Text("Die Einheit legst du selbst fest, zum Beispiel Prozent Kettenlängung.").foregroundStyle(Theme.muted) }
+                    }
+                    if let editing {
+                        Section {
+                            Button(role: .destructive) { confirmDelete = true } label: {
+                                Label("Eintrag löschen", systemImage: "trash").foregroundStyle(Theme.errorText)
+                            }
+                            .accessibilityIdentifier("maintenanceDelete")
+                            // An alert, because the consequence below the button stays readable and "Abbrechen" is offered.
+                            .alert("Diesen Eintrag löschen?", isPresented: $confirmDelete) {
+                                Button("Eintrag löschen", role: .destructive) {
+                                    Task { if await model.run(.removeMaintenance(editing.id)) != nil { dismiss() } }
+                                }
+                                Button("Abbrechen", role: .cancel) {}
+                            }
+                        } footer: {
+                            Text("Die nächste Fälligkeit wird dann ohne ihn berechnet.").foregroundStyle(Theme.muted)
+                        }
                     }
                 }
+                .panelRows()
             }
+            .paperList()
             .navigationTitle(DisplayNames.name(for: kind))
             // Between two buttons an inline title is cut off at the largest text sizes.
             .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize ? .large : .inline)
@@ -164,44 +168,48 @@ struct RuleFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Picker("Art", selection: $kind) {
-                        ForEach(Self.kinds, id: \.self) { k in
-                            Text(k == .wearMeasured ? String(localized: "Messgrenze") : DisplayNames.name(for: k)).tag(k)
-                        }
-                    }
-                    .accessibilityIdentifier("ruleKind")
-                    if !isLimit {
-                        Picker("Messgröße", selection: $metric) {
-                            Text("Distanz").tag(UsageMetricKind.distance)
-                            Text("Dauer").tag(UsageMetricKind.duration)
-                            Text("Anzahl").tag(UsageMetricKind.uses)
-                            Text("Kalender").tag(UsageMetricKind.calendarAge)
-                        }
-                        .accessibilityIdentifier("ruleMetric")
-                    }
-                    TextField(isLimit ? "Grenzwert" : "Intervall (\(unitLabel))", text: $intervalText)
-                        .keyboardType(.decimalPad).focused($numberFocused)
-                        .accessibilityIdentifier("ruleInterval")
-                    if !isLimit {
-                        TextField("Vorwarnung (\(unitLabel), optional)", text: $leadText)
-                            .keyboardType(.decimalPad).focused($numberFocused)
-                            .accessibilityIdentifier("ruleLead")
-                    }
-                    Toggle("Regel aktiv", isOn: $enabled).accessibilityIdentifier("ruleEnabled")
-                } footer: {
-                    Text("Ein Intervall ist ein Hinweis zum Prüfen, keine Aussage über den tatsächlichen Verschleiß.")
-                        .foregroundStyle(Theme.muted)
-                }
-                if let editing {
+                Group {
                     Section {
-                        Button("Regel löschen", role: .destructive) {
-                            Task { if await model.run(.removeMaintenanceRule(editing.id)) != nil { dismiss() } }
+                        Picker("Art", selection: $kind) {
+                            ForEach(Self.kinds, id: \.self) { k in
+                                Text(k == .wearMeasured ? String(localized: "Messgrenze") : DisplayNames.name(for: k)).tag(k)
+                            }
                         }
-                        .accessibilityIdentifier("ruleDelete")
+                        .accessibilityIdentifier("ruleKind")
+                        if !isLimit {
+                            Picker("Messgröße", selection: $metric) {
+                                Text("Distanz").tag(UsageMetricKind.distance)
+                                Text("Dauer").tag(UsageMetricKind.duration)
+                                Text("Anzahl").tag(UsageMetricKind.uses)
+                                Text("Kalender").tag(UsageMetricKind.calendarAge)
+                            }
+                            .accessibilityIdentifier("ruleMetric")
+                        }
+                        TextField(isLimit ? "Grenzwert" : "Intervall (\(unitLabel))", text: $intervalText)
+                            .keyboardType(.decimalPad).focused($numberFocused)
+                            .accessibilityIdentifier("ruleInterval")
+                        if !isLimit {
+                            TextField("Vorwarnung (\(unitLabel), optional)", text: $leadText)
+                                .keyboardType(.decimalPad).focused($numberFocused)
+                                .accessibilityIdentifier("ruleLead")
+                        }
+                        Toggle("Regel aktiv", isOn: $enabled).accessibilityIdentifier("ruleEnabled")
+                    } footer: {
+                        Text("Ein Intervall ist ein Hinweis zum Prüfen, keine Aussage über den tatsächlichen Verschleiß.")
+                            .foregroundStyle(Theme.muted)
+                    }
+                    if let editing {
+                        Section {
+                            Button("Regel löschen", role: .destructive) {
+                                Task { if await model.run(.removeMaintenanceRule(editing.id)) != nil { dismiss() } }
+                            }
+                            .accessibilityIdentifier("ruleDelete")
+                        }
                     }
                 }
+                .panelRows()
             }
+            .paperList()
             .navigationTitle(editing == nil ? "Neue Regel" : "Regel")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

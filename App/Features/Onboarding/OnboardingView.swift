@@ -30,7 +30,9 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
+                .foregroundStyle(Theme.text)
             }
+            .background(Theme.background.ignoresSafeArea())
             .navigationTitle("Willkommen")
             .navigationBarTitleDisplayMode(.large)
             .safeAreaInset(edge: .bottom) { actions }
@@ -43,7 +45,7 @@ struct OnboardingView: View {
 
     private var sportsStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Welche Sportarten machst du?").font(.title2.bold())
+            Text("Welche Sportarten machst du?").displayFont(24, relativeTo: .title2, maximum: 40)
             Text("Mehrfachauswahl möglich. Du kannst das später ändern.").foregroundStyle(Theme.muted)
             ForEach(SportCategory.allCases, id: \.self) { category in
                 let selected = categories.contains(category)
@@ -51,7 +53,7 @@ struct OnboardingView: View {
                     if selected { categories.remove(category) } else { categories.insert(category) }
                 } label: {
                     SymbolBadge(systemName: DisplayNames.symbol(for: category))
-                    Text(DisplayNames.name(for: category)).foregroundStyle(.primary)
+                    Text(DisplayNames.name(for: category))
                 }
             }
         }
@@ -64,11 +66,11 @@ struct OnboardingView: View {
                 label()
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? Color.accentColor : Theme.muted)
+                    .foregroundStyle(selected ? Theme.accent : Theme.muted)
             }
             .padding(8)
             .frame(minHeight: 48)
-            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12))
+            .panelCard(radius: 12)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -77,14 +79,14 @@ struct OnboardingView: View {
 
     private var healthStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Apple Health").font(.title2.bold())
+            Text("Apple Health").displayFont(24, relativeTo: .title2, maximum: 40)
             Text("Eingelaufen kann deine Workouts aus Apple Health lesen, damit Ausrüstung ohne Handarbeit mitzählt. Es wird nichts geschrieben und nichts hochgeladen.")
             Text("Welche Trainings sollen übernommen werden?").font(.headline).padding(.top, 4)
             ForEach(ImportWindow.allCases, id: \.self) { option in
                 choiceRow(selected: window == option, identifier: "window.\(option.days ?? 0)") {
                     window = option
                 } label: {
-                    Text(HealthTexts.window(option)).foregroundStyle(.primary).padding(.leading, 8)
+                    Text(HealthTexts.window(option)).padding(.leading, 8)
                 }
             }
             Text("Wann neue Trainings im Hintergrund ankommen, entscheidet iOS; beim Öffnen gleicht die App ab. Du kannst das auch später in den Einstellungen verbinden und Aktivitäten von Hand eintragen.")
@@ -94,7 +96,7 @@ struct OnboardingView: View {
 
     private var firstGearStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Dein erstes Ausrüstungsteil").font(.title2.bold())
+            Text("Dein erstes Ausrüstungsteil").displayFont(24, relativeTo: .title2, maximum: 40)
             Text("Mit einer Vorlage genügt ein Name, zum Beispiel für Laufschuhe oder dein Rad. Das geht auch später.")
             if !gear.isEmpty {
                 Label("\(gear.count) angelegt", systemImage: "checkmark.circle")
@@ -142,7 +144,7 @@ struct OnboardingView: View {
         .controlSize(.large)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(.bar)
+        .background(Theme.background)
     }
 
     private func finish() {

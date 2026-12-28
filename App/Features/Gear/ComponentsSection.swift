@@ -166,35 +166,39 @@ struct AddComponentSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if !templates.isEmpty {
-                    Section("Starter-Vorlagen") {
-                        ForEach(templates) { t in
-                            Button {
-                                selected = t.id
-                                name = DisplayNames.name(for: t)
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(DisplayNames.name(for: t))
-                                        if t.isSafetyCritical {
-                                            Text("Sicherheitsrelevant: nur Prüfhinweise, nie ein Freigabesignal.").font(.footnote).foregroundStyle(Theme.muted)
+                Group {
+                    if !templates.isEmpty {
+                        Section("Starter-Vorlagen") {
+                            ForEach(templates) { t in
+                                Button {
+                                    selected = t.id
+                                    name = DisplayNames.name(for: t)
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(DisplayNames.name(for: t))
+                                            if t.isSafetyCritical {
+                                                Text("Sicherheitsrelevant: nur Prüfhinweise, nie ein Freigabesignal.").font(.footnote).foregroundStyle(Theme.muted)
+                                            }
                                         }
+                                        Spacer()
+                                        if selected == t.id { Image(systemName: "checkmark").accessibilityLabel("Gewählt") }
                                     }
-                                    Spacer()
-                                    if selected == t.id { Image(systemName: "checkmark").accessibilityLabel("Gewählt") }
+                                    .frame(minHeight: 44)
                                 }
-                                .frame(minHeight: 44)
+                                .foregroundStyle(.primary)
+                                .accessibilityIdentifier("componentTemplate.\(t.id)")
                             }
-                            .foregroundStyle(.primary)
-                            .accessibilityIdentifier("componentTemplate.\(t.id)")
                         }
                     }
+                    Section("Teil") {
+                        TextField("Name", text: $name).accessibilityIdentifier("componentName")
+                        DatePicker("Eingebaut am", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
+                    }
                 }
-                Section("Teil") {
-                    TextField("Name", text: $name).accessibilityIdentifier("componentName")
-                    DatePicker("Eingebaut am", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
-                }
+                .panelRows()
             }
+            .paperList()
             .navigationTitle("Komponente hinzufügen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -259,49 +263,53 @@ struct ComponentActionSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                switch mode {
-                case .replace:
+                Group {
+                    switch mode {
+                    case .replace:
+                        Section {
+                            TextField("Name des neuen Teils", text: $name).focused($nameFocused).accessibilityIdentifier("replaceName")
+                        } footer: {
+                            Text("Das neue Teil beginnt bei null. Der Verschleiß des alten Teils bleibt erhalten und bleibt unter „Frühere Komponenten“ aufrufbar.")
+                                .foregroundStyle(Theme.muted)
+                        }
+                        Section("Altes Teil") {
+                            Picker("Danach", selection: $oldBecomes) {
+                                Text("Einlagern").tag(GearStatus?.some(.stored))
+                                Text("Ausmustern").tag(GearStatus?.some(.retired))
+                                Text("Unverändert").tag(GearStatus?.none)
+                            }
+                            .accessibilityIdentifier("replaceOldStatus")
+                        }
+                    case .move:
+                        Section("Neu verbauen in") {
+                            ForEach(candidates, id: \.id) { g in
+                                Button {
+                                    newParent = g.id
+                                } label: {
+                                    HStack {
+                                        Text(g.name)
+                                        Spacer()
+                                        if newParent == g.id { Image(systemName: "checkmark").accessibilityLabel("Gewählt") }
+                                    }
+                                    .frame(minHeight: 44)
+                                }
+                                .foregroundStyle(.primary)
+                                .accessibilityIdentifier("movePick.\(g.name)")
+                            }
+                        }
+                    case .unmount:
+                        Section { Text("Das Teil bleibt mit seiner Historie bestehen und kann später wieder verbaut werden.") }
+                    }
                     Section {
-                        TextField("Name des neuen Teils", text: $name).focused($nameFocused).accessibilityIdentifier("replaceName")
+                        DatePicker("Zeitpunkt", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                     } footer: {
-                        Text("Das neue Teil beginnt bei null. Der Verschleiß des alten Teils bleibt erhalten und bleibt unter „Frühere Komponenten“ aufrufbar.")
+                        Text("Ein früherer Zeitpunkt ist möglich. Die Nutzung dazwischen wird neu zugeordnet.")
                             .foregroundStyle(Theme.muted)
                     }
-                    Section("Altes Teil") {
-                        Picker("Danach", selection: $oldBecomes) {
-                            Text("Einlagern").tag(GearStatus?.some(.stored))
-                            Text("Ausmustern").tag(GearStatus?.some(.retired))
-                            Text("Unverändert").tag(GearStatus?.none)
-                        }
-                        .accessibilityIdentifier("replaceOldStatus")
-                    }
-                case .move:
-                    Section("Neu verbauen in") {
-                        ForEach(candidates, id: \.id) { g in
-                            Button {
-                                newParent = g.id
-                            } label: {
-                                HStack {
-                                    Text(g.name)
-                                    Spacer()
-                                    if newParent == g.id { Image(systemName: "checkmark").accessibilityLabel("Gewählt") }
-                                }
-                                .frame(minHeight: 44)
-                            }
-                            .foregroundStyle(.primary)
-                            .accessibilityIdentifier("movePick.\(g.name)")
-                        }
-                    }
-                case .unmount:
-                    Section { Text("Das Teil bleibt mit seiner Historie bestehen und kann später wieder verbaut werden.") }
                 }
-                Section {
-                    DatePicker("Zeitpunkt", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
-                } footer: {
-                    Text("Ein früherer Zeitpunkt ist möglich. Die Nutzung dazwischen wird neu zugeordnet.")
-                        .foregroundStyle(Theme.muted)
-                }
+                .panelRows()
             }
+            .paperList()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
