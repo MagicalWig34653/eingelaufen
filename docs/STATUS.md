@@ -2,7 +2,7 @@
 
 **Stand:** 28.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 
-**Neues Design (28.12., Karte BCDD7EF9, PR #19):** Teile 1–3, „Geprüft“, HIG-Änderungen und neue Zeichnungen sind in einem Zweig zusammengeführt; alle Ansichten nutzen das neue Aussehen. Die älteren Abschnitte unten zu einzelnen Zweigen sind damit überholt. Als Nächstes: CI, Bildsichtung, TestFlight für „Extern“.
+**Neues Design (28.12., Karte BCDD7EF9):** PR #19 ist in main (92333f6), alle Ansichten im neuen Design. TestFlight 0.1.0 (14) ist an „intern“ und „Extern“ verteilt und seit 28.12. 23:05 in Apples Beta-Prüfung. Offen: nach der Freigabe den öffentlichen Link ins README und die Webseite informieren (L-c905). Die älteren Abschnitte unten zu einzelnen Zweigen sind überholt.
 **Stand:** 11.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 
 ## HIG-Funde Blocker/hoch (25.12.2026, Karte 2F4D91A0): gebaut, nicht zusammengeführt
