@@ -13,20 +13,32 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        LogoMark().frame(width: 64, height: 64)
+                        ScreenHeadline(text: "Einstellungen")
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
                 HealthSettingsSection()
                 AssignmentSettingsSection()
                 NotificationSettingsSection()
                 DataSettingsSection()
-                Section("Datenschutz") {
-                    Text("Alle Daten bleiben auf diesem Gerät. Kein Konto, kein Server, kein Tracking.")
-                }
-                Section("Über Eingelaufen") {
+                Section {
                     LabeledContent("Version", value: version)
+                } header: {
+                    SectionTitle("Über Eingelaufen")
+                } footer: {
+                    Text("Alle Daten bleiben auf diesem Gerät. Kein Konto, kein Server, kein Tracking.")
+                        .foregroundStyle(Theme.muted)
                 }
+                .panelRows()
             }
+            .paperList()
             .healthErrorAlert()
             .navigationTitle("Einstellungen")
-            .navigationBarTitleDisplayMode(.inline)
+            .headlineInContent()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() }.accessibilityIdentifier("settingsDone") }
             }

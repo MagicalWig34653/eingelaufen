@@ -58,8 +58,8 @@ extension DisplayNames {
         switch state {
         case .due: (.red, "exclamationmark.triangle.fill")
         case .dueSoon: (.orange, "clock.badge.exclamationmark")
-        case .belowInterval: (.secondary, "circle")
-        case .unknown: (.secondary, "questionmark.circle")
+        case .belowInterval: (Theme.muted, "circle")
+        case .unknown: (Theme.muted, "questionmark.circle")
         }
     }
 
@@ -71,9 +71,16 @@ extension DisplayNames {
         String(localized: "Messgrenze \(number(limit)) (Einheit wie beim Messwert)")
     }
 
-    static func number(_ value: Double, maxFraction: Int = 2) -> String {
+    /// A number for an editable field: without grouping, so that deleting or adding a digit cannot shift its meaning.
+    static func inputNumber(_ value: Double, locale: Locale = .current) -> String {
+        number(value, grouping: false, locale: locale)
+    }
+
+    static func number(_ value: Double, maxFraction: Int = 2, grouping: Bool = true, locale: Locale = .current) -> String {
         let f = NumberFormatter()
+        f.locale = locale
         f.numberStyle = .decimal
+        f.usesGroupingSeparator = grouping
         f.maximumFractionDigits = maxFraction
         return f.string(from: value as NSNumber) ?? "\(value)"
     }
@@ -121,13 +128,21 @@ extension DisplayNames {
 enum MaintenanceReports {
     static func build(gear: [GearEntity], rules: [MaintenanceRuleEntity], events: [MaintenanceEventEntity],
                       ledger: [LedgerEntryEntity], installations: [InstallationEntity], now: Date) -> [GearMaintenanceReport] {
+        // Translate only the entries a report reads (every report filters on its own item).
+        let relevant = Set(rules.map(\.gearID)).union(events.map(\.gearID))
+        return build(gear: gear, rules: rules, events: events, entries: ledger.filter { relevant.contains($0.gearID) }.map(\.value),
+                     installations: installations, now: now)
+    }
+
+    /// For screens that read the ledger off the main thread; `only` limits the reports to these items.
+    static func build(gear: [GearEntity], rules: [MaintenanceRuleEntity], events: [MaintenanceEventEntity],
+                      entries: [UsageLedgerEntry], installations: [InstallationEntity], now: Date,
+                      only: Set<UUID>? = nil) -> [GearMaintenanceReport] {
         let items = gear.map(\.value)
         let ruleValues = rules.map(\.value), eventValues = events.map(\.value)
         let relevant = Set(ruleValues.map(\.gearID)).union(eventValues.map(\.gearID))
-        // Nur die Einträge übersetzen, die ein Bericht liest (jeder Bericht filtert auf seinen Gegenstand).
-        let entries = relevant.isEmpty ? [] : ledger.filter { relevant.contains($0.gearID) }.map(\.value)
         let mounts = installations.map(\.value)
-        return items.filter { relevant.contains($0.id) }.map {
+        return items.filter { relevant.contains($0.id) && only?.contains($0.id) != false }.map {
             MaintenanceEvaluator.report(gearID: $0.id, rules: ruleValues, events: eventValues, entries: entries,
                                         installations: mounts, gear: items, now: now)
         }

@@ -26,6 +26,9 @@ public struct IntervalStatus: Equatable, Sendable {
     /// Wert seit Bezugspunkt in der Einheit der Regel (m, s, Anzahl, Tage); `noData` und unvollständige Summen bleiben erhalten.
     public var value: Metric<Double>
     public var state: RuleState
+    /// Usage the part already had at its last check (inspection rules only). A check never sets the lane or the profile
+    /// back; only a new part starts at zero. `value` and `state` stay counted from the last check.
+    public var carried: Double = 0
 
     public init(rule: MaintenanceRule, baseline: IntervalBaseline, value: Metric<Double>, state: RuleState) {
         self.rule = rule
@@ -34,13 +37,21 @@ public struct IntervalStatus: Equatable, Sendable {
         self.state = state
     }
 
-    /// Anteil am Intervall (1 = erreicht); `nil`, wenn kein Wert vorliegt.
+    /// What the lane shows: usage since the part began.
+    public var total: Double? {
+        switch value {
+        case .noData: nil
+        case let .measured(v, _), let .estimate(v, _): carried + v
+        }
+    }
+
+    /// Total at which the next check is due.
+    public var target: Double { carried + rule.intervalValue }
+
+    /// Share of the target (1 = reached); `nil` without a value.
     public var fractionUsed: Double? {
         guard rule.intervalValue > 0 else { return nil }
-        switch value {
-        case .noData: return nil
-        case let .measured(v, _), let .estimate(v, _): return v / rule.intervalValue
-        }
+        return total.map { $0 / target }
     }
 }
 
@@ -176,7 +187,9 @@ public enum MaintenanceEvaluator {
             default: value = .measured(Double(summary.uses), isComplete: true)
             }
         }
-        return IntervalStatus(rule: rule, baseline: baseline, value: value, state: state(of: value, rule: rule))
+        var status = IntervalStatus(rule: rule, baseline: baseline, value: value, state: state(of: value, rule: rule))
+        if rule.kind == .inspected, let last { status.carried = query.usage(of: gearID, through: last, metric: rule.metric) }
+        return status
     }
 
     private static func state(of value: Metric<Double>, rule: MaintenanceRule) -> RuleState {

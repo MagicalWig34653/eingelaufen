@@ -22,27 +22,30 @@ struct HistoryView: View {
                         Label("Noch keine Aktivitäten", systemImage: "clock.arrow.circlepath")
                     } description: {
                         Text("Trage eine Aktivität ein oder verbinde Apple Health in den Einstellungen, damit deine Ausrüstung mitzählt.")
+                            .foregroundStyle(Theme.muted)
                     } actions: {
-                        Button("Aktivität eintragen") { showAddActivity = true }.prominentAction()
+                        Button("Aktivität eintragen") { showAddActivity = true }.buttonStyle(PillButtonStyle())
                             .accessibilityIdentifier("historyAdd")
                     }
                 } else {
-                    HistoryTimeline(data: data, filter: $filter, showFilter: $showFilter)
+                    HistoryTimeline(data: data, categories: categories, filter: $filter, showFilter: $showFilter)
                 }
             } else {
                 StockPlaceholder()
             }
         }
         .stockValue($data, key: filter) { [filter] context in try HistoryData.load(context, filter: filter) }
+        .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Verlauf")
+        .headlineInContent()
         .toolbar {
             SettingsToolbarButton(showSettings: $showSettings)
             if !isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showFilter = true } label: {
-                        Image(systemName: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        Image(systemName: filter.narrowsBySheet ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                     }
-                    .accessibilityLabel(filter.isActive ? "Filter (aktiv)" : "Filter")
+                    .accessibilityLabel(filter.narrowsBySheet ? "Filter (aktiv)" : "Filter")
                     .accessibilityIdentifier("historyFilter")
                 }
             }
@@ -58,7 +61,7 @@ struct HistoryView: View {
         }
         .sheet(isPresented: $showAddActivity) { ManualActivityView(preselectedGearID: nil) }
         .sheet(isPresented: $showFilter) {
-            HistoryFilterSheet(filter: $filter, categories: categories, gear: gear.sorted { $0.name < $1.name })
+            HistoryFilterSheet(filter: $filter, gear: gear.sorted { $0.name < $1.name })
         }
     }
 
@@ -79,6 +82,8 @@ struct HistoryData: Sendable {
     var gearNames: [UUID: String]
     /// Parts are gear that has ever been mounted somewhere.
     var parts: Set<UUID>
+    /// Event types that exist at all, so no chip leads to a certain dead end.
+    var types: Set<HistoryEventType>
     var names: ActivityGearNames
 
     static func load(_ context: ModelContext, filter: HistoryFilter) throws -> HistoryData {
@@ -102,9 +107,14 @@ struct HistoryData: Sendable {
         var categories = Set(Set(records.map(\.sportType)).map { SportCatalog.category(for: $0) })
         let serviced = Set(maintenance.map(\.gearID))
         categories.formUnion(items.filter { serviced.contains($0.id) }.map(\.category))
+        var types = Set(maintenance.map { event in
+            [.partInstalled, .partRemoved, .partReplaced].contains(event.kind) ? HistoryEventType.partChange : .maintenance
+        })
+        if !records.isEmpty { types.insert(.activity) }
         return HistoryData(filter: filter, result: result, isEmpty: records.isEmpty && maintenance.isEmpty, categories: categories,
                            gearNames: Dictionary(items.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }),
                            parts: Set(installations.map(\.childGearID)),
+                           types: types,
                            names: ActivityGearNames(assignments: try context.fetch(FetchDescriptor<AssignmentEntity>()),
                                                     pendings: try context.fetch(FetchDescriptor<PendingEntity>()), gear: gear))
     }
@@ -112,6 +122,7 @@ struct HistoryData: Sendable {
 
 private struct HistoryTimeline: View {
     let data: HistoryData
+    let categories: [SportCategory]
     @Binding var filter: HistoryFilter
     @Binding var showFilter: Bool
     /// Rows in the list; more follow when scrolling to the end. Thousands at once stall the screen.
@@ -120,30 +131,44 @@ private struct HistoryTimeline: View {
 
     var body: some View {
         let result = data.result, gearNames = data.gearNames
-        if result.entries.isEmpty {
-            ContentUnavailableView {
-                Label("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle")
-            } description: {
-                Text("Für „\(filterDescription)“ gibt es nichts im Verlauf.")
-            } actions: {
-                Button("Filter zurücksetzen") { filter = HistoryFilter() }.prominentAction()
-                    .accessibilityIdentifier("historyEmptyReset")
-                Button("Filter ändern") { showFilter = true }
-                    .accessibilityIdentifier("historyEmptyChange")
+        List {
+            Section {
+                ScreenHeadline(text: "Verlauf")
+                HistoryChips(filter: $filter, categories: categories, types: types)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
-        } else {
-            List {
+            .timelineRows()
+            if result.entries.isEmpty {
+                Section {
+                    ContentUnavailableView {
+                        Label("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle")
+                    } description: {
+                        Text("Für „\(filterDescription)“ gibt es nichts im Verlauf.")
+                            .foregroundStyle(Theme.muted)
+                    } actions: {
+                        Button("Filter zurücksetzen") { filter = HistoryFilter() }.buttonStyle(PillButtonStyle())
+                            .accessibilityIdentifier("historyEmptyReset")
+                        if filter.narrowsBySheet {
+                            Button("Filter ändern") { showFilter = true }.buttonStyle(.borderless)
+                                .accessibilityIdentifier("historyEmptyChange")
+                        }
+                    }
+                }
+                .timelineRows()
+            } else {
                 HistorySummarySection(summary: result.summary, filterDescription: data.filter.isActive ? filterDescription : nil,
-                                      isPart: data.filter.gearID.map(data.parts.contains) ?? false) {
+                                      isPart: data.filter.gearID.map(data.parts.contains) ?? false,
+                                      showsReset: filter.narrowsBySheet) {
                     filter = HistoryFilter()
                 }
+                .timelineRows()
                 Section {
                     ForEach(result.entries.prefix(limit)) { entry in
                         // Genau eine Ansicht je Eintrag: bei einem `switch` direkt im `ForEach` baut die Liste alle Zeilen auf.
                         VStack(alignment: .leading, spacing: 0) {
                             switch entry {
                             case .activity(let a):
-                                ActivityRow(activity: a, gearNames: data.names.text(for: a.id), linked: true)
+                                HistoryActivityRow(activity: a, gearNames: data.names.text(for: a.id))
                             case .maintenance(let m):
                                 MaintenanceHistoryRow(event: m, title: DisplayNames.title(for: m.kind, parts: result.parts[m.id],
                                                                                           gearNames: gearNames),
@@ -158,10 +183,20 @@ private struct HistoryTimeline: View {
                             .id(limit)
                     }
                 }
+                .timelineRows()
             }
-            .accessibilityIdentifier("historyList")
-            .onChange(of: data.filter) { limit = Self.page }
         }
+        .listStyle(.plain)
+        .paperList()
+        .accessibilityIdentifier("historyList")
+        .onChange(of: data.filter) { limit = Self.page }
+    }
+
+    /// Event types that exist at all (plus the chosen one).
+    private var types: [HistoryEventType] {
+        var found = data.types
+        if let selected = filter.eventType { found.insert(selected) }
+        return HistoryEventType.allCases.filter(found.contains)
     }
 
     private var filterDescription: String {
@@ -197,14 +232,39 @@ struct ActivityRow: View {
             SymbolBadge(systemName: DisplayNames.symbol(for: category))
             VStack(alignment: .leading, spacing: 2) {
                 Text(DisplayNames.name(for: category)).font(.body.weight(.semibold))
-                Text(activity.startAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
+                Text(activity.startAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(Theme.muted)
                 Text("\(DisplayNames.durationText(activity.durationSeconds)) · \(DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData))")
-                    .font(.footnote).foregroundStyle(.secondary)
-                if let gearNames { Text(gearNames).font(.footnote).foregroundStyle(.secondary) }
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                if let gearNames { Text(gearNames).font(.footnote).foregroundStyle(Theme.muted) }
             }
         }
         .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// An activity in the timeline: distance large, then sport, gear and time. Opens the activity (SPEC 6.3).
+private struct HistoryActivityRow: View {
+    let activity: ActivityRecord
+    let gearNames: String
+
+    private var category: SportCategory { SportCatalog.category(for: activity.sportType) }
+
+    var body: some View {
+        NavigationLink(value: ActivityRoute(id: activity.id)) {
+            TimelineRow(symbol: DisplayNames.symbol(for: category),
+                        print: TrackPrint.of(category, distanceMeters: activity.distanceMeters),
+                        trail: category == .walkingHiking) {
+                BigValue(text: DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData),
+                         size: 23)
+                Text("\(DisplayNames.name(for: category)), \(DisplayNames.durationText(activity.durationSeconds))")
+                    .font(.body.weight(.semibold))
+                Text(gearNames).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(activity.startAt.formatted(date: .abbreviated, time: .shortened))
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+            }
+        }
+        .accessibilityIdentifier("activityRow.\(gearNames)")
     }
 }
 
@@ -264,6 +324,7 @@ struct ActivityDetailView: View {
                         LabeledContent("Dauer", value: DisplayNames.durationText(activity.durationSeconds))
                         LabeledContent("Distanz", value: DisplayNames.distance(activity.distanceMeters.map { .measured($0, isComplete: true) } ?? .noData))
                     }
+                    .panelRows()
                     Section {
                         Text(assigned.isEmpty ? (hasOpenEntry ? "Zuordnung offen" : "Ohne Ausrüstung") : assigned.map(\.name).joined(separator: ", "))
                             .accessibilityIdentifier("activityGearList")
@@ -273,7 +334,9 @@ struct ActivityDetailView: View {
                         Text("Ausrüstung")
                     } footer: {
                         Text("Eine Änderung gilt rückwirkend: die Nutzung des alten Teils sinkt, die des neuen steigt.")
+                            .foregroundStyle(Theme.muted)
                     }
+                    .panelRows()
                     Section {
                         Button("Aktivität löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
                             .accessibilityIdentifier("activityDelete")
@@ -289,7 +352,9 @@ struct ActivityDetailView: View {
                                      : "Die Aktivität wird endgültig gelöscht und zählt nicht mehr für deine Ausrüstung.")
                             }
                     }
+                    .panelRows()
                 }
+                .paperList()
                 .sheet(isPresented: $showChange) {
                     AssignSheet(activity: activity, initial: Set(assigned.map(\.id)), showsRemember: false, allowsEmpty: true) { ids, _ in
                         await model.run(.setActivityGear(activity: activity.id, gear: ids)) != nil

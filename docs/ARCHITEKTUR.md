@@ -117,6 +117,7 @@ Algorithmus je Aktivität `a` (bzw. Segment `s`) mit Zeitpunkt `t = startAt`:
 - *Lebensdauer:* Summe aller Einträge des Gegenstands.
 - *Seit Einbau:* Summe der Einträge mit `t ≥ startedAt` der **aktuellen** Montage; nicht montiert → „nicht verbaut“ (kein Wert).
 - *Seit letzter Wartung (kind):* Summe der Einträge mit `t > performedAt` des letzten Ereignisses dieser Art. Wartung setzt nur diesen Wert zurück (T-11).
+- *Prüfregeln (`inspected`):* Fälligkeit zählt wie oben seit der letzten Prüfung; angezeigt (Bahn, Profil, „Prüfen bei“) wird ab Beginn des Teils: `carried` (Stand bei der letzten Prüfung) + Wert seither gegen `carried` + Abstand. Abgeleitet, nicht gespeichert.
 - *Kalenderalter:* ab `purchaseDate`, sonst ab erster Montage/Nutzung, gekennzeichnet.
 - Jede Metrik liefert `Measured(value, isComplete)`, `NoData` oder `Estimate(…)` – die UI kann „0 km“ nur zeigen, wenn wirklich 0 gemessen wurde.
 

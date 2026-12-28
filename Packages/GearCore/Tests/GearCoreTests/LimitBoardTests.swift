@@ -62,3 +62,47 @@ struct LimitBoardTests {
         #expect(LimitBoard.needingCheck(all) == 2)
     }
 }
+
+/// A choice card shows one lane per gear: its own, or the most urgent one of the parts mounted on it.
+struct ChoiceStandingTests {
+    private let bike = UUID(uuidString: "00000000-0000-0000-0000-00000000000A")!
+    private let chain = UUID(uuidString: "00000000-0000-0000-0000-00000000000B")!
+    private let shoe = UUID(uuidString: "00000000-0000-0000-0000-00000000000C")!
+
+    private func report(_ id: UUID, _ value: Double, _ state: RuleState) -> GearMaintenanceReport {
+        GearMaintenanceReport(gearID: id, intervals: [
+            IntervalStatus(rule: MaintenanceRule(gearID: id, kind: .inspected, metric: .distance, intervalValue: 100),
+                           baseline: .sinceTracking, value: .measured(value, isComplete: true), state: state),
+        ])
+    }
+
+    @Test func mountedPartCanBeTheMostUrgentLane() {
+        let reports = [report(bike, 20, .belowInterval), report(chain, 120, .due), report(shoe, 50, .belowInterval)]
+        #expect(LimitBoard.standing(of: bike, parts: [chain], in: reports)?.gearID == chain)
+        #expect(LimitBoard.standing(of: shoe, parts: [], in: reports)?.gearID == shoe)
+    }
+
+    @Test func noLimitAnywhereMeansNoLane() {
+        #expect(LimitBoard.standing(of: bike, parts: [chain], in: [report(shoe, 50, .belowInterval)]) == nil)
+    }
+
+    @Test func focusNamesTheFirstGearStillWithoutALimit() {
+        let a = UUID(), b = UUID()
+        let rules = [MaintenanceRule(gearID: a, kind: .cleaned, metric: .distance, intervalValue: 100)]
+        let focus = LimitBoard.focus(among: [a, b], rules: rules)
+        #expect(focus?.gearID == b && focus?.needsLimit == true)
+    }
+
+    @Test func focusFallsBackToTheFirstGearWhenEveryOneHasALimit() {
+        let a = UUID()
+        let focus = LimitBoard.focus(among: [a], rules: [MaintenanceRule(gearID: a, kind: .cleaned, metric: .distance, intervalValue: 100)])
+        #expect(focus?.gearID == a && focus?.needsLimit == false)
+        #expect(LimitBoard.focus(among: [], rules: []) == nil)
+    }
+
+    @Test func switchedOffRuleIsNoLimit() {
+        let a = UUID()
+        let rule = MaintenanceRule(gearID: a, kind: .cleaned, metric: .distance, intervalValue: 100, enabled: false)
+        #expect(LimitBoard.focus(among: [a], rules: [rule])?.needsLimit == true)
+    }
+}

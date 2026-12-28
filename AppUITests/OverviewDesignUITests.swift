@@ -34,7 +34,7 @@ final class OverviewDesignUITests: XCTestCase {
         var app = launch("basic")
         var headline = app.staticTexts["overviewHeadline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 10))
-        XCTAssertEqual(headline.label, "Nicht beurteilbar")
+        XCTAssertTrue(headline.label.hasSuffix(": Grenze festlegen"), headline.label)
         shot(app, "state-1-before")
         app.terminate()
 

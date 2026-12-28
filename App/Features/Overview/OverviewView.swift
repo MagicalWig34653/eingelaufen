@@ -24,10 +24,10 @@ struct OverviewView: View {
                     Label("Noch keine Ausrüstung", systemImage: "figure.outdoor.cycle")
                 } description: {
                     Text("Lege dein erstes Ausrüstungsteil an. Mit einer Vorlage genügt ein Name.")
+                        .foregroundStyle(Theme.muted)
                 } actions: {
                     Button("Erstes Ausrüstungsteil hinzufügen") { showAddGear = true }
-                        .prominentAction()
-                        .controlSize(.large)
+                        .buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("addFirstGear")
                 }
             } else if let data {
@@ -69,14 +69,24 @@ struct OverviewView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(board.headline)
-                    .displayFont(31, relativeTo: .largeTitle, maximum: 48)
+                    // Capped so that a long gear name does not break inside the word at the largest text sizes.
+                    .displayFont(31, relativeTo: .largeTitle, maximum: 34)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("overviewHeadline")
                 if lanes.isEmpty {
-                    card {
-                        Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst.")
-                            .foregroundStyle(Theme.muted)
-                            .padding(.vertical, 13)
+                    if let focus = board.focus {
+                        Card {
+                            NavigationLink(value: GearRoute(id: focus)) {
+                                disclosure {
+                                    Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier. \(LimitTexts.missingLimitQuestion(board.focusCategory))")
+                                        .foregroundStyle(Theme.muted)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .padding(.vertical, 7)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("overviewFocus")
+                        }
                     }
                 } else {
                     TrackOval(lanes: lanes.enumerated().map { index, entry in
@@ -87,8 +97,8 @@ struct OverviewView: View {
                 }
                 if openAssignments > 0 { inboxCard(openAssignments, waiting: data.waiting) }
                 if !lanes.isEmpty {
-                    sectionTitle("Als Nächstes prüfen")
-                    card {
+                    PageSectionTitle("Als Nächstes prüfen")
+                    Card {
                         ForEach(Array(lanes.enumerated()), id: \.element.id) { index, entry in
                             if index > 0 { Divider() }
                             NavigationLink(value: GearRoute(id: entry.id)) { row(entry, number: index + 1) }
@@ -101,8 +111,8 @@ struct OverviewView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 if !recentGear.isEmpty {
-                    sectionTitle("Zuletzt verwendet")
-                    card {
+                    PageSectionTitle("Zuletzt verwendet")
+                    Card {
                         ForEach(Array(recentGear.enumerated()), id: \.element.id) { index, g in
                             if index > 0 { Divider() }
                             NavigationLink(value: GearRoute(id: g.id)) { disclosure { GearRow(gear: g) } }
@@ -111,10 +121,10 @@ struct OverviewView: View {
                     }
                 }
                 if let last = data.last {
-                    sectionTitle("Letzte Aktivität")
-                    card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
+                    PageSectionTitle("Letzte Aktivität")
+                    Card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
                 }
-                card {
+                Card {
                     NavigationLink(value: CostRoute()) {
                         disclosure {
                             VStack(alignment: .leading, spacing: 2) {
@@ -136,13 +146,6 @@ struct OverviewView: View {
 
     // MARK: Parts
 
-    private func card(@ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0, content: content)
-            .padding(.horizontal, 15)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.cardRadius))
-    }
-
     private func disclosure(@ViewBuilder _ content: () -> some View) -> some View {
         HStack(spacing: 8) {
             content()
@@ -152,13 +155,6 @@ struct OverviewView: View {
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())
-    }
-
-    private func sectionTitle(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .displayFont(18, relativeTo: .title3, maximum: 32)
-            .padding(.top, 12)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private func inboxCard(_ count: Int, waiting: String) -> some View {
@@ -208,7 +204,7 @@ struct OverviewView: View {
             if let kind = entry.relief {
                 ReliefThumbnail(kind: kind, ratio: entry.standing.ratio)
             } else {
-                SymbolBadge(systemName: DisplayNames.symbol(for: entry.category)).frame(width: 58)
+                SymbolBadge(systemName: DisplayNames.symbol(forGear: entry.name, category: entry.category)).frame(width: 58)
             }
         }
         let layout = typeSize.isAccessibilitySize
@@ -240,6 +236,9 @@ struct OverviewData: Sendable {
         var entries: [Entry]
         var needingCheck: Int
         var headline: String
+        /// The gear the headline names while nothing can be judged.
+        var focus: UUID?
+        var focusCategory: SportCategory
     }
 
     var activityCount: Int
@@ -301,6 +300,8 @@ struct OverviewData: Sendable {
         }
         let needingCheck = LimitBoard.needingCheck(entries.map(\.standing))
         let headline: String
+        var focus: UUID?
+        var focusCategory = SportCategory.other
         if let top = entries.first {
             if needingCheck > 0 {
                 headline = LimitTexts.headline(name: top.title, standing: top.standing)
@@ -310,9 +311,19 @@ struct OverviewData: Sendable {
                 headline = String(localized: "Alles läuft rund")
             }
         } else {
-            headline = String(localized: "Nicht beurteilbar")
+            // Name the thing to do next: recently used gear first.
+            let candidates = recentGear.map(\.id) + activeGear.map(\.id)
+            if let next = LimitBoard.focus(among: candidates, rules: rules.map(\.value)), let item = byID[next.gearID] {
+                let title = parents[item.id].flatMap { byID[$0] }.map { "\($0.name), \(item.name)" } ?? item.name
+                headline = next.needsLimit ? String(localized: "\(title): Grenze festlegen")
+                    : String(localized: "\(title): noch nicht beurteilbar")
+                focus = item.id
+                focusCategory = SportCategory(rawValue: item.categoryRaw) ?? .other
+            } else {
+                headline = String(localized: "Ausrüstung hinzufügen")
+            }
         }
-        return Board(entries: entries, needingCheck: needingCheck, headline: headline)
+        return Board(entries: entries, needingCheck: needingCheck, headline: headline, focus: focus, focusCategory: focusCategory)
     }
 
     /// Up to three recently used items (recorded use only, no estimate). Read page by page, newest first.

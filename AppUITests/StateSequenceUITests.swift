@@ -303,7 +303,7 @@ final class StateSequenceUITests: XCTestCase {
         settledShot(app, "\(tag)-datei-fehler-3-blatt-offen")
         app.buttons["settingsDone"].tap()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
-        there(app.buttons["gear.Tennisschläger"], "Bestand unverändert")
+        XCTAssertTrue(app.reveal(app.buttons["gear.Tennisschläger"]), "Bestand unverändert")
         settledShot(app, "\(tag)-datei-fehler-3-nachher")
 
         let errors = app.first(id: "previewErrors")
@@ -340,6 +340,7 @@ final class StateSequenceUITests: XCTestCase {
         app.buttons["settingsDone"].tapWhenReady()
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         for name in ["Canyon Endurace", "Radschuhe", "Laufschuhe Pegasus", "Tennisschläger"] {
+            XCTAssertTrue(app.reveal(app.buttons["gear.\(name)"]), "Bestand unverändert: \(name)")
             XCTAssertEqual(app.buttons.matching(identifier: "gear.\(name)").count, 1, "Bestand unverändert: \(name)")
         }
     }
@@ -378,7 +379,7 @@ final class StateSequenceUITests: XCTestCase {
         let tag = screenshotTag()
         let app = launch("basic")
         func check(_ trigger: XCUIElement, _ confirmID: String, _ name: String) {
-            XCTAssertTrue(app.reveal(trigger))
+            if !(trigger.waitForExistence(timeout: 2) && trigger.isHittable) { XCTAssertTrue(app.reveal(trigger)) }
             settledShot(app, "\(tag)-\(name)-1-vorher")
             trigger.tap()
             let confirm = app.sheets.firstMatch.buttons[confirmID].firstMatch
@@ -388,10 +389,11 @@ final class StateSequenceUITests: XCTestCase {
             gone(confirm, "Rückfrage verschwindet")
         }
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
-        app.buttons["gear.Tennisschläger"].tapWhenReady()
+        app.tapRevealed(app.buttons["gear.Tennisschläger"])
+        app.openMore()
         check(app.buttons["detailDelete"], "confirmDeleteGear", "teil-loeschen")
         app.navigationBars.buttons.firstMatch.tap()
-        there(app.buttons["gear.Tennisschläger"], "Teil ist noch da")
+        XCTAssertTrue(app.reveal(app.buttons["gear.Tennisschläger"]), "Teil ist noch da")
         settledShot(app, "\(tag)-teil-loeschen-3-nachher")
 
         app.tabBars.buttons["Verlauf"].tapWhenReady()

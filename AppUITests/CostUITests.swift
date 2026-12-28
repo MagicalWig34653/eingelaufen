@@ -84,7 +84,7 @@ final class CostUITests: XCTestCase {
         let app = launch("costs")
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Helm"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailPurchasePrice"])
+        app.tapMore("detailPurchasePrice")
         let alert = app.alerts["Kaufpreis"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.textFields.firstMatch.tap()
@@ -98,7 +98,7 @@ final class CostUITests: XCTestCase {
         let app = launch("costs")
         app.tabBars.buttons["Ausrüstung"].tapWhenReady()
         app.buttons["gear.Helm"].tapWhenReady()
-        app.tapRevealed(app.buttons["detailPurchasePrice"])
+        app.tapMore("detailPurchasePrice")
         let alert = app.alerts["Kaufpreis"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.textFields.firstMatch.tap()
