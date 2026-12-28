@@ -264,16 +264,17 @@ struct OverviewData: Sendable {
             guard let meters = row.activity.distanceMeters else { return sport }
             return "\(sport), \(DisplayNames.lengthText(meters))"
         }.joined(separator: ". ")
+        let recentIDs = try recent(context, activeGear: Set(active.map(\.id)))
         return OverviewData(activityCount: try context.fetchCount(FetchDescriptor<ActivityEntity>(predicate: alive)),
                             openCount: open.count,
                             waiting: summary,
                             last: try context.fetch(newest).first?.value,
-                            board: try board(context, activeGear: active),
-                            recentGearIDs: try recent(context, activeGear: Set(active.map(\.id))))
+                            board: try board(context, activeGear: active, recentIDs: recentIDs),
+                            recentGearIDs: recentIDs)
     }
 
     /// Standings of the active gear against the user's own limits, most urgent first.
-    private static func board(_ context: ModelContext, activeGear: [GearEntity]) throws -> Board {
+    private static func board(_ context: ModelContext, activeGear: [GearEntity], recentIDs: [UUID]) throws -> Board {
         let rules = try context.fetch(FetchDescriptor<MaintenanceRuleEntity>())
         let events = try context.fetch(FetchDescriptor<MaintenanceEventEntity>())
         // Only the ledger a report can read.
@@ -312,7 +313,7 @@ struct OverviewData: Sendable {
             }
         } else {
             // Name the thing to do next: recently used gear first.
-            let candidates = recentGear.map(\.id) + activeGear.map(\.id)
+            let candidates = recentIDs + activeGear.map(\.id)
             if let next = LimitBoard.focus(among: candidates, rules: rules.map(\.value)), let item = byID[next.gearID] {
                 let title = parents[item.id].flatMap { byID[$0] }.map { "\($0.name), \(item.name)" } ?? item.name
                 headline = next.needsLimit ? String(localized: "\(title): Grenze festlegen")
