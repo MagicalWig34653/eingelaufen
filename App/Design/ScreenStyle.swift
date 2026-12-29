@@ -48,8 +48,35 @@ struct SectionTitle: View {
 struct BigValue: View {
     let text: String
     var size: CGFloat = 38
+    struct Parts: Equatable {
+        let value: String
+        let qualifier: String?
+    }
+
+    /// "49,8 km (unvollständig)": the wide face would hyphenate the qualifier in a half-width column.
+    static func split(_ text: String) -> Parts {
+        guard text.hasSuffix(")"), let open = text.range(of: " (", options: .backwards) else {
+            return Parts(value: text, qualifier: nil)
+        }
+        return Parts(value: String(text[..<open.lowerBound]), qualifier: String(text[text.index(after: open.lowerBound)...]))
+    }
+
     var body: some View {
-        Text(text)
+        let parts = Self.split(text)
+        if let qualifier = parts.qualifier {
+            VStack(alignment: .leading, spacing: 0) {
+                number(parts.value)
+                Text(qualifier).font(.subheadline).foregroundStyle(Theme.text)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
+        } else {
+            number(text)
+        }
+    }
+
+    private func number(_ value: String) -> some View {
+        Text(value)
             .displayFont(size, relativeTo: size > 28 ? .largeTitle : .title2, maximum: max(44, size * 1.45))
             .foregroundStyle(Theme.text)
     }

@@ -43,6 +43,17 @@ final class DesignScreensUITests: XCTestCase {
         shot(app, "\(tag)-settings-3")
     }
 
+    /// Totals with a missing distance: the qualifier must not be hyphenated (light and dark: ScreenshotUITests).
+    @MainActor
+    func testIncompleteTotals() {
+        let tag = screenshotTag()
+        let app = launch("history")
+        app.tabBars.buttons["Verlauf"].tapWhenReady()
+        XCTAssertTrue(app.element(labelContaining: "49,8 km (unvollständig)").waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "\(tag)-history-incomplete")
+    }
+
     /// Checked on the pictures of light and dark. The choice card is one element of relief, lane and name, so its
     /// contrast is measured across the drawing (the name is `Theme.text` on the panel). The Health footer shows all
     /// three lines and is still reported as cut off.

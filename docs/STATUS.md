@@ -2,6 +2,8 @@
 
 **Stand:** 28.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 
+**Design Teile 2 bis 4 nachgeprüft (29.12., Karten 056EFDDF, C5DDFD99, C17F13FB):** alle drei sind seit PR #19 in main, nichts neu gebaut. Ein Mangel behoben: „(unvollständig)“ wurde in den Summen im Verlauf mitten im Wort getrennt. Das ist Build 15. Offen: Upload erst nach Sichtung der Bilder durch das Brain; extern erst, wenn Build 14 durch die Beta-Prüfung ist (Apple prüft je Version nur einen Build zugleich). Schuh- und Radzeichnungen in den Ansichten sind Karte 92CE56D8; VoiceOver ist nicht von Hand geprüft.
+
 **Neues Design (28.12., Karte BCDD7EF9):** PR #19 ist in main (92333f6), alle Ansichten im neuen Design. TestFlight 0.1.0 (14) ist an „intern“ und „Extern“ verteilt und seit 28.12. 23:05 in Apples Beta-Prüfung. Offen: nach der Freigabe den öffentlichen Link ins README und die Webseite informieren (L-c905). Die älteren Abschnitte unten zu einzelnen Zweigen sind überholt.
 **Stand:** 11.12.2026 · Quelle der Wahrheit für den Arbeitsstand, bei jeder Änderung mitpflegen.
 
