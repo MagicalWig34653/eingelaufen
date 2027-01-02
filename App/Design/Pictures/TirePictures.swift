@@ -18,18 +18,17 @@ enum TirePictures {
         canvas.stroke(PictureCanvas.circle(200, 200, 182), width: 12, crown, marker: style.wear > 0.86)
     }
 
-    /// Straight tread strip with many small knobs.
+    /// Ring with a wide tan sidewall and many small knobs.
     private static let gravelTire = tire("part.gravelTire", [.gum, .sand, .olive]) { canvas, style in
-        canvas.puff(PictureCanvas.rounded(105, 5, 190, 390, 45), 0.6, edge: 30, low: 0.3)
-        canvas.box(112, 30, 30, 340, radius: 12, 0.65, tone: style.tone)
-        canvas.box(258, 30, 30, 340, radius: 12, 0.65, tone: style.tone)
-        for row in 0..<12 {
-            let y: Double = 22 + Double(row) * 31
-            let xs: [Double] = row % 2 == 0 ? [150, 190, 230] : [170, 210]
-            for x in xs {
-                canvas.lug([(x, y), (x + 20, y), (x + 20, y + 20), (x, y + 20)], base: 0.6, wear: style.wear)
+        let tip: Double = 188 - 10 * min(style.wear, 1)
+        for i in 0..<40 {
+            canvas.at(200, 200, angle: Double(i) / 40 * 2 * .pi) {
+                canvas.lug([(166, -8), (tip, -7), (tip, 7), (166, 8)], base: 0.6, wear: style.wear)
             }
         }
+        canvas.rope(PictureCanvas.circle(200, 200, 156), width: 30, 0.7)
+        canvas.stroke(PictureCanvas.circle(200, 200, 124), width: 40, 0.55, tone: style.tone)
+        canvas.stroke(PictureCanvas.circle(200, 200, 103), width: 10, 0.75)
     }
 
     /// Ring with few huge blocks that stick out of the outline.

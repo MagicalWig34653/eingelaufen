@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 extension PictureCanvas {
@@ -28,5 +29,18 @@ extension PictureCanvas {
         }
         disk(x, y, 17, 0.9, tone: .alu)
         disk(x, y, 7, 0.4, tone: .steel)
+    }
+}
+
+extension PictureCanvas {
+    /// Side-profile symbol under a sole, for features that cannot be seen from below. Heel left, toe right.
+    func profileKey(_ svg: String, tone: Tone, holes: [CGPath] = []) {
+        let path = SVGPath.path(svg)
+        puff(path, 1, edge: 34, tone: tone, low: 0.5)
+        stroke(path, width: 16, 0.6, tone: .black)
+        for cut in holes {
+            hole(cut)
+            stroke(cut, width: 16, 0.6, tone: .black)
+        }
     }
 }

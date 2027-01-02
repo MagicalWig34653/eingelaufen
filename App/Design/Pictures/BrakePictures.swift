@@ -68,27 +68,42 @@ enum BrakePictures {
 
     // MARK: Calipers
 
-    private static let caliperTwo = brake("part.caliperTwo", [.black, .red, .gold], height: 300) { canvas, style in
-        rotorSegment(canvas, x: 200, y: 520, radius: 300, half: 0.66)
-        canvas.puff(SVGPath.path("M78 236C70 95 125 48 200 48C275 48 330 95 322 236Q200 180 78 236Z"), 0.75, edge: 30,
-                    tone: style.tone, low: 0.3)
-        canvas.stroke(SVGPath.path("M84 230Q200 178 316 230"), width: 12, 0.35, tone: .black)
-        piston(canvas, 152, 128, 42)
-        piston(canvas, 248, 128, 42)
-        banjo(canvas, x: 288, y: 82, endX: 385, endY: 20)
+    private static let caliperTwo = brake("part.caliperTwo", [.black, .red, .gold]) { canvas, style in
+        discRotor(canvas)
+        canvas.at(285, 122, angle: 0.78) {
+            canvas.puff(PictureCanvas.rounded(-112, -70, 224, 140, 46), 1, edge: 30, tone: style.tone, low: 0.45)
+            piston(canvas, -52, 0, 42)
+            piston(canvas, 52, 0, 42)
+        }
+        banjo(canvas, x: 340, y: 90, endX: 390, endY: 10)
     }
 
-    private static let caliperFour = brake("part.caliperFour", [.black, .red, .petrol], width: 520,
-                                           height: 300) { canvas, style in
-        rotorSegment(canvas, x: 260, y: 900, radius: 680, half: 0.37)
-        canvas.puff(SVGPath.path("M58 245C45 90 130 52 260 52C390 52 475 90 462 245Q260 170 58 245Z"), 0.75, edge: 30,
-                    tone: style.tone, low: 0.3)
-        canvas.stroke(SVGPath.path("M66 238Q260 168 454 238"), width: 12, 0.35, tone: .black)
-        for i in 0..<4 {
-            let y: Double = i == 0 || i == 3 ? 142 : 122
-            piston(canvas, 125 + Double(i) * 90, y, 40)
+    private static let caliperFour = brake("part.caliperFour", [.black, .red, .petrol]) { canvas, style in
+        discRotor(canvas)
+        canvas.at(262, 140, angle: 0.78) {
+            canvas.puff(PictureCanvas.rounded(-112, -112, 224, 224, 56), 1, edge: 30, tone: style.tone, low: 0.45)
+            for x in [-52.0, 52] {
+                for y in [-52.0, 52] { piston(canvas, x, y, 44) }
+            }
         }
-        banjo(canvas, x: 432, y: 88, endX: 505, endY: 20)
+        banjo(canvas, x: 372, y: 208, endX: 390, endY: 80)
+    }
+
+    /// Whole rotor, lower left of the picture, for a caliper to sit on.
+    private static func discRotor(_ canvas: PictureCanvas) {
+        canvas.disk(172, 228, 168, 0.55, tone: .alu)
+        canvas.hole(172, 228, 118)
+        for i in 0..<6 {
+            let a = Double(i) / 6 * 2 * .pi
+            canvas.rope(PictureCanvas.line([(172, 228), (172 + cos(a) * 130, 228 + sin(a) * 130)]), width: 22, 0.55,
+                        tone: .alu, low: 0.4)
+        }
+        for i in 0..<16 {
+            let a = Double(i) / 16 * 2 * .pi
+            canvas.hole(172 + cos(a) * 144, 228 + sin(a) * 144, 10)
+        }
+        canvas.disk(172, 228, 46, 0.8, tone: .steel)
+        canvas.hole(172, 228, 18)
     }
 
     private static let rimBrake = brake("part.rimBrake", [.alu, .black, .red]) { canvas, style in
@@ -104,22 +119,22 @@ enum BrakePictures {
     }
 
     private static let vBrake = brake("part.vBrake", [.black, .alu, .red], width: 320) { canvas, style in
-        for x in [30.0, 238] {
-            canvas.puff(PictureCanvas.rounded(x, 75, 52, 310, 24), 0.75, edge: 16, tone: style.tone, low: 0.35)
-            canvas.disk(x + 26, 358, 36, 0.9, tone: .steel)
-            canvas.disk(x + 26, 358, 14, 0.6, tone: .alu)
+        // The wheel seen from the front, two long slim arms pinching its rim.
+        canvas.puff(PictureCanvas.rounded(126, 110, 68, 130, 32), 0.7, edge: 30, tone: .rubber, low: 0.3)
+        canvas.puff(PictureCanvas.rounded(132, 228, 56, 90, 8), 0.85, edge: 10, tone: .white, low: 0.5)
+        canvas.stroke(PictureCanvas.line([(160, 315), (160, 392)]), width: 14, 0.6, tone: .steel)
+        for (top, bottom) in [(62.0, 88.0), (258, 232)] {
+            canvas.rope(PictureCanvas.line([(top, 92), (bottom, 358)]), width: 32, 0.85, tone: style.tone)
+            canvas.disk(bottom, 358, 28, 0.95, tone: .steel)
+            canvas.disk(bottom, 358, 11, 0.6, tone: .alu)
         }
-        // Rim cross section between the pads.
-        canvas.puff(SVGPath.path("M126 170L194 170L194 285L160 325L126 285Z"), 0.85, edge: 10, tone: .alu, low: 0.5)
-        canvas.hole(PictureCanvas.rounded(144, 192, 32, 70, 10))
-        canvas.box(74, 188, 50, 62, radius: 9, 1, tone: .rubber)
-        canvas.box(196, 188, 50, 62, radius: 9, 1, tone: .rubber)
-        // Cable housing, noodle and the bare cable across the top.
-        canvas.rope(SVGPath.path("M250 6C180 0 140 20 134 48"), width: 24, 0.8, tone: .black)
-        canvas.rope(SVGPath.path("M134 48C128 85 105 98 60 98"), width: 20, 0.95, tone: .alu)
-        canvas.stroke(PictureCanvas.line([(60, 98), (264, 98)]), width: 12, 0.8, tone: .steel)
-        canvas.disk(56, 98, 22, 1, tone: .steel)
-        canvas.disk(264, 98, 22, 1, tone: .steel)
+        canvas.box(80, 244, 52, 40, radius: 9, 1, tone: .calm)
+        canvas.box(188, 244, 52, 40, radius: 9, 1, tone: .calm)
+        // Curved noodle pipe into one arm, the bare cable across to the other.
+        canvas.rope(SVGPath.path("M310 8C190 0 150 30 130 92"), width: 20, 0.95, tone: .alu)
+        canvas.stroke(PictureCanvas.line([(130, 92), (258, 92)]), width: 10, 0.8, tone: .steel)
+        canvas.disk(62, 92, 20, 1, tone: .steel)
+        canvas.disk(258, 92, 20, 1, tone: .steel)
     }
 
     // MARK: Pads
@@ -162,22 +177,6 @@ enum BrakePictures {
     private static func piston(_ canvas: PictureCanvas, _ x: Double, _ y: Double, _ r: Double) {
         canvas.disk(x, y, r, 0.45, tone: .black)
         canvas.puff(PictureCanvas.circle(x, y, r * 0.82), 1, edge: r * 0.8, tone: .alu, low: 0.55)
-    }
-
-    /// Piece of a rotor around (x, y) that runs through the caliper.
-    private static func rotorSegment(_ canvas: PictureCanvas, x: Double, y: Double, radius: Double, half: Double) {
-        var points: [(Double, Double)] = []
-        for i in 0...40 {
-            let a: Double = -Double.pi / 2 - half + 2 * half * Double(i) / 40
-            points.append((x + cos(a) * radius, y + sin(a) * radius))
-        }
-        canvas.rope(PictureCanvas.line(points), width: 62, 0.6, tone: .alu, low: 0.5)
-        let step: Double = 44 / radius
-        let count: Int = Int((half - 0.03) / step)
-        for i in -count...count {
-            let a: Double = -Double.pi / 2 + Double(i) * step
-            canvas.hole(x + cos(a) * (radius - 6), y + sin(a) * (radius - 6), 11)
-        }
     }
 
     private static func banjo(_ canvas: PictureCanvas, x: Double, y: Double, endX: Double, endY: Double) {

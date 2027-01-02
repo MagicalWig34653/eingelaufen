@@ -52,7 +52,7 @@ final class PictureSheetTests: XCTestCase {
     private func sheet(_ groups: [(String, [Cell])], cell: CGFloat, columns: Int, labels: Bool, dark: Bool,
                        firstNumber: Int? = nil) -> Data {
         let numbers = firstNumber != nil
-        let gap: CGFloat = 8, margin: CGFloat = 16, title: CGFloat = 34, label: CGFloat = labels || numbers ? 30 : 0
+        let gap: CGFloat = 8, margin: CGFloat = 16, title: CGFloat = 34, label: CGFloat = labels || numbers ? 58 : 0
         let width = margin * 2 + CGFloat(columns) * cell + CGFloat(columns - 1) * gap
         let rows = groups.map { ($0.1.count + columns - 1) / columns }
         let height = margin * 2 + rows.reduce(0) { $0 + title + CGFloat($1) * (cell + label + gap) }

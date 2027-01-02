@@ -21,10 +21,12 @@ enum WheelPictures {
         axle(canvas, radius: 24)
     }
 
-    private static let mid = wheel("part.wheelMid", [.petrol, .red, .white]) { canvas, style in
-        spokes(canvas, count: 14, outer: 135, width: 9, lean: 0.12)
-        ring(canvas, radius: 148, width: 42, tone: style.tone)
-        ring(canvas, radius: 179, width: 22, tone: .rubber)
+    private static let mid = wheel("part.wheelMid", [.red, .petrol, .mustard]) { canvas, style in
+        // Same thin spokes as the flat and deep wheels, a rim of medium depth with one colour stripe.
+        spokes(canvas, count: 14, outer: 130, width: 9, lean: 0.12)
+        ring(canvas, radius: 148, width: 50, tone: .black)
+        canvas.stroke(PictureCanvas.circle(200, 200, 148), width: 16, 0.95, tone: style.tone)
+        ring(canvas, radius: 184, width: 20, tone: .rubber)
         axle(canvas, radius: 28)
     }
 
@@ -127,20 +129,16 @@ enum WheelPictures {
         axle(canvas, radius: 28)
     }
 
-    private static let brakeTrack = wheel("part.wheelBrakeTrack", [.black, .red, .petrol]) { canvas, style in
-        for i in 0..<8 {
-            let a: Double = Double(i) / 8 * 2 * .pi
-            for side in [-0.08, 0.08] {
-                canvas.stroke(PictureCanvas.line([(200 + cos(a) * 20, 200 + sin(a) * 20),
-                                                  (200 + cos(a + side) * 135, 200 + sin(a + side) * 135)]),
-                              width: 7, 0.7, tone: .steel)
-            }
+    private static let brakeTrack = wheel("part.wheelBrakeTrack", [.red, .black, .blue]) { canvas, style in
+        // A very wide bright brake flank with its machined grooves; coloured hub.
+        spokes(canvas, count: 16, outer: 120, width: 8, lean: 0.25)
+        ring(canvas, radius: 142, width: 66, tone: .white)
+        for r in [128.0, 145, 162] {
+            canvas.stroke(PictureCanvas.circle(200, 200, r), width: 5, 0.5, tone: .steel)
         }
-        ring(canvas, radius: 137, width: 18, tone: style.tone)
-        canvas.rope(PictureCanvas.circle(200, 200, 160), width: 30, 0.65, tone: .white, low: 0.55)
-        canvas.stroke(PictureCanvas.circle(200, 200, 160), width: 5, 0.45, tone: .alu)
-        ring(canvas, radius: 184, width: 18, tone: .rubber)
-        axle(canvas, radius: 26)
+        ring(canvas, radius: 186, width: 18, tone: .rubber)
+        canvas.disk(200, 200, 40, 1, tone: style.tone)
+        canvas.disk(200, 200, 14, 0.4, tone: .black)
     }
 
     private static let dynamo = wheel("part.wheelDynamo", [.blue, .mustard, .red]) { canvas, style in
@@ -158,36 +156,35 @@ enum WheelPictures {
     // MARK: Rim cross sections
 
     private static let rimHooked = wheel("part.rimHooked", [.steel, .red, .blue]) { canvas, style in
-        canvas.rope(SVGPath.path("M135 240C160 225 154 205 156 188C60 165 60 20 200 20C340 20 340 165 244 188C246 205 240 225 265 240"),
-                    width: 32, 0.8, tone: .rubber)
-        beads(canvas, x: 133, y: 243)
-        // Box rim whose wall tips curl inwards over the bead.
-        canvas.puff(SVGPath.path("M55 180L124 180Q146 182 142 202Q138 220 120 213L105 213L105 270L295 270L295 213L280 213Q262 220 258 202Q254 182 276 180L345 180L345 350Q345 385 310 385L90 385Q55 385 55 350Z"),
-                    0.9, edge: 16, tone: style.tone, low: 0.4)
-        chamber(canvas)
+        rimPiece(canvas, style.tone,
+                 "M30 110L122 110L122 182L84 182L84 280Q140 325 196 280L196 182L158 182L158 110L250 110L240 330Q140 400 40 330Z")
     }
 
     private static let rimHookless = wheel("part.rimHookless", [.alu, .gold, .petrol]) { canvas, style in
-        canvas.rope(SVGPath.path("M135 244L135 175C135 160 25 165 25 100C25 45 100 20 200 20C300 20 375 45 375 100C375 165 265 160 265 175L265 244"),
-                    width: 32, 0.8, tone: .rubber)
-        beads(canvas, x: 134, y: 246)
-        // Same box rim with straight walls and flat tips.
-        canvas.puff(SVGPath.path("M55 180L112 180L112 270L288 270L288 180L345 180L345 350Q345 385 310 385L90 385Q55 385 55 350Z"),
-                    0.9, edge: 16, tone: style.tone, low: 0.4)
-        chamber(canvas)
+        rimPiece(canvas, style.tone, "M40 110L86 110L86 280Q140 320 194 280L194 110L240 110L240 330Q140 400 40 330Z")
+    }
+
+    /// Curved length of rim running back to the upper right, its cut face in front.
+    private static func rimPiece(_ canvas: PictureCanvas, _ tone: Tone, _ face: String) {
+        let path = SVGPath.path(face)
+        for i in stride(from: 24, through: 1, by: -1) {
+            let t = Double(i) / 24
+            canvas.at(150 * t, -105 * t + 45 * t * t) { canvas.fill(path, 0.3 + 0.2 * (1 - t), tone: tone) }
+        }
+        canvas.stroke(path, width: 22, 0.5, tone: .black)
+        canvas.puff(path, 1, edge: 16, tone: .white, low: 0.6)
     }
 
     private static let rimTubular = wheel("part.rimTubular", [.gum, .white, .red]) { canvas, style in
-        canvas.puff(SVGPath.path("M55 215Q200 335 345 215L345 350Q345 385 310 385L90 385Q55 385 55 350Z"),
-                    0.9, edge: 16, tone: .alu, low: 0.4)
-        chamber(canvas)
-        canvas.stroke(SVGPath.path("M80 236Q200 318 320 236"), width: 14, 0.6, tone: .mustard)
-        // Closed round tyre: tread, casing and inner tube.
-        canvas.rope(PictureCanvas.circle(200, 145, 108), width: 40, 0.95, tone: .rubber)
-        canvas.rope(PictureCanvas.circle(200, 145, 83), width: 16, 0.8, tone: style.tone)
-        canvas.rope(PictureCanvas.circle(200, 145, 52), width: 18, 0.8, tone: .black)
-        for x in [175.0, 200, 225] {
-            canvas.stroke(PictureCanvas.line([(x - 8, 244), (x + 8, 262)]), width: 7, 1, tone: .white)
+        // Shallow curved bed without hooks, the round tubular tyre sewn on top of it.
+        let bed = SVGPath.path("M40 250Q200 370 360 250L345 330Q200 420 55 330Z")
+        canvas.stroke(bed, width: 22, 0.5, tone: .black)
+        canvas.puff(bed, 1, edge: 16, tone: .white, low: 0.6)
+        canvas.puff(PictureCanvas.circle(200, 190, 122), 1, edge: 60, tone: .rubber, low: 0.4)
+        canvas.rope(PictureCanvas.circle(200, 190, 88), width: 26, 1, tone: style.tone)
+        for i in 0..<5 {
+            let x = 140 + Double(i) * 30
+            canvas.stroke(PictureCanvas.line([(x - 9, 292), (x + 9, 312)]), width: 9, 1, tone: .white)
         }
     }
 
@@ -233,14 +230,6 @@ enum WheelPictures {
         return PictureCanvas.line(points)
     }
 
-    private static func beads(_ canvas: PictureCanvas, x: Double, y: Double) {
-        canvas.disk(x, y, 21, 0.95, tone: .black)
-        canvas.disk(400 - x, y, 21, 0.95, tone: .black)
-    }
-
-    private static func chamber(_ canvas: PictureCanvas) {
-        canvas.hole(PictureCanvas.rounded(105, 305, 190, 48, 20))
-    }
 
     private static func flange(_ canvas: PictureCanvas, x: Double) {
         canvas.fill(PictureCanvas.ellipse(x - 14, 200, 46, 128), 0.6, tone: .steel)
