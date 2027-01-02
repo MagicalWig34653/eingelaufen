@@ -287,6 +287,9 @@ enum CarbonShoePictures {
             canvas.stroke(path, width: 96, 1, tone: .black)
             canvas.stroke(path, width: 24, 0.95, tone: .alu)
         }
+        // Small rubber pads on the sunk floor at forefoot and heel.
+        pad(canvas, style, 180, 205, 110, 55)
+        pad(canvas, style, 690, 180, 120, 85)
     }
 
     private static func splitSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
