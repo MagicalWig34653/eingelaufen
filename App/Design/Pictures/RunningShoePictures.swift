@@ -463,21 +463,21 @@ enum RunningShoePictures {
         }
     }
 
-    private static let maxCushionOutline = Outline(heel: 220, waistTop: 165, waistBottom: 150, fore: 260, toe: 0.6)
+    private static let maxCushionOutline = Outline(heel: 225, waistTop: 195, waistBottom: 175, fore: 260, toe: 0.7)
 
     /// Maximum cushioning: wide heel and forefoot, narrower waist, thick foam rim around a few large pads.
     private static let maxCushionTread = Tread(
         outline: maxCushionOutline, ring: false
     ) { canvas, style in
-        // Very wide sole with a thick foam rim; rubber only at the heel and under the forefoot.
-        let path = outline(maxCushionOutline)
-        canvas.clip(path) {
-            canvas.stroke(path, width: 120, 0.9, tone: style.tone)
-        }
-        pad(canvas, style, [(130, 200), (210, 130), (320, 140), (320, 220), (230, 215), (210, 280), (230, 345),
-                            (320, 340), (320, 420), (210, 430), (130, 360)])
-        for i in 0..<3 {
-            block(canvas, style, 560 + Double(i) * 110, 130, 80, 300)
+        // Very wide full sole covered in soft foam segments, no rim.
+        let height: Double = 1 - 0.3 * min(style.wear, 1)
+        canvas.clip(outline(maxCushionOutline)) {
+            for (x, w) in [(60.0, 180.0), (255, 150), (420, 170), (605, 170), (790, 170)] {
+                for y in [40.0, 285] {
+                    canvas.puff(PictureCanvas.rounded(x, y, w, 235, 60), height, edge: 55, tone: style.tone, low: 0.4,
+                                marker: style.wear > 0.86)
+                }
+            }
         }
     }
 
@@ -497,21 +497,20 @@ enum RunningShoePictures {
         canvas.stroke(plate, width: 24, 1, tone: style.tone)
     }
 
-    private static let tempoShape = "M50 280C50 170 110 135 200 135C300 135 360 185 450 180C560 175 620 100 750 105C890 112 970 190 970 270C970 355 890 445 750 445C620 450 550 370 450 375C350 380 300 430 200 430C100 430 50 390 50 280Z"
+    private static let tempoShape = "M50 280C50 195 100 170 180 170C280 170 330 235 450 235C560 235 610 140 730 140C860 140 985 205 985 270C985 340 870 420 740 415C620 410 560 325 450 325C330 325 280 390 180 390C100 390 50 365 50 280Z"
 
     /// Tempo trainer: slim filled outline, shallow flex grooves and a heel pad, no edge ring.
     private static let tempoTread = Tread(
-        outline: Outline(heel: 145, waistTop: 100, waistBottom: 95, fore: 170, toe: 0.4, start: 50, end: 970),
+        outline: Outline(heel: 110, waistTop: 45, waistBottom: 45, fore: 140, toe: 0.4, start: 50, end: 985),
         shape: tempoShape, ring: false
     ) { canvas, style in
         let path = SVGPath.path(tempoShape)
-        canvas.puff(path, 0.7, edge: 60, tone: style.tone, low: 0.35)
-        // Thin rubber: a heel crescent and one long strip along each edge of the forefoot.
-        canvas.clip(path) {
-            canvas.stroke(SVGPath.path("M190 165C60 180 60 390 190 400"), width: 50, 0.95, tone: .rubber)
-            canvas.stroke(SVGPath.path("M590 180C690 110 900 130 930 260"), width: 50, 0.95, tone: .rubber)
-            canvas.stroke(SVGPath.path("M590 375C690 450 900 420 930 300"), width: 50, 0.95, tone: .rubber)
+        canvas.puff(path, 0.75, edge: 60, tone: style.tone, low: 0.35)
+        // Almost bare foam: a few small slanted rubber pods under the forefoot and two at the heel.
+        for (x, y) in [(640.0, 185.0), (745, 175), (850, 200), (670, 330), (775, 340), (110, 235), (110, 300)] {
+            canvas.lug([(x + 20, y), (x + 75, y), (x + 55, y + 42), (x, y + 42)], base: 0.6, wear: style.wear, tone: .rubber)
         }
+        canvas.stroke(PictureCanvas.line([(230, 280), (900, 268)]), width: 16, 0.4, tone: .black)
     }
 
     /// Stability: normal shoe outline with a firm dark red wedge on the medial midfoot edge.

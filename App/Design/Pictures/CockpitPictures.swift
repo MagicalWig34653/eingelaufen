@@ -43,19 +43,18 @@ enum CockpitPictures {
 
     /// Clip-on extensions in three quarter view: arm pads at the rear, base bar across, upturned tips with shifters.
     private static let aeroBar = Picture(id: "part.aeroBar", group: .accessories, colorways: tapes,
-        side: PictureDrawing(width: 240, height: 180, relief: 0.8, material: .metal) { canvas, style in
-            // Side view: the bar in cross section, a long extension with an upturned tip and a deep arm cup.
-            for (dx, dy, tone) in [(26.0, -30.0, Tone.black), (0, 0, style.tone)] {
-                canvas.at(dx, dy) {
-                    tube(canvas, "M30 128L150 128Q196 126 204 62", 18, .alu)
-                    tube(canvas, "M200 84Q204 68 204 48", 26, tone)
-                    tube(canvas, "M64 130L58 96", 14, .steel)
-                    canvas.puff(SVGPath.path("M8 60Q14 100 52 100L104 98Q112 86 100 80L50 80Q30 78 24 56Q12 48 8 60Z"),
-                                1, edge: 10, tone: tone, low: 0.5)
-                }
+        side: PictureDrawing(width: 220, height: 240, relief: 0.8, material: .metal) { canvas, style in
+            // From above: a straight base bar with its ends swept back, two long extensions, two arm cups.
+            tube(canvas, "M8 232L12 196Q16 172 44 172L176 172Q204 172 208 196L212 232", 18, .black)
+            tube(canvas, "M80 196L80 70Q80 40 100 14", 15, .alu)
+            tube(canvas, "M140 196L140 70Q140 40 120 14", 15, .alu)
+            tube(canvas, "M88 34L100 14", 22, style.tone)
+            tube(canvas, "M132 34L120 14", 22, style.tone)
+            canvas.box(92, 158, 36, 28, radius: 6, 0.9, tone: .steel)
+            for x in [62.0, 158.0] {
+                canvas.puff(PictureCanvas.ellipse(x, 142, 30, 48), 0.95, edge: 12, tone: style.tone, low: 0.45)
+                canvas.puff(PictureCanvas.ellipse(x, 138, 19, 34), 0.7, edge: 16, tone: .rubber, low: 0.3)
             }
-            canvas.disk(64, 140, 24, 0.9, tone: .black)
-            canvas.disk(64, 140, 10, 0.4, tone: .alu)
         })
 
     /// Stem in three quarter view: steerer collar with two pinch bolts, thick tube, four bolt face plate on a bar stub.
