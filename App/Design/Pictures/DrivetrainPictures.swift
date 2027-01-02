@@ -47,13 +47,17 @@ enum DrivetrainPictures {
         })
 
     private static let cranksetDouble = Picture(id: "part.cranksetDouble", group: .drivetrain, colorways: [.alu, .black, .gold],
-        side: PictureDrawing(width: 190, height: 210, relief: 0.85) { canvas, style in
-            canvas.at(58, 94, scaleX: 0.55) { openRing(canvas, r: 84, height: 0.55, tone: .steel) }
-            canvas.at(124, 94, scaleX: 0.55) {
-                openRing(canvas, r: 66, height: 0.8, tone: .alu)
-                spider(canvas, r: 66, height: 0.85, tone: style.tone)
+        side: PictureDrawing(width: 220, height: 220, relief: 0.85) { canvas, style in
+            // Both round rings pulled apart: the small one up right, the big one on the crank.
+            canvas.at(166, 54) {
+                openRing(canvas, r: 42, height: 0.8, tone: .steel)
+                spider(canvas, r: 42, height: 0.75, tone: .steel)
             }
-            crankArm(canvas, from: (124, 94), to: (150, 192), tone: style.tone)
+            canvas.at(82, 128) {
+                openRing(canvas, r: 74, height: 0.7, tone: .alu)
+                spider(canvas, r: 74, height: 0.8, tone: style.tone)
+            }
+            crankArm(canvas, from: (82, 128), to: (192, 194), tone: style.tone)
         })
 
     private static let cranksetTriple = Picture(id: "part.cranksetTriple", group: .drivetrain, colorways: [.black, .red, .blue],

@@ -80,24 +80,21 @@ enum OtherShoePictures {
         canvas.puff(SVGPath.path("M850 340C930 360 990 400 985 450L850 455Z"), 0.9, edge: 20, tone: .calm, low: 0.6)
     }
 
+    /// Court shoe: a very thick gum cup sole wraps high up around heel and toe.
     private static func court(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let upper = SVGPath.path("M110 440C95 370 110 300 150 275C180 260 220 285 260 305C320 325 370 300 420 265C445 248 480 255 500 280C600 345 720 355 830 362C930 372 975 410 970 440Z")
+        let upper = SVGPath.path("M170 420C160 270 180 130 240 110C275 100 300 145 345 165C405 185 450 165 500 125C525 108 565 112 590 145C660 245 780 260 900 300L930 430Z")
         canvas.puff(upper, 0.74, edge: 50, tone: style.tone)
-        canvas.clip(upper) {
-            canvas.puff(SVGPath.path("M760 340C900 340 990 390 990 460L740 460C780 420 790 380 760 340Z"), 0.9, edge: 26,
-                        tone: .white, low: 0.6)
-            canvas.puff(SVGPath.path("M90 250C180 270 250 350 250 460L90 460Z"), 0.86, edge: 26, tone: .white, low: 0.6)
-        }
-        canvas.rope(SVGPath.path("M250 420C400 340 560 440 760 370"), width: 30, 0.95, tone: .white, low: 0.6)
+        canvas.rope(SVGPath.path("M255 140C310 210 440 220 525 135"), width: 30, 0.95, tone: .fabric, low: 0.6)
         for i in 0..<4 {
-            let x = 500 + Double(i) * 55, y = 285 + Double(i) * 18
-            canvas.rope(PictureCanvas.line([(x - 8, y - 6), (x + 20, y + 32)]), width: 22, 1, tone: .fabric, low: 0.6)
+            let x: Double = 575 + Double(i) * 55
+            let y: Double = 180 + Double(i) * 24
+            canvas.rope(PictureCanvas.line([(x - 8, y - 6), (x + 20, y + 32)]), width: 24, 1, tone: .white, low: 0.6)
         }
-        let thickness = 80 - 22 * min(style.wear, 1)
-        canvas.puff(SVGPath.path("M105 430L930 430C990 390 1010 420 990 460C975 485 960 495 920 500L130 500C100 490 95 455 105 430Z"),
-                    0.95, edge: 22, tone: .gum, low: 0.45)
-        canvas.box(130, 440 + thickness * 0.55, 800, thickness * 0.3, radius: 10, 0.6, tone: .gum,
-                   marker: style.wear > 0.86)
-        canvas.stroke(SVGPath.path("M120 438L940 438"), width: 14, 0.4, tone: .white)
+        canvas.puff(SVGPath.path("M50 160C90 135 180 150 200 200C225 310 270 370 370 380L750 380C830 370 830 270 900 250C970 245 1015 310 1015 410C1015 510 950 565 850 570L200 570C90 565 45 480 45 340C45 260 45 200 50 160Z"),
+                    0.95, edge: 30, tone: .gum, low: 0.45)
+        canvas.stroke(SVGPath.path("M110 220C130 400 220 460 370 465L760 465C870 455 900 380 950 340"), width: 18, 0.5,
+                      tone: .white)
+        let thickness: Double = 44 - 24 * min(style.wear, 1)
+        canvas.box(180, 520, 700, thickness, radius: 10, 0.6, tone: .gum, marker: style.wear > 0.86)
     }
 }

@@ -156,23 +156,22 @@ enum WheelPictures {
     // MARK: Rim cross sections
 
     private static let rimHooked = wheel("part.rimHooked", [.steel, .red, .blue]) { canvas, style in
-        rimPiece(canvas, style.tone,
-                 "M30 110L122 110L122 182L84 182L84 280Q140 325 196 280L196 182L158 182L158 110L250 110L240 330Q140 400 40 330Z")
+        // Huge barbed hooks almost close the channel.
+        rimSection(canvas, style.tone,
+                   "M10 40L172 40L172 185L125 185L125 130L95 130L95 270Q200 340 305 270L305 130L275 130L275 185L228 185L228 40L390 40L390 290Q380 385 200 390Q20 385 10 290Z")
     }
 
     private static let rimHookless = wheel("part.rimHookless", [.alu, .gold, .petrol]) { canvas, style in
-        rimPiece(canvas, style.tone, "M40 110L86 110L86 280Q140 320 194 280L194 110L240 110L240 330Q140 400 40 330Z")
+        // Perfectly straight walls, wide open channel.
+        rimSection(canvas, style.tone,
+                   "M45 20L105 20L105 280Q200 320 295 280L295 20L355 20L355 300Q345 385 200 390Q55 385 45 300Z")
     }
 
-    /// Curved length of rim running back to the upper right, its cut face in front.
-    private static func rimPiece(_ canvas: PictureCanvas, _ tone: Tone, _ face: String) {
+    /// Flat cross section, nothing behind it, so the shape of the channel reads.
+    private static func rimSection(_ canvas: PictureCanvas, _ tone: Tone, _ face: String) {
         let path = SVGPath.path(face)
-        for i in stride(from: 24, through: 1, by: -1) {
-            let t = Double(i) / 24
-            canvas.at(150 * t, -105 * t + 45 * t * t) { canvas.fill(path, 0.3 + 0.2 * (1 - t), tone: tone) }
-        }
-        canvas.stroke(path, width: 22, 0.5, tone: .black)
-        canvas.puff(path, 1, edge: 16, tone: .white, low: 0.6)
+        canvas.puff(path, 1, edge: 20, tone: tone, low: 0.55)
+        canvas.stroke(path, width: 12, 0.5, tone: .black)
     }
 
     private static let rimTubular = wheel("part.rimTubular", [.gum, .white, .red]) { canvas, style in

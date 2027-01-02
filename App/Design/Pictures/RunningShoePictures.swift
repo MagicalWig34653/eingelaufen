@@ -5,10 +5,10 @@ enum RunningShoePictures {
     static let all: [Picture] = [
         shoe("shoe.daily", [.blue, .red, .olive], daily, dailyTread),
         shoe("shoe.maxCushion", [.petrol, .plum, .mustard], maxCushion, maxCushionTread),
-        shoe("shoe.racePlate", [.orange, .green, .blue], racePlate, racePlateTread),
+        shoe("shoe.racePlate", [.orange, .green, .blue], racePlateTread) { racePlateSide($0, $1) },
         shoe("shoe.tempo", [.mustard, .red, .petrol], tempo, tempoTread, speedLines: true),
         shoe("shoe.stability", [.calm, .blue, .sand], stability, stabilityTread),
-        shoe("shoe.barefoot", [.leather, .olive, .plum], barefoot, barefootTread),
+        shoe("shoe.barefoot", [.leather, .olive, .plum], barefootTread) { barefootSide($0, $1) },
         shoe("shoe.trackSpike", [.red, .petrol, .gold], trackSpike, trackSpikeTread),
         shoe("shoe.crossSpike", [.green, .orange, .blue], crossSpike, crossSpikeTread),
         shoe("shoe.trailLight", [.sand, .petrol, .red], trailLight, trailLightTread),
@@ -20,7 +20,7 @@ enum RunningShoePictures {
     // MARK: Models
 
     private enum Extra: Sendable {
-        case none, plate, post, spikeGuard, mudguard, bumper, gaiter, ankle
+        case none, post, spikeGuard, mudguard, bumper, gaiter, ankle
     }
 
     /// Side view in a 1000 x 700 box.
@@ -66,24 +66,33 @@ enum RunningShoePictures {
         var behind: Behind = .none
         /// Side-profile symbol under the sole, as SVG path in the space y 580...880.
         var profile: String? = nil
+        /// Thick dark line inside the profile, as SVG path.
+        var profileMark: String? = nil
         var draw: @Sendable (PictureCanvas, PictureStyle) -> Void
     }
 
     private static func shoe(_ id: String, _ colorways: [Tone], _ side: Side, _ tread: Tread,
                              speedLines: Bool = false) -> Picture {
+        shoe(id, colorways, tread) { canvas, style in
+            guard speedLines else { return drawSide(canvas, style, side) }
+            canvas.at(220, 110, scaleX: 0.78, scaleY: 0.78) { drawSide(canvas, style, side) }
+            for (x, y) in [(20.0, 370.0), (80, 450), (20, 530)] {
+                canvas.rope(PictureCanvas.line([(x, y), (x + 190, y)]), width: 36, 1, tone: style.tone, low: 0.5)
+            }
+        }
+    }
+
+    private static func shoe(_ id: String, _ colorways: [Tone], _ tread: Tread,
+                             side: @escaping @Sendable (PictureCanvas, PictureStyle) -> Void) -> Picture {
         Picture(id: id, group: .runningShoes, colorways: colorways,
-                side: PictureDrawing(width: 1000, height: 700, relief: 0.85, material: .foam) { canvas, style in
-                    guard speedLines else { return drawSide(canvas, style, side) }
-                    canvas.at(220, 110, scaleX: 0.78, scaleY: 0.78) { drawSide(canvas, style, side) }
-                    for (x, y) in [(20.0, 370.0), (80, 450), (20, 530)] {
-                        canvas.rope(PictureCanvas.line([(x, y), (x + 190, y)]), width: 36, 1, tone: style.tone,
-                                    low: 0.5)
-                    }
-                },
+                side: PictureDrawing(width: 1000, height: 700, relief: 0.85, material: .foam, draw: side),
                 sole: PictureDrawing(width: 1000, height: tread.profile == nil ? 560 : 900, relief: 0.8,
                                      material: .foam) { canvas, style in
                     drawSole(canvas, style, tread)
                     if let profile = tread.profile { canvas.profileKey(profile, tone: style.tone) }
+                    if let mark = tread.profileMark {
+                        canvas.rope(SVGPath.path(mark), width: 66, 1, tone: .black, low: 0.7)
+                    }
                 })
     }
 
@@ -105,15 +114,6 @@ enum RunningShoePictures {
         collar: "M175 150C230 210 330 205 410 120",
         laces: (500, 150, 720, 275), laceCount: 5)
 
-    private static let racePlate = Side(
-        upper: "M120 330C105 270 125 215 165 185C175 160 200 160 215 178C255 230 340 245 415 215L450 190C472 172 500 180 515 205L570 260C670 320 780 335 880 350C945 362 980 385 975 420L130 430Z",
-        midsole: "M50 345C220 390 420 395 620 390C780 388 900 385 980 390C995 440 975 505 930 535C880 558 740 562 600 562L210 562C120 555 70 480 50 345Z",
-        ground: [(190, 558), (600, 562), (820, 556), (930, 532)],
-        lugs: 9, lugDepth: 10,
-        collar: "M165 200C220 265 350 270 440 200",
-        laces: (520, 225, 730, 320), laceCount: 6,
-        extra: .plate)
-
     private static let tempo = Side(
         upper: "M100 505C85 455 95 400 120 370C125 345 150 340 170 355C215 390 310 395 380 360L415 330C435 315 455 320 470 340C570 420 720 430 850 455C930 470 975 500 975 525L110 530Z",
         midsole: "M80 495C300 515 600 505 850 500C920 495 965 500 985 510C970 545 900 565 790 575L150 575C100 570 80 540 80 495Z",
@@ -130,14 +130,6 @@ enum RunningShoePictures {
         collar: "M135 175C200 260 320 250 400 165",
         laces: (500, 195, 750, 350), laceCount: 6,
         extra: .post)
-
-    private static let barefoot = Side(
-        upper: "M110 540C85 490 90 420 130 380C140 360 165 355 185 372C225 420 310 430 390 395L420 365C440 345 465 352 478 375C540 430 640 455 720 445C800 390 940 390 975 465C995 510 985 545 955 560L120 565Z",
-        midsole: "M95 535C300 550 700 545 980 530C995 555 980 580 950 585L130 585C100 580 90 560 95 535Z",
-        ground: [(130, 584), (950, 584)],
-        lugs: 22, lugDepth: 8,
-        collar: "M150 390C215 450 350 445 420 380",
-        laces: (490, 402, 650, 455), laceCount: 3)
 
     private static let trackSpike = Side(
         upper: "M115 480C90 420 100 340 135 300C140 275 165 270 185 285C220 340 310 350 385 320L420 290C440 275 465 280 478 300C570 390 700 430 830 460C920 480 975 505 985 535C800 560 500 520 300 520C220 525 150 520 115 480Z",
@@ -195,6 +187,48 @@ enum RunningShoePictures {
         laces: (460, 275, 720, 340), laceCount: 0,
         extra: .gaiter)
 
+    /// Race shoe pulled apart: upper on its foam, a thick curved plate and the outsole foam, with clear air between.
+    private static func racePlateSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.at(0, -110) {
+            let upper = SVGPath.path("M120 330C105 270 125 215 165 185C175 160 200 160 215 178C255 230 340 245 415 215L450 190C472 172 500 180 515 205L570 260C670 320 780 335 880 350C945 362 980 385 975 420L130 430Z")
+            canvas.puff(upper, 0.74, edge: 60, tone: style.tone)
+            canvas.rope(SVGPath.path("M165 200C220 265 350 270 440 200"), width: 32, 0.98, tone: .fabric)
+            for i in 0..<5 {
+                let x: Double = 520 + Double(i) * 52
+                let y: Double = 225 + Double(i) * 26
+                canvas.rope(PictureCanvas.line([(x - 14, y + 34), (x + 18, y - 6)]), width: 20, 1, tone: .foam)
+            }
+        }
+        canvas.puff(SVGPath.path("M100 300C300 325 700 325 985 300C990 350 950 375 900 378L200 380C130 372 105 345 100 300Z"),
+                    1, edge: 26, low: 0.45)
+        let plate = SVGPath.path("M50 425C220 525 450 520 640 485C800 455 900 420 965 365")
+        canvas.rope(plate, width: 70, 1, tone: .black, low: 0.6)
+        canvas.stroke(plate, width: 12, 1, tone: .alu)
+        let depth: Double = 26 * (1 - 0.6 * min(style.wear, 1))
+        for i in 0..<9 {
+            let x: Double = 180 + Double(i) * 80
+            canvas.lug([(x, 650), (x + 62, 650), (x + 52, 660 + depth), (x + 10, 660 + depth)], base: 0.55,
+                       wear: style.wear, tone: .rubber)
+        }
+        canvas.puff(SVGPath.path("M90 585L900 580C940 570 970 550 985 525C990 610 940 660 870 665L190 668C130 660 95 630 90 585Z"),
+                    1, edge: 30, low: 0.45)
+    }
+
+    /// Barefoot shoe: a soft glove for the foot with four separate toes on a paper-thin flat sole.
+    private static func barefootSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        let worn = style.wear > 0.86
+        let toes: [(Double, Double, Double, Double)] = [
+            (560, 420, 790, 225), (590, 450, 900, 330), (600, 480, 955, 445), (580, 520, 960, 555),
+        ]
+        for (x0, y0, x1, y1) in toes {
+            canvas.rope(PictureCanvas.line([(x0, y0), (x1, y1)]), width: 72, 0.9, tone: style.tone, low: 0.5)
+        }
+        let upper = SVGPath.path("M95 470C70 380 80 280 130 240C150 220 185 225 205 255C260 310 340 315 400 260C430 240 465 245 490 270L640 390C670 440 660 520 620 575L130 575C105 550 100 510 95 470Z")
+        canvas.puff(upper, 0.74, edge: 60, tone: style.tone)
+        canvas.rope(SVGPath.path("M145 270C215 345 360 345 445 262"), width: 36, 0.98, tone: .fabric)
+        canvas.rope(SVGPath.path("M110 590L960 592"), width: worn ? 14 : 22, 0.9, tone: .rubber, marker: worn)
+    }
+
     // MARK: Side drawing
 
     private static func drawSide(_ canvas: PictureCanvas, _ style: PictureStyle, _ shoe: Side) {
@@ -224,14 +258,14 @@ enum RunningShoePictures {
         let midsole = SVGPath.path(shoe.midsole)
         canvas.puff(midsole, 1, edge: 40, low: 0.45)
         canvas.clip(midsole) {
-            // The plate line and the medial wedge stand alone, without a second line.
-            if shoe.extra != .plate && shoe.extra != .post {
+            // The medial wedge stands alone, without a second line.
+            if shoe.extra != .post {
                 var groove: [(Double, Double)] = []
                 for point in shoe.ground { groove.append((point.0, point.1 - 42)) }
                 canvas.stroke(PictureCanvas.line(groove), width: 9, 0.66)
             }
             // Worn foam gets creases.
-            let creases = shoe.extra == .plate ? 0 : Int((style.wear * 11).rounded())
+            let creases = Int((style.wear * 11).rounded())
             for i in 0..<creases {
                 let x: Double = 130 + Double((i * 7) % 11) * 72
                 let base = groundY(shoe.ground, x) - 45 + Double(i % 3) * 9
@@ -329,11 +363,6 @@ enum RunningShoePictures {
 
     private static func drawSoleExtra(_ canvas: PictureCanvas, _ shoe: Side, _ midsole: CGPath) {
         switch shoe.extra {
-        case .plate:
-            canvas.clip(midsole) {
-                canvas.rope(SVGPath.path("M40 375C230 380 350 515 560 512C760 508 830 420 1000 385"), width: 78, 0.6,
-                            tone: .black)
-            }
         case .post:
             // Dark red support wedge under the arch only; the heel stays plain.
             canvas.clip(midsole) {
@@ -483,7 +512,9 @@ enum RunningShoePictures {
 
     /// Race shoe: full outline with a forked carbon plate visible through a large midfoot window.
     private static let racePlateTread = Tread(
-        outline: Outline(heel: 140, waistTop: 95, waistBottom: 80, fore: 180, toe: 0.35)
+        outline: Outline(heel: 140, waistTop: 95, waistBottom: 80, fore: 180, toe: 0.35),
+        profile: "M30 590L970 590Q1000 700 900 800L200 830Q40 830 30 700Z",
+        profileMark: "M90 655C250 790 500 785 680 720C800 680 880 650 935 625"
     ) { canvas, style in
         // One full-length spoon-shaped carbon plate, dark and woven, in a light sole.
         let plate = SVGPath.path("M140 280C140 225 200 215 280 235C380 260 470 255 560 190C660 115 880 140 890 280C880 420 660 445 560 370C470 305 380 300 280 325C200 345 140 335 140 280Z")
@@ -513,25 +544,18 @@ enum RunningShoePictures {
         canvas.stroke(PictureCanvas.line([(230, 280), (900, 268)]), width: 16, 0.4, tone: .black)
     }
 
-    /// Stability: normal shoe outline with a firm dark red wedge on the medial midfoot edge.
+    /// Stability: a huge trussed support block bulges out of the inner midfoot.
     private static let stabilityTread = Tread(
         outline: Outline(heel: 150, waistTop: 120, waistBottom: 100, fore: 180, toe: 0.45)
     ) { canvas, style in
-        let path = outline(Outline(heel: 150, waistTop: 120, waistBottom: 100, fore: 180, toe: 0.45))
-        canvas.clip(path) {
-            // Short hard ribbed block on the inner side of the midfoot.
-            canvas.puff(PictureCanvas.rounded(340, 290, 270, 220, 24), 0.95, edge: 20, tone: Tone(140, 38, 34), low: 0.5)
-            for i in 0..<4 {
-                let x: Double = 385 + Double(i) * 60
-                canvas.stroke(PictureCanvas.line([(x, 300), (x, 500)]), width: 24, 0.4, tone: .black)
-            }
-        }
         block(canvas, style, 95, 190, 150, 180)
-        let bars: [(Double, Double)] = [(690, 150), (780, 140), (865, 95)]
+        let bars: [(Double, Double)] = [(730, 140), (815, 125), (890, 75)]
         for (x, half) in bars {
-            canvas.lug([(x, 280 - half), (x + 55, 288 - half), (x + 55, 272 + half), (x, 280 + half)], base: 0.6,
+            canvas.lug([(x, 280 - half), (x + 50, 288 - half), (x + 50, 272 + half), (x, 280 + half)], base: 0.6,
                        wear: style.wear, tone: .steel)
         }
+        canvas.puff(SVGPath.path("M240 270L720 270L650 550L310 550Z"), 0.95, edge: 22, tone: Tone(140, 38, 34), low: 0.5)
+        canvas.rope(SVGPath.path("M300 515L375 310L475 515L575 310L655 515"), width: 34, 1, tone: .white, low: 0.7)
     }
 
     private static let barefootShape = "M60 280C60 190 110 150 200 150C300 150 380 180 470 165C570 145 630 55 735 50C815 50 865 90 885 150C915 180 935 215 935 250C975 300 985 370 955 430C920 500 830 510 745 500C650 490 590 400 480 370C400 350 300 410 200 410C110 410 60 370 60 280Z"
@@ -583,7 +607,8 @@ enum RunningShoePictures {
 
     /// Light trail: many small triangular studs.
     private static let trailLightTread = Tread(
-        outline: Outline(heel: 140, waistTop: 105, waistBottom: 90, fore: 165, toe: 0.4)
+        outline: Outline(heel: 140, waistTop: 105, waistBottom: 90, fore: 165, toe: 0.4),
+        profile: "M30 640C40 590 150 590 230 620C300 680 420 660 520 640C700 690 900 700 970 770L970 800L940 860L914 860L885 800L885 800L855 860L829 860L799 800L799 800L769 860L744 860L714 800L714 800L684 860L658 860L628 800L628 800L598 860L573 860L543 800L543 800L513 860L487 860L457 800L457 800L427 860L402 860L372 800L372 800L342 860L316 860L286 800L286 800L256 860L231 860L201 800L201 800L171 860L145 860L115 800L115 800L86 860L60 860L30 800Z"
     ) { canvas, style in
         for column in 0..<9 {
             let x: Double = 120 + Double(column) * 95
@@ -595,24 +620,28 @@ enum RunningShoePictures {
         }
     }
 
-    /// Rugged trail: deep chevrons that stick out beyond the sole edge.
+    /// Rugged trail: huge blocks stick out all around the sole, fat chevrons inside, giant teeth in profile.
     private static let trailRuggedTread = Tread(
-        outline: Outline(heel: 170, waistTop: 125, waistBottom: 110, fore: 200, toe: 0.55, start: 60, end: 940)
+        outline: Outline(heel: 150, waistTop: 140, waistBottom: 135, fore: 170, toe: 0.55, start: 90, end: 910),
+        profile: "M30 590L970 590L970 690L970 690L940 885L830 885L800 690L750 690L720 885L610 885L580 690L530 690L500 885L390 885L360 690L310 690L280 885L170 885L140 690L30 690Z"
     ) { canvas, style in
-        for i in 0..<6 {
-            let x: Double = 85 + Double(i) * 145
-            let half: Double = i == 2 ? 170 : i == 0 || i == 5 ? 160 : 235
-            let turn: Double = i < 2 ? -1 : 1
-            let tip: Double = x + 40 + 40 * turn
-            let back: Double = x + 40 - 40 * turn
-            pad(canvas, style, [(back - 32, 280 - half), (back + 32, 280 - half), (tip + 32, 280), (back + 32, 280 + half),
-                                (back - 32, 280 + half), (tip - 32, 280)])
+        for i in 0..<4 {
+            let x: Double = 130 + Double(i) * 205
+            block(canvas, style, x, 25, 125, 135)
+            block(canvas, style, x, 400, 125, 135)
+        }
+        block(canvas, style, 25, 215, 110, 130)
+        block(canvas, style, 875, 215, 110, 130)
+        for i in 0..<3 {
+            let x: Double = 240 + Double(i) * 205
+            pad(canvas, style, [(x, 175), (x + 80, 175), (x + 170, 280), (x + 80, 385), (x, 385), (x + 90, 280)])
         }
     }
 
-    /// Mid-height trail: the padded ankle collar peeks out behind the heel, round lugs along the edges.
+    /// Mid-height trail: round lugs along the edges, the high ankle collar shows in profile.
     private static let trailHighTread = Tread(
-        outline: Outline(heel: 140, waistTop: 105, waistBottom: 95, fore: 180, toe: 0.55, start: 70, end: 950)
+        outline: Outline(heel: 140, waistTop: 105, waistBottom: 95, fore: 180, toe: 0.55, start: 70, end: 950),
+        profile: "M40 520Q180 555 320 520L340 650C480 700 820 690 970 770L970 800L939 865L846 865L815 800L815 800L784 865L691 865L660 800L660 800L629 865L536 865L505 800L505 800L474 865L381 865L350 800L350 800L319 865L226 865L195 800L195 800L164 865L71 865L40 800Z"
     ) { canvas, style in
         let edge: [(Double, Double)] = [(180, 100), (310, 100), (440, 70), (580, 110), (710, 135), (830, 115)]
         for (x, dy) in edge {

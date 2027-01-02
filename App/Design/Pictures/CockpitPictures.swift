@@ -18,17 +18,17 @@ enum CockpitPictures {
             canvas.box(82, 34, 36, 22, radius: 5, 1, tone: .black)
         })
 
-    /// Gravel bar: short narrow top, drops spreading far outwards.
+    /// Gravel bar from the front: wide and low, the drops splay far outwards like a bell.
     private static let flaredBar = Picture(id: "part.flaredBar", group: .accessories, colorways: tapes,
-        side: PictureDrawing(width: 220, height: 160, relief: 0.8, material: .metal) { canvas, style in
-            tube(canvas, "M70 36L150 36", 14, nil)
+        side: PictureDrawing(width: 260, height: 130, relief: 0.8, material: .metal) { canvas, style in
+            tube(canvas, "M74 34L186 34", 15, nil)
             for side in [1.0, -1.0] {
-                canvas.at(110, 0, scaleX: side) {
-                    tube(canvas, "M36 36Q54 36 62 56L98 128Q102 142 82 146", 20, style.tone)
-                    tube(canvas, "M44 40L46 16", 14, .black)
+                canvas.at(130, 0, scaleX: side) {
+                    tube(canvas, "M52 34Q68 34 76 48L110 92Q118 112 92 112L70 112", 21, style.tone)
+                    tube(canvas, "M58 36L64 14", 15, .black)
                 }
             }
-            canvas.box(94, 25, 32, 22, radius: 5, 1, tone: .black)
+            canvas.box(110, 22, 40, 26, radius: 5, 1, tone: .black)
         })
 
     /// One long, almost straight tube with a grip at each end.

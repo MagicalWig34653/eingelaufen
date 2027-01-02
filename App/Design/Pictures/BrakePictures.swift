@@ -119,22 +119,19 @@ enum BrakePictures {
     }
 
     private static let vBrake = brake("part.vBrake", [.black, .alu, .red], width: 320) { canvas, style in
-        // The wheel seen from the front, two long slim arms pinching its rim.
-        canvas.puff(PictureCanvas.rounded(126, 110, 68, 130, 32), 0.7, edge: 30, tone: .rubber, low: 0.3)
-        canvas.puff(PictureCanvas.rounded(132, 228, 56, 90, 8), 0.85, edge: 10, tone: .white, low: 0.5)
-        canvas.stroke(PictureCanvas.line([(160, 315), (160, 392)]), width: 14, 0.6, tone: .steel)
-        for (top, bottom) in [(62.0, 88.0), (258, 232)] {
-            canvas.rope(PictureCanvas.line([(top, 92), (bottom, 358)]), width: 32, 0.85, tone: style.tone)
-            canvas.disk(bottom, 358, 28, 0.95, tone: .steel)
-            canvas.disk(bottom, 358, 11, 0.6, tone: .alu)
+        // Two very long straight arms, fat pads pointing inwards, the cable straight across the top.
+        for x in [62.0, 258] {
+            canvas.rope(PictureCanvas.line([(x, 95), (x, 370)]), width: 44, 0.85, tone: style.tone)
+            canvas.disk(x, 362, 34, 0.95, tone: .steel)
+            canvas.disk(x, 362, 13, 0.5, tone: .alu)
         }
-        canvas.box(80, 244, 52, 40, radius: 9, 1, tone: .calm)
-        canvas.box(188, 244, 52, 40, radius: 9, 1, tone: .calm)
-        // Curved noodle pipe into one arm, the bare cable across to the other.
-        canvas.rope(SVGPath.path("M310 8C190 0 150 30 130 92"), width: 20, 0.95, tone: .alu)
-        canvas.stroke(PictureCanvas.line([(130, 92), (258, 92)]), width: 10, 0.8, tone: .steel)
-        canvas.disk(62, 92, 20, 1, tone: .steel)
-        canvas.disk(258, 92, 20, 1, tone: .steel)
+        let thickness: Double = 46 - 20 * min(style.wear, 1)
+        canvas.box(80, 215, thickness, 100, radius: 8, 1, tone: .rubber, marker: style.wear > 0.86)
+        canvas.box(240 - thickness, 215, thickness, 100, radius: 8, 1, tone: .rubber, marker: style.wear > 0.86)
+        canvas.rope(SVGPath.path("M305 20C160 -5 70 20 62 95"), width: 22, 0.95, tone: .alu)
+        canvas.stroke(PictureCanvas.line([(62, 95), (258, 95)]), width: 14, 0.8, tone: .steel)
+        canvas.disk(62, 95, 22, 1, tone: .steel)
+        canvas.disk(258, 95, 22, 1, tone: .steel)
     }
 
     // MARK: Pads

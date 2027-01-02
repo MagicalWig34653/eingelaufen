@@ -30,32 +30,27 @@ enum BottomBracketPictures {
         }
     }
 
-    /// Round tool ring of an outboard cup, seen at an angle: notches cut into the rim, not along a straight edge.
+    /// Round outboard cup seen at an angle, with deep tool notches all around.
     private static func toolRing(_ canvas: PictureCanvas, x: Double, tone: Tone) {
-        canvas.at(x + 10, 85, scaleX: 0.46) { canvas.disk(0, 0, 76, 0.55, tone: tone) }
-        canvas.at(x, 85, scaleX: 0.46) {
-            canvas.puff(PictureCanvas.circle(0, 0, 76), 0.95, edge: 12, tone: tone, low: 0.55)
-            for i in 0..<10 {
-                canvas.at(0, 0, angle: Double(i) / 10 * 2 * .pi) {
-                    canvas.hole(PictureCanvas.rounded(62, -10, 22, 20, 4))
+        canvas.at(x, 85, scaleX: 0.55) {
+            canvas.puff(PictureCanvas.circle(0, 0, 80), 0.95, edge: 12, tone: tone, low: 0.55)
+            for i in 0..<8 {
+                canvas.at(0, 0, angle: Double(i) / 8 * 2 * .pi) {
+                    canvas.hole(PictureCanvas.rounded(57, -14, 30, 28, 4))
                 }
             }
-            canvas.disk(0, 0, 46, 0.35, tone: .calm)
-            canvas.disk(0, 0, 36, 0.8, tone: .alu)
+            canvas.disk(0, 0, 44, 0.35, tone: .calm)
+            canvas.disk(0, 0, 32, 0.8, tone: .alu)
         }
     }
 
     private static let external = Picture(id: "part.bbExternal", group: .bottomBrackets, colorways: [.red, .alu, .blue],
-        side: PictureDrawing(width: 230, height: 170, relief: 0.85) { canvas, style in
-            toolRing(canvas, x: 176, tone: style.tone)
-            canvas.rope(PictureCanvas.line([(178, 85), (218, 85)]), width: 24, 0.95, tone: .steel)
-            thread(canvas, x: 138, y: 36, w: 32, h: 98, pitch: 8, depth: 5, tone: .alu)
-            // Narrow frame shell between the two cups.
-            canvas.puff(PictureCanvas.rounded(88, 40, 52, 90, 5), 0.7, edge: 24, tone: .calm, low: 0.25)
-            thread(canvas, x: 58, y: 36, w: 32, h: 98, pitch: 8, depth: 5, tone: .alu)
-            toolRing(canvas, x: 46, tone: style.tone)
-            canvas.rope(PictureCanvas.line([(46, 85), (12, 85)]), width: 28, 1, tone: .steel)
-            canvas.disk(12, 85, 9, 0.35, tone: .calm)
+        side: PictureDrawing(width: 270, height: 170, relief: 0.85) { canvas, style in
+            // Two notched cups screwed onto the frame shell from outside, with the hook spanner on one.
+            thread(canvas, x: 70, y: 40, w: 90, h: 90, pitch: 14, depth: 8, tone: .alu)
+            toolRing(canvas, x: 55, tone: style.tone)
+            toolRing(canvas, x: 165, tone: style.tone)
+            canvas.rope(SVGPath.path("M168 20C222 4 232 60 214 92L262 160"), width: 22, 1, tone: .black, low: 0.55)
         })
 
     private static let squareTaper = Picture(id: "part.bbSquareTaper", group: .bottomBrackets, colorways: [.steel, .black, .gold],
@@ -108,28 +103,25 @@ enum BottomBracketPictures {
 
     private static let threadedPressFit = Picture(id: "part.bbThreadedPressFit", group: .bottomBrackets,
         colorways: [.blue, .alu, .gold],
-        side: PictureDrawing(width: 220, height: 150, relief: 0.85) { canvas, style in
-            // Two round cups about to screw into each other: short thread at the joint, one open mouth.
-            canvas.puff(PictureCanvas.rounded(14, 22, 84, 106, 10), 0.8, edge: 40, tone: style.tone, low: 0.25)
-            canvas.puff(PictureCanvas.ellipse(16, 75, 14, 72), 0.9, edge: 10, tone: style.tone, low: 0.5)
-            thread(canvas, x: 96, y: 38, w: 38, h: 74, pitch: 9, depth: 6, tone: .alu)
-            canvas.puff(PictureCanvas.rounded(150, 22, 56, 106, 6), 0.8, edge: 40, tone: style.tone, low: 0.25)
-            canvas.puff(PictureCanvas.ellipse(204, 75, 14, 72), 0.9, edge: 10, tone: style.tone, low: 0.5)
-            canvas.disk(150, 75, 1, 0.5, tone: .black)
-            canvas.fill(PictureCanvas.ellipse(150, 75, 17, 53), 0.9, tone: .steel)
-            canvas.fill(PictureCanvas.ellipse(150, 75, 12, 42), 0.1, tone: .black)
+        side: PictureDrawing(width: 300, height: 180, relief: 0.85) { canvas, style in
+            // Two smooth sleeves screwing into each other: bare thread in the middle and a turning arrow above it.
+            thread(canvas, x: 105, y: 72, w: 90, h: 76, pitch: 15, depth: 8, tone: .alu)
+            for x in [30.0, 190.0] {
+                canvas.puff(PictureCanvas.rounded(x, 55, 80, 110, 6), 0.85, edge: 44, tone: style.tone, low: 0.3)
+            }
+            for x in [6.0, 266.0] {
+                canvas.puff(PictureCanvas.rounded(x, 38, 28, 142, 8), 0.95, edge: 10, tone: style.tone, low: 0.5)
+            }
+            canvas.rope(SVGPath.path("M100 40Q150 -2 196 36"), width: 13, 1, tone: .steel, low: 0.7)
+            canvas.polygon([(212, 52), (180, 48), (206, 18)], 1, tone: .steel)
         })
 
     private static let t47 = Picture(id: "part.bbT47", group: .bottomBrackets, colorways: [.gold, .black, .petrol],
-        side: PictureDrawing(width: 200, height: 190, relief: 0.85) { canvas, style in
-            // Two very tall threaded cups facing each other, each with a notched flange; wide open between.
-            thread(canvas, x: 38, y: 22, w: 46, h: 146, pitch: 11, depth: 8, tone: .alu)
-            thread(canvas, x: 116, y: 22, w: 46, h: 146, pitch: 11, depth: 8, tone: .alu)
-            for x in [6.0, 160.0] {
-                canvas.puff(PictureCanvas.rounded(x, 3, 34, 184, 6), 0.9, edge: 10, tone: style.tone, low: 0.4)
-                for y in [30.0, 82.0, 134.0] {
-                    canvas.hole(PictureCanvas.rounded(x < 100 ? x - 4 : x + 18, y, 20, 26, 4))
-                }
-            }
+        side: PictureDrawing(width: 210, height: 200, relief: 0.85) { canvas, style in
+            // One very wide, fat barrel with a coarse thread and a big open bore.
+            thread(canvas, x: 10, y: 6, w: 160, h: 188, pitch: 32, depth: 18, tone: style.tone)
+            canvas.puff(PictureCanvas.ellipse(170, 100, 36, 82), 0.95, edge: 10, tone: style.tone, low: 0.55)
+            canvas.fill(PictureCanvas.ellipse(170, 100, 27, 64), 0.4, tone: .calm)
+            canvas.hole(PictureCanvas.ellipse(172, 100, 18, 48))
         })
 }

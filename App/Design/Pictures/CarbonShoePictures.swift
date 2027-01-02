@@ -21,9 +21,10 @@ enum CarbonShoePictures {
 
     private static let cutoutPlate = shoe("shoe.cutoutPlate", [.orange, .petrol, .white],
                                           side: { cutoutSide($0, $1) }, sole: { cutoutSole($0, $1) },
-                                          upright: true)
+                                          key: { cutoutKey($0, $1) })
     private static let carbonFrame = shoe("shoe.carbonFrame", [.mustard, .red, .blue],
-                                          side: { frameSide($0, $1) }, sole: { frameSole($0, $1) })
+                                          side: { frameSide($0, $1) }, sole: { frameSole($0, $1) },
+                                          key: { frameKey($0, $1) })
     private static let splitToe = shoe("shoe.splitToe", [.plum, .green, .blue],
                                        side: { splitSide($0, $1) }, sole: { splitSole($0, $1) },
                                        sideHeight: 960)
@@ -135,17 +136,16 @@ enum CarbonShoePictures {
     }
 
     private static func frameSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let bottom: (Double) -> Double = { x in
-            if x < 220 { return 540 - (220 - x) * (220 - x) * 0.008 }
-            return x > 720 ? 540 - (x - 720) * (x - 720) * 0.0018 : 540
+        pads(canvas, style, 190, 850, bottom: { _ in 565 })
+        upper(canvas, style, foot: 350)
+        // One closed, very thick carbon frame all around the sole, longer than the upper on both ends.
+        let frame = PictureCanvas.rounded(65, 370, 930, 175, 85)
+        canvas.puff(frame, 0.6, edge: 24, tone: .foam, low: 0.45)
+        canvas.rope(frame, width: 76, 1, tone: .black, low: 0.55)
+        canvas.stroke(frame, width: 12, 1, tone: .alu)
+        for x in [230.0, 530, 830] {
+            for y in [370.0, 545] { canvas.disk(x, y, 17, 1, tone: style.tone) }
         }
-        pads(canvas, style, 230, 820, bottom: bottom)
-        canvas.puff(band(150, 975, top: { _ in 385 }, bottom: bottom), 0.9, edge: 26, tone: .foam, low: 0.45)
-        upper(canvas, style, foot: 385)
-        // One continuous carbon rim along the sole edge, curving up around the heel.
-        let rim = SVGPath.path("M190 205C125 250 105 350 112 430C120 505 165 520 260 520L720 520C830 520 920 475 968 405")
-        canvas.rope(rim, width: 62, 1, tone: .black, low: 0.55)
-        canvas.stroke(rim, width: 10, 1, tone: .alu)
     }
 
     private static func splitSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -267,12 +267,21 @@ enum CarbonShoePictures {
     }
 
     private static func cutoutSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        body(canvas, SVGPath.path(outline), style.tone)
-        let window = PictureCanvas.ellipse(228, 525, 100, 250)
+        let path = SVGPath.path(footOutline)
+        body(canvas, path, style.tone)
+        canvas.clip(path) {
+            pad(canvas, style, 70, 130, 130, 200)
+            pad(canvas, style, 800, 100, 140, 240)
+        }
+        // Long open midsole: a carbon plate shows in the slot.
+        let window = PictureCanvas.ellipse(495, 228, 255, 68)
         carbon(canvas, window, 0.3)
-        canvas.rope(window, width: 26, 0.95, tone: .white, low: 0.5)
-        pad(canvas, style, 110, 75, 240, 150)
-        pad(canvas, style, 130, 850, 200, 90)
+        canvas.rope(window, width: 30, 0.95, tone: .white, low: 0.5)
+    }
+
+    private static func cutoutKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.profileKey("M30 530L970 530Q1000 560 970 660Q900 820 760 820L120 820Q20 800 30 530Z", tone: style.tone,
+                          holes: [PictureCanvas.ellipse(495, 675, 340, 62)])
     }
 
     private static func frameSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -290,6 +299,13 @@ enum CarbonShoePictures {
         // Small rubber pads on the sunk floor at forefoot and heel.
         pad(canvas, style, 180, 205, 110, 55)
         pad(canvas, style, 690, 180, 120, 85)
+    }
+
+    private static func frameKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        let profile = "M60 560L940 560Q975 590 940 680Q880 800 750 800L140 800Q50 780 60 560Z"
+        canvas.profileKey(profile, tone: style.tone, holes: [])
+        // The same thick black frame runs all round the profile.
+        canvas.stroke(SVGPath.path(profile), width: 60, 1, tone: .black)
     }
 
     private static func splitSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
