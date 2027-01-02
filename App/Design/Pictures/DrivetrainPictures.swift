@@ -58,14 +58,17 @@ enum DrivetrainPictures {
 
     private static let cranksetTriple = Picture(id: "part.cranksetTriple", group: .drivetrain, colorways: [.black, .red, .blue],
         side: PictureDrawing(width: 210, height: 200, relief: 0.85) { canvas, style in
-            // Three rings on one axle, seen at an angle: each smaller one sits further out and higher in relief.
-            canvas.at(70, 100, scaleX: 0.62) { openRing(canvas, r: 86, height: 0.45, tone: .steel) }
-            canvas.at(98, 100, scaleX: 0.62) { openRing(canvas, r: 64, height: 0.7, tone: .alu) }
-            canvas.at(124, 100, scaleX: 0.62) {
-                openRing(canvas, r: 42, height: 0.9, tone: style.tone)
-                spider(canvas, r: 42, height: 0.9, tone: style.tone)
+            // Three separate toothed rings seen from the front, one inside the other.
+            canvas.at(92, 92) {
+                openRing(canvas, r: 84, height: 0.6, tone: .steel)
+                openRing(canvas, r: 58, height: 0.8, tone: style.tone)
+                openRing(canvas, r: 32, height: 0.95, tone: .alu)
+                for i in 0..<3 {
+                    let a = Double(i) / 3 * 2 * .pi - 0.4
+                    canvas.rope(PictureCanvas.line([(0, 0), (cos(a) * 70, sin(a) * 70)]), width: 11, 0.9, tone: .black)
+                }
             }
-            crankArm(canvas, from: (124, 100), to: (184, 180), tone: style.tone)
+            crankArm(canvas, from: (92, 92), to: (178, 182), tone: style.tone)
         })
 
     private static let cranksetPower = Picture(id: "part.cranksetPower", group: .drivetrain, colorways: [.red, .petrol, .orange],
@@ -102,7 +105,9 @@ enum DrivetrainPictures {
 
     private static let chainringOval = Picture(id: "part.chainringOval", group: .drivetrain, colorways: [.gold, .black, .red],
         side: PictureDrawing(width: 200, height: 200, relief: 0.8) { canvas, style in
-            canvas.at(100, 100, angle: -0.6, scaleY: 0.62) {
+            // Dashed true circle behind: the ring is visibly not round.
+            canvas.stroke(PictureCanvas.circle(100, 100, 92), width: 4, 0.4, tone: .calm, dash: [8, 10])
+            canvas.at(100, 100, scaleY: 0.6) {
                 canvas.cog(0, 0, 100, teeth: 36, depth: 14, 0.75, wear: style.wear, tone: style.tone, marker: style.wear > 0.86)
                 canvas.disk(0, 0, 96, 0.75, tone: style.tone)
                 canvas.hole(0, 0, 64)
@@ -214,24 +219,26 @@ enum DrivetrainPictures {
     }
 
     private static let derailleurShort = Picture(id: "part.derailleurShort", group: .drivetrain, colorways: [.black, .alu, .red],
-        side: PictureDrawing(width: 200, height: 180, relief: 0.85) { canvas, style in
-            canvas.rope(PictureCanvas.line([(58, 30), (132, 72)]), width: 40, 0.8, tone: style.tone)
-            canvas.disk(48, 32, 28, 0.9, tone: style.tone)
-            canvas.disk(48, 32, 11, 0.3, tone: .alu)
-            canvas.rope(PictureCanvas.line([(138, 78), (100, 136)]), width: 24, 0.75, tone: .steel)
-            jockey(canvas, x: 144, y: 82, r: 27)
-            jockey(canvas, x: 96, y: 140, r: 29)
+        side: PictureDrawing(width: 200, height: 160, relief: 0.85) { canvas, style in
+            // Stubby cage: both pulleys almost touching, right under the body.
+            canvas.rope(PictureCanvas.line([(46, 36), (124, 60)]), width: 48, 0.8, tone: style.tone)
+            canvas.disk(44, 36, 32, 0.9, tone: style.tone)
+            canvas.disk(44, 36, 12, 0.3, tone: .alu)
+            canvas.rope(PictureCanvas.line([(142, 70), (112, 114)]), width: 30, 0.75, tone: .steel)
+            jockey(canvas, x: 148, y: 68, r: 31)
+            jockey(canvas, x: 108, y: 120, r: 31)
         })
 
     private static let derailleurLong = Picture(id: "part.derailleurLong", group: .drivetrain, colorways: [.alu, .black, .gold],
-        side: PictureDrawing(width: 160, height: 224, relief: 0.85) { canvas, style in
-            canvas.rope(PictureCanvas.line([(34, 22), (100, 56)]), width: 26, 0.8, tone: style.tone)
-            canvas.disk(30, 22, 19, 0.9, tone: style.tone)
-            canvas.disk(30, 22, 8, 0.3, tone: .calm)
-            canvas.polygon([(88, 50), (122, 62), (108, 130), (76, 200), (54, 190), (84, 124)], 0.7, tone: style.tone)
-            canvas.hole(PictureCanvas.line([(97, 88), (103, 92), (94, 130), (76, 168), (90, 124)], closed: true))
-            jockey(canvas, x: 106, y: 60, r: 25)
-            jockey(canvas, x: 62, y: 192, r: 27)
+        side: PictureDrawing(width: 130, height: 260, relief: 0.85) { canvas, style in
+            // Very long cage: the lower pulley hangs far below the upper one.
+            canvas.rope(PictureCanvas.line([(28, 18), (78, 48)]), width: 22, 0.8, tone: style.tone)
+            canvas.disk(24, 18, 17, 0.9, tone: style.tone)
+            canvas.disk(24, 18, 7, 0.3, tone: .calm)
+            canvas.polygon([(70, 50), (108, 54), (66, 232), (36, 224)], 0.7, tone: style.tone)
+            canvas.hole(PictureCanvas.line([(79, 88), (89, 90), (65, 196), (57, 194)], closed: true))
+            jockey(canvas, x: 90, y: 54, r: 25)
+            jockey(canvas, x: 50, y: 230, r: 27)
         })
 
     private static let frontDerailleur = Picture(id: "part.frontDerailleur", group: .drivetrain, colorways: [.alu, .black, .blue],
@@ -273,25 +280,19 @@ enum DrivetrainPictures {
 
     private static let shifter = Picture(id: "part.shifter", group: .drivetrain, colorways: [.black, .red, .alu],
         side: PictureDrawing(width: 200, height: 200, relief: 0.85) { canvas, style in
-            // Cable leaving the pod, behind the bar.
-            canvas.rope(SVGPath.path("M136 100C176 98 190 66 184 4"), width: 11, 0.55, tone: .black)
-            // Short handlebar stub, grip on the left.
-            canvas.puff(PictureCanvas.rounded(24, 30, 150, 40, 6), 0.6, edge: 20, tone: .steel, low: 0.25)
-            canvas.puff(PictureCanvas.rounded(2, 26, 50, 48, 12), 0.75, edge: 20, tone: .rubber, low: 0.3)
-            // Large thumb paddle.
-            canvas.rope(PictureCanvas.line([(86, 100), (56, 150)]), width: 20, 0.7, tone: .steel)
-            canvas.at(52, 164, angle: -0.45) {
-                canvas.puff(PictureCanvas.rounded(-46, -25, 92, 50, 22), 0.95, edge: 16, tone: .black, low: 0.45)
+            // Flat bar trigger shifter: grip and bar on top, housing below, two thumb paddles and the cable.
+            canvas.puff(PictureCanvas.rounded(4, 26, 192, 28, 6), 0.55, edge: 14, tone: .steel, low: 0.25)
+            canvas.puff(PictureCanvas.rounded(2, 16, 70, 48, 14), 0.8, edge: 18, tone: .rubber, low: 0.3)
+            for i in 0..<4 {
+                canvas.stroke(PictureCanvas.line([(16 + Double(i) * 14, 18), (16 + Double(i) * 14, 62)]), width: 5, 0.4, tone: .black)
             }
-            // Smaller trigger.
-            canvas.rope(PictureCanvas.line([(118, 104), (130, 142)]), width: 13, 0.7, tone: .steel)
-            canvas.at(136, 148, angle: 0.3) {
-                canvas.puff(PictureCanvas.rounded(-27, -12, 54, 24, 11), 0.9, edge: 8, tone: .alu, low: 0.45)
-            }
-            // One bar clamp with the pod under it.
-            canvas.puff(PictureCanvas.rounded(78, 20, 44, 66, 10), 0.9, edge: 10, tone: style.tone, low: 0.45)
-            canvas.puff(PictureCanvas.rounded(64, 70, 82, 48, 20), 1, edge: 18, tone: style.tone, low: 0.45)
-            canvas.disk(100, 36, 8, 0.4, tone: .alu)
+            canvas.rope(SVGPath.path("M158 82C196 82 190 40 196 4"), width: 10, 0.6, tone: .black)
+            canvas.puff(PictureCanvas.rounded(98, 22, 30, 40, 6), 0.9, edge: 8, tone: .alu, low: 0.5)
+            canvas.puff(SVGPath.path("M84 52L150 52Q170 70 158 98L112 112Q80 104 84 52Z"), 0.85, edge: 18, tone: style.tone, low: 0.4)
+            canvas.rope(SVGPath.path("M108 96L70 150"), width: 18, 0.8, tone: .alu)
+            canvas.rope(SVGPath.path("M74 146L34 156"), width: 36, 1, tone: .black)
+            canvas.rope(SVGPath.path("M142 100L142 168"), width: 18, 0.8, tone: .alu)
+            canvas.rope(SVGPath.path("M140 172L108 190"), width: 30, 1, tone: style.tone)
         })
 
     private static let cable = Picture(id: "part.cable", group: .drivetrain, colorways: [.black, .red, .blue],

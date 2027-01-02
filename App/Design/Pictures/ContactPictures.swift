@@ -56,18 +56,15 @@ enum ContactPictures {
     }
 
     private static let pedalRoad = Picture(id: "part.pedalRoad", group: .accessories, colorways: [.black, .red, .white],
-        side: PictureDrawing(width: 204, height: 180, relief: 0.85) { canvas, style in
-            spindle(canvas, from: 2, to: 76, y: 80)
-            // Wide teardrop body, its side wall showing below (three quarter view).
-            let body = SVGPath.path("M124 4C171 4 198 33 194 72C190 105 168 122 160 148L100 148C90 122 58 110 58 70C58 30 81 4 124 4Z")
-            canvas.at(6, 12) { canvas.puff(body, 0.45, edge: 10, tone: .calm, low: 0.3) }
-            canvas.puff(body, 0.75, edge: 18, tone: style.tone, low: 0.35)
-            canvas.puff(PictureCanvas.rounded(86, 34, 82, 68, 26), 0.95, edge: 8, tone: .alu, low: 0.6)
-            // Rear latch jaw.
-            canvas.puff(PictureCanvas.rounded(88, 138, 84, 36, 11), 1, edge: 10, tone: .steel, low: 0.45)
-            canvas.box(100, 136, 60, 9, radius: 3, 0.25, tone: .black)
-            canvas.disk(102, 159, 6, 0.4, tone: .calm)
-            canvas.disk(158, 159, 6, 0.4, tone: .calm)
+        side: PictureDrawing(width: 200, height: 200, relief: 0.85) { canvas, style in
+            // Seen from above: axle to the side, broad nose in front, sprung cleat claw at the tail.
+            spindle(canvas, from: 2, to: 100, y: 104)
+            let body = SVGPath.path("M84 22Q128 0 180 22Q198 40 190 84L164 152Q154 168 132 168Q110 168 100 152L72 84Q64 40 84 22Z")
+            canvas.puff(body, 0.75, edge: 16, tone: style.tone, low: 0.35)
+            canvas.puff(PictureCanvas.rounded(100, 48, 64, 82, 16), 0.95, edge: 10, tone: .steel, low: 0.55)
+            canvas.rope(SVGPath.path("M96 34Q132 18 168 34"), width: 12, 1, tone: .alu)
+            canvas.puff(SVGPath.path("M106 146L158 146L172 194Q132 204 92 194Z"), 1, edge: 10, tone: .alu, low: 0.5)
+            canvas.disk(132, 176, 10, 0.6, tone: .black)
         })
 
     private static let pedalMountain = Picture(id: "part.pedalMountain", group: .accessories, colorways: [.alu, .black, .orange],

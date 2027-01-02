@@ -1,38 +1,47 @@
 import CoreGraphics
 
 /// Futuristic carbon racing shoes: side view (toe right) and view from below.
-/// Soles lie flat with the toe right, except the two upright ones (cutout, frame).
+/// Soles lie flat with the toe right, except the upright one (cutout).
 enum CarbonShoePictures {
     static let all: [Picture] = [cutoutPlate, carbonFrame, splitToe, rocker, bevelHeel, flareHeel, twoStage, airHeel]
 
     private static func shoe(_ id: String, _ colorways: [Tone],
                              side: @escaping @Sendable (PictureCanvas, PictureStyle) -> Void,
                              sole: @escaping @Sendable (PictureCanvas, PictureStyle) -> Void,
-                             upright: Bool = false) -> Picture {
+                             upright: Bool = false, sideHeight: Double = 600,
+                             key: (@Sendable (PictureCanvas, PictureStyle) -> Void)? = nil) -> Picture {
         Picture(id: id, group: .carbonShoes, colorways: colorways,
-                side: PictureDrawing(width: 1040, height: 600, material: .foam, draw: side),
-                sole: PictureDrawing(width: upright ? 460 : 1000, height: upright ? 1000 : 460, material: .foam,
-                                     draw: sole))
+                side: PictureDrawing(width: 1040, height: sideHeight, material: .foam, draw: side),
+                sole: PictureDrawing(width: upright ? 460 : 1000, height: upright ? 1000 : key == nil ? 460 : 850,
+                                     material: .foam) { canvas, style in
+                    sole(canvas, style)
+                    key?(canvas, style)
+                })
     }
 
     private static let cutoutPlate = shoe("shoe.cutoutPlate", [.orange, .petrol, .white],
                                           side: { cutoutSide($0, $1) }, sole: { cutoutSole($0, $1) },
                                           upright: true)
     private static let carbonFrame = shoe("shoe.carbonFrame", [.mustard, .red, .blue],
-                                          side: { frameSide($0, $1) }, sole: { frameSole($0, $1) },
-                                          upright: true)
+                                          side: { frameSide($0, $1) }, sole: { frameSole($0, $1) })
     private static let splitToe = shoe("shoe.splitToe", [.plum, .green, .blue],
-                                       side: { splitSide($0, $1) }, sole: { splitSole($0, $1) })
+                                       side: { splitSide($0, $1) }, sole: { splitSole($0, $1) },
+                                       sideHeight: 960)
     private static let rocker = shoe("shoe.rocker", [.red, .white, .petrol],
-                                     side: { rockerSide($0, $1) }, sole: { rockerSole($0, $1) })
+                                     side: { rockerSide($0, $1) }, sole: { rockerSole($0, $1) },
+                                        key: { rockerKey($0, $1) })
     private static let bevelHeel = shoe("shoe.bevelHeel", [.blue, .orange, .sand],
-                                        side: { bevelSide($0, $1) }, sole: { bevelSole($0, $1) })
+                                        side: { bevelSide($0, $1) }, sole: { bevelSole($0, $1) },
+                                        key: { bevelKey($0, $1) })
     private static let flareHeel = shoe("shoe.flareHeel", [.green, .mustard, .blue],
-                                        side: { flareSide($0, $1) }, sole: { flareSole($0, $1) })
+                                        side: { flareSide($0, $1) }, sole: { flareSole($0, $1) },
+                                        key: { flareKey($0, $1) })
     private static let twoStage = shoe("shoe.twoStage", [.plum, .orange, .alu],
-                                       side: { stageSide($0, $1) }, sole: { stageSole($0, $1) })
+                                       side: { stageSide($0, $1) }, sole: { stageSole($0, $1) },
+                                        key: { stageKey($0, $1) })
     private static let airHeel = shoe("shoe.airHeel", [.petrol, .red, .mustard],
-                                      side: { airSide($0, $1) }, sole: { airSole($0, $1) })
+                                      side: { airSide($0, $1) }, sole: { airSole($0, $1) },
+                                        key: { airKey($0, $1) })
 
     // MARK: Side parts
 
@@ -112,20 +121,17 @@ enum CarbonShoePictures {
     // MARK: Sides
 
     private static func cutoutSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let top: (Double) -> Double = { _ in 385 }
+        let top: (Double) -> Double = { _ in 340 }
         let bottom: (Double) -> Double = { x in
-            x > 700 ? 545 - (x - 700) * (x - 700) * 0.0013 : x < 230 ? 545 - (230 - x) * 0.5 : 545
+            x > 760 ? 580 - (x - 760) * (x - 760) * 0.0022 : x < 230 ? 580 - (230 - x) * 0.6 : 580
         }
-        pads(canvas, style, 190, 800, bottom: bottom)
-        canvas.puff(band(130, 975, top: top, bottom: bottom), 0.95, edge: 34, tone: .foam, low: 0.45)
-        let window = SVGPath.path("M300 462C340 400 640 398 752 440C770 500 700 522 560 522C420 522 320 520 300 462Z")
+        pads(canvas, style, 190, 820, bottom: bottom)
+        canvas.puff(band(130, 975, top: top, bottom: bottom), 0.95, edge: 26, tone: .foam, low: 0.45)
+        // One large hole through the midsole; only the thin plate spans its roof.
+        let window = SVGPath.path("M255 415L770 415Q830 470 735 530L340 530Q260 500 255 415Z")
         canvas.hole(window)
-        canvas.clip(window) {
-            let plate = SVGPath.path("M270 420C420 440 480 525 620 515C690 508 730 470 790 455")
-            canvas.stroke(plate, width: 44, 0.9, tone: .black)
-            canvas.stroke(plate, width: 12, 1, tone: .alu)
-        }
-        upper(canvas, style, foot: 385)
+        canvas.stroke(window, width: 22, 0.8, tone: .black)
+        upper(canvas, style, foot: 340)
     }
 
     private static func frameSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -143,12 +149,18 @@ enum CarbonShoePictures {
     }
 
     private static func splitSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let bottom: (Double) -> Double = { x in x < 240 ? 575 - (240 - x) * 0.6 : 575 }
-        pads(canvas, style, 200, 940, bottom: bottom)
-        // Midsole forked at the toe: upper and lower tip with a wide open slot between them.
-        let midsole = SVGPath.path("M135 350L960 350Q1035 355 1035 400L600 438Q560 460 600 482L1035 520Q1025 575 950 575L240 575C170 560 135 520 135 512Z")
-        canvas.puff(midsole, 0.95, edge: 22, tone: .foam, low: 0.45)
-        upper(canvas, style, foot: 350)
+        let bottom: (Double) -> Double = { _ in 560 }
+        pads(canvas, style, 180, 920, bottom: bottom)
+        canvas.puff(band(135, 990, top: { _ in 370 }, bottom: bottom), 0.95, edge: 30, tone: .foam, low: 0.45)
+        upper(canvas, style, foot: 370)
+        // The sole seen from below: its front end is split in two by a deep slot.
+        canvas.at(40, 620, scaleY: 0.72) {
+            let sole = SVGPath.path(footOutline)
+            canvas.puff(sole, 0.7, edge: 40, tone: style.tone, low: 0.3)
+            let slot = SVGPath.path("M1000 130L560 195Q510 218 560 245L1000 310Z")
+            canvas.hole(slot)
+            canvas.stroke(slot, width: 26, 0.9, tone: .black)
+        }
     }
 
     private static func rockerSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -177,12 +189,13 @@ enum CarbonShoePictures {
     }
 
     private static func flareSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let bottom: (Double) -> Double = { x in x > 740 ? 560 - (x - 740) * (x - 740) * 0.0019 : 560 }
-        pads(canvas, style, 180, 800, bottom: bottom)
-        // Thick foam wedge sticking out far behind the upper.
-        let wedge = SVGPath.path("M25 365C90 345 210 375 320 395L985 395L985 445C940 515 850 560 740 562L230 562C130 555 50 470 25 365Z")
-        canvas.puff(wedge, 0.95, edge: 34, tone: .foam, low: 0.45)
-        canvas.at(135, 0, scaleX: 0.87) { upper(canvas, style, foot: 400) }
+        let bottom: (Double) -> Double = { x in x > 800 ? 520 - (x - 800) * (x - 800) * 0.0024 : 520 }
+        pads(canvas, style, 390, 840, bottom: bottom)
+        // A long pointed tail reaching back and down far behind the heel; thin foam under the forefoot.
+        let fin = SVGPath.path("M5 585C90 470 200 350 340 365L560 400L995 400L995 430C950 495 870 522 780 522L420 522C280 530 150 560 5 585Z")
+        canvas.puff(fin, 0.95, edge: 30, tone: .foam, low: 0.45)
+        canvas.rope(SVGPath.path("M30 565C120 480 220 400 350 405L960 420"), width: 30, 1, tone: style.tone, low: 0.55)
+        canvas.at(280, 0, scaleX: 0.73) { upper(canvas, style, foot: 390) }
     }
 
     private static func stageSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -195,14 +208,38 @@ enum CarbonShoePictures {
     }
 
     private static func airSide(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let bottom: (Double) -> Double = { x in x > 720 ? 560 - (x - 720) * (x - 720) * 0.0015 : 560 }
+        let bottom: (Double) -> Double = { x in x > 720 ? 590 - (x - 720) * (x - 720) * 0.0015 : 590 }
         pads(canvas, style, 110, 820, bottom: bottom)
-        canvas.puff(band(90, 975, top: { _ in 370 }, bottom: bottom), 0.95, edge: 30, tone: .foam, low: 0.45)
-        canvas.hole(SVGPath.path("M60 422L360 418C470 424 470 522 360 526L60 528Z"))
-        canvas.rope(SVGPath.path("M100 398L370 396C520 400 520 480 640 500C760 515 870 470 960 430"), width: 28, 1,
-                    tone: .black, low: 0.55)
-        canvas.rope(PictureCanvas.line([(105, 545), (420, 545)]), width: 20, 1, tone: .black, low: 0.55)
-        upper(canvas, style, foot: 370)
+        canvas.puff(band(90, 975, top: { _ in 340 }, bottom: bottom), 0.95, edge: 30, tone: .foam, low: 0.45)
+        // A big round tunnel right through the heel.
+        let tunnel = PictureCanvas.ellipse(285, 468, 175, 92)
+        canvas.hole(tunnel)
+        canvas.stroke(tunnel, width: 30, 1, tone: style.tone)
+        upper(canvas, style, foot: 340)
+    }
+
+    // MARK: Profile symbols
+
+    private static func rockerKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.profileKey("M20 520Q500 830 980 520L995 590Q500 1100 5 590Z", tone: style.tone)
+    }
+
+    private static func bevelKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.profileKey("M30 540L970 540L970 750Q940 810 870 815L390 815Z", tone: style.tone)
+    }
+
+    private static func flareKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.profileKey("M10 500C100 520 190 640 370 650L990 650L990 710Q940 815 820 815L120 815C40 760 0 620 10 500Z",
+                          tone: style.tone)
+    }
+
+    private static func stageKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.profileKey("M30 510L970 510L970 640L520 640L520 825L30 825Z", tone: style.tone)
+    }
+
+    private static func airKey(_ canvas: PictureCanvas, _ style: PictureStyle) {
+        canvas.profileKey("M30 530L970 530Q1000 560 970 640Q900 820 760 820L120 820Q20 800 30 530Z", tone: style.tone,
+                          holes: [PictureCanvas.ellipse(300, 675, 190, 92)])
     }
 
     // MARK: Soles
@@ -239,16 +276,17 @@ enum CarbonShoePictures {
     }
 
     private static func frameSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let path = SVGPath.path(outline)
+        let path = SVGPath.path(footOutline)
         body(canvas, path, style.tone)
-        let open = SVGPath.path("M230 110C300 110 325 190 320 280C312 380 270 440 272 540C274 660 305 760 300 840C290 900 260 900 230 900C190 900 165 890 160 830C155 750 188 660 186 550C184 440 130 350 135 250C140 160 165 110 230 110Z")
-        canvas.hole(open)
-        canvas.rope(open, width: 46, 1, tone: .black, low: 0.55)
-        canvas.stroke(open, width: 10, 1, tone: .alu)
-        pad(canvas, style, 65, 190, 55, 150)
-        pad(canvas, style, 340, 190, 55, 150)
-        pad(canvas, style, 110, 800, 45, 110)
-        pad(canvas, style, 310, 800, 45, 110)
+        // Thick carbon frame around the edge, the inside clearly sunk.
+        canvas.clip(path) {
+            canvas.fill(path, 0.2, tone: style.tone)
+            carbon(canvas, path, 0.2)
+            let inner = SVGPath.path("M140 220C140 180 200 170 300 185C420 205 500 220 640 150C760 110 870 140 870 215C870 290 780 310 660 300C520 270 420 240 300 255C200 275 140 270 140 220Z")
+            canvas.puff(inner, 0.4, edge: 18, tone: style.tone, low: 0.15)
+            canvas.stroke(path, width: 96, 1, tone: .black)
+            canvas.stroke(path, width: 24, 0.95, tone: .alu)
+        }
     }
 
     private static func splitSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
@@ -297,15 +335,15 @@ enum CarbonShoePictures {
     }
 
     private static func flareSole(_ canvas: PictureCanvas, _ style: PictureStyle) {
-        let path = SVGPath.path("M25 230C25 90 75 8 175 8C300 8 340 140 460 140C560 140 610 55 730 53C880 50 975 130 975 215C975 310 880 385 750 392C640 398 560 315 460 315C340 315 300 452 175 452C75 452 25 370 25 230Z")
+        // The heel spreads into a wide fish tail far behind the narrow midfoot.
+        let path = SVGPath.path("M10 6C100 60 230 170 420 165C530 160 600 60 730 55C880 55 975 140 975 230C975 320 880 400 750 400C620 400 540 300 420 295C230 290 100 400 10 454Q120 230 10 6Z")
         body(canvas, path, .foam)
         canvas.clip(path) {
-            // Coloured rim around the flared heel only.
-            canvas.clip(PictureCanvas.rounded(0, 0, 340, 460, 0)) {
-                canvas.stroke(path, width: 140, 0.95, tone: style.tone)
+            canvas.clip(PictureCanvas.rounded(0, 0, 380, 460, 0)) {
+                canvas.fill(path, 0.85, tone: style.tone)
+                canvas.stroke(path, width: 40, 1, tone: .black)
             }
-            pad(canvas, style, 120, 145, 140, 170)
-            pad(canvas, style, 660, 110, 240, 230)
+            pad(canvas, style, 660, 125, 240, 200)
         }
     }
 

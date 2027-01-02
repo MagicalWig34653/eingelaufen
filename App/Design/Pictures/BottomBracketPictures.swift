@@ -108,35 +108,28 @@ enum BottomBracketPictures {
 
     private static let threadedPressFit = Picture(id: "part.bbThreadedPressFit", group: .bottomBrackets,
         colorways: [.blue, .alu, .gold],
-        side: PictureDrawing(width: 210, height: 120, relief: 0.85) { canvas, style in
-            // Male half: collar, smooth shell and a long threaded sleeve reaching into the other cup.
-            thread(canvas, x: 62, y: 34, w: 82, h: 52, pitch: 10, depth: 6, tone: .alu)
-            canvas.puff(PictureCanvas.rounded(12, 14, 56, 92, 6), 0.8, edge: 26, tone: style.tone, low: 0.3)
-            canvas.box(2, 2, 18, 116, radius: 6, 0.95, tone: style.tone)
-            // Female half.
-            canvas.puff(PictureCanvas.rounded(150, 14, 48, 92, 6), 0.8, edge: 26, tone: style.tone, low: 0.3)
-            canvas.box(190, 2, 18, 116, radius: 6, 0.95, tone: style.tone)
-            canvas.fill(PictureCanvas.ellipse(154, 60, 7, 30), 0.15, tone: .calm)
+        side: PictureDrawing(width: 220, height: 150, relief: 0.85) { canvas, style in
+            // Two round cups about to screw into each other: short thread at the joint, one open mouth.
+            canvas.puff(PictureCanvas.rounded(14, 22, 84, 106, 10), 0.8, edge: 40, tone: style.tone, low: 0.25)
+            canvas.puff(PictureCanvas.ellipse(16, 75, 14, 72), 0.9, edge: 10, tone: style.tone, low: 0.5)
+            thread(canvas, x: 96, y: 38, w: 38, h: 74, pitch: 9, depth: 6, tone: .alu)
+            canvas.puff(PictureCanvas.rounded(150, 22, 56, 106, 6), 0.8, edge: 40, tone: style.tone, low: 0.25)
+            canvas.puff(PictureCanvas.ellipse(204, 75, 14, 72), 0.9, edge: 10, tone: style.tone, low: 0.5)
+            canvas.disk(150, 75, 1, 0.5, tone: .black)
+            canvas.fill(PictureCanvas.ellipse(150, 75, 17, 53), 0.9, tone: .steel)
+            canvas.fill(PictureCanvas.ellipse(150, 75, 12, 42), 0.1, tone: .black)
         })
 
     private static let t47 = Picture(id: "part.bbT47", group: .bottomBrackets, colorways: [.gold, .black, .petrol],
-        side: PictureDrawing(width: 200, height: 200, relief: 0.85) { canvas, style in
-            // Collar of the far cup, then the fat shell tube.
-            canvas.puff(PictureCanvas.ellipse(150, 100, 40, 86), 0.7, edge: 10, tone: style.tone, low: 0.4)
-            canvas.puff(PictureCanvas.rounded(64, 8, 82, 184, 4), 0.75, edge: 60, tone: .steel, low: 0.25)
-            canvas.puff(PictureCanvas.ellipse(64, 100, 52, 92), 0.9, edge: 8, tone: .alu, low: 0.55)
-            // Near cup sunk into the shell: notched ring, thread, very large bore.
-            canvas.fill(PictureCanvas.ellipse(64, 100, 43, 79), 0.25, tone: .calm)
-            canvas.puff(PictureCanvas.ellipse(65, 100, 39, 73), 0.75, edge: 8, tone: style.tone, low: 0.45)
-            canvas.at(65, 100, scaleX: 0.53) {
-                for i in 0..<8 {
-                    canvas.at(0, 0, angle: Double(i) / 8 * 2 * .pi) {
-                        canvas.box(56, -7, 16, 14, radius: 3, 0.25, tone: .calm)
-                    }
+        side: PictureDrawing(width: 200, height: 190, relief: 0.85) { canvas, style in
+            // Two very tall threaded cups facing each other, each with a notched flange; wide open between.
+            thread(canvas, x: 38, y: 22, w: 46, h: 146, pitch: 11, depth: 8, tone: .alu)
+            thread(canvas, x: 116, y: 22, w: 46, h: 146, pitch: 11, depth: 8, tone: .alu)
+            for x in [6.0, 160.0] {
+                canvas.puff(PictureCanvas.rounded(x, 3, 34, 184, 6), 0.9, edge: 10, tone: style.tone, low: 0.4)
+                for y in [30.0, 82.0, 134.0] {
+                    canvas.hole(PictureCanvas.rounded(x < 100 ? x - 4 : x + 18, y, 20, 26, 4))
                 }
             }
-            canvas.fill(PictureCanvas.ellipse(66, 100, 29, 55), 0.2, tone: .black)
-            canvas.stroke(PictureCanvas.ellipse(70, 100, 22, 47), width: 4, 0.6, tone: .alu)
-            canvas.stroke(PictureCanvas.ellipse(75, 100, 16, 39), width: 4, 0.5, tone: .alu)
         })
 }
