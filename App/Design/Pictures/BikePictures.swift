@@ -455,9 +455,9 @@ enum BikePictures {
     private static func wheels(_ c: PictureCanvas, _ rear: (Double, Double), _ front: (Double, Double), _ radius: Double,
                                frontRadius: Double? = nil, width: Double = 4, knob: Double = 0) {
         for (centre, r) in [(rear, radius), (front, frontRadius ?? radius)] {
-            c.stroke(PictureCanvas.circle(centre.0, centre.1, r), width: width, 0.35, tone: .calm)
+            c.stroke(PictureCanvas.circle(centre.0, centre.1, r), width: width, 0.35, tone: .steel)
             if knob > 0 {
-                c.stroke(PictureCanvas.circle(centre.0, centre.1, r + width / 2), width: knob, 0.3, tone: .calm,
+                c.stroke(PictureCanvas.circle(centre.0, centre.1, r + width / 2), width: knob, 0.3, tone: .steel,
                          dash: [4, 8], cap: .butt)
             }
             c.disk(centre.0, centre.1, 6, 0.6, tone: .steel)
