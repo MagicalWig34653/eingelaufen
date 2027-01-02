@@ -149,6 +149,8 @@ public enum ImportReconciler {
         let context: AssignmentContext
         var out: ReconcileOutput
         var changedForMerge: [UUID] = []
+        /// Position of each imported activity by source ID; a scan per workout made the first import quadratic.
+        private var sourceIndex: [String: Int]
 
         init(dataset: GearDataset, now: Date, makeID: @escaping () -> UUID, context: AssignmentContext) {
             self.dataset = dataset
@@ -156,11 +158,13 @@ public enum ImportReconciler {
             self.makeID = makeID
             self.context = context
             self.out = ReconcileOutput(dataset: dataset)
+            sourceIndex = Dictionary(dataset.activities.enumerated().compactMap { i, a in
+                a.source == .healthKit ? a.sourceID.map { ($0, i) } : nil
+            }, uniquingKeysWith: { first, _ in first })
         }
 
-        func index(ofSource sourceID: String) -> Int? {
-            dataset.activities.firstIndex { $0.source == .healthKit && $0.sourceID == sourceID }
-        }
+        /// Only for workouts known before this batch; new ones are appended afterwards.
+        func index(ofSource sourceID: String) -> Int? { sourceIndex[sourceID] }
 
         mutating func process(_ batch: ImportBatch) {
             // 1. Mehrfach gelieferte Quell-ID: letzter Stand gewinnt; feste Reihenfolge (Start, Quell-ID).
@@ -173,8 +177,9 @@ public enum ImportReconciler {
             // 2. Bekannte Quell-IDs: aktualisieren bzw. wiederbeleben, nie neu entscheiden.
             var fresh: [IncomingWorkout] = []
             var revived: [ActivityRecord] = []
+            var renameable = renameCandidates(for: incoming, delivered: Set(latest.keys).union(deletions))
             for w in incoming {
-                guard let i = index(ofSource: w.sourceID) else { fresh.append(w); continue }
+                guard let i = index(ofSource: w.sourceID) ?? adopt(w, from: &renameable) else { fresh.append(w); continue }
                 // Vom Nutzer gelöscht (M8): die Quelle darf ihn weder ändern noch wiederbeleben.
                 if dataset.activities[i].removedByUser == true { continue }
                 if let record = update(at: i, with: w) {
@@ -229,6 +234,39 @@ public enum ImportReconciler {
 
             // 6. Löschungen (auch die ersetzten Vorgänger): Aktivität tombstonen, offene Einträge schließen.
             for o in deletable { tombstone(o.id) }
+        }
+
+        // MARK: Same workout, new source ID
+
+        /// A new iPhone brings the database along, but Health may hand out other IDs there. Same app, same sport, same
+        /// start and end is the same workout. Keyed by the start second, a scan per workout would be quadratic.
+        func renameCandidates(for incoming: [IncomingWorkout], delivered: Set<String>) -> [Int: [Int]] {
+            guard incoming.contains(where: { sourceIndex[$0.sourceID] == nil }) else { return [:] }
+            var result: [Int: [Int]] = [:]
+            for (i, a) in dataset.activities.enumerated() {
+                // A record whose own ID is in this batch is a different workout.
+                guard a.source == .healthKit, let sourceID = a.sourceID, !delivered.contains(sourceID) else { continue }
+                result[Self.second(a.startAt), default: []].append(i)
+            }
+            return result
+        }
+
+        static func second(_ date: Date) -> Int { Int(date.timeIntervalSinceReferenceDate.rounded()) }
+
+        /// Gives the record of this workout its new source ID; each record is taken once.
+        mutating func adopt(_ w: IncomingWorkout, from candidates: inout [Int: [Int]]) -> Int? {
+            let start = Self.second(w.startAt)
+            for key in [start, start - 1, start + 1] {
+                guard let n = candidates[key]?.firstIndex(where: { i in
+                    let a = dataset.activities[i]
+                    return a.sportType == w.sportType && a.sourceBundleID == w.sourceBundleID
+                        && abs(a.startAt.timeIntervalSince(w.startAt)) <= 1 && abs(a.endAt.timeIntervalSince(w.endAt)) <= 1
+                }), let i = candidates[key]?.remove(at: n) else { continue }
+                dataset.activities[i].sourceID = w.sourceID
+                sourceIndex[w.sourceID] = i
+                return i
+            }
+            return nil
         }
 
         // MARK: Update / Tombstone
@@ -436,14 +474,34 @@ public enum ImportReconciler {
         }
 
         func suggestions() -> [MergeSuggestion] {
-            let live = dataset.activities.filter { $0.deletedAt == nil }
+            guard !changedForMerge.isEmpty else { return [] }
+            // Sorted by start: a match starts at most `manualMatchStartTolerance` apart, so only neighbours are compared.
+            let window = max(ImportReconciler.manualMatchStartTolerance, ImportReconciler.replacementTolerance)
+            let changed = Set(changedForMerge)
+            let starts = dataset.activities.filter { changed.contains($0.id) }.map(\.startAt)
+            guard let first = starts.min(), let last = starts.max() else { return [] }
+            // A partner and the partner's own partners lie within two windows of a changed activity.
+            let range = first.addingTimeInterval(-2 * window)...last.addingTimeInterval(2 * window)
+            let live = dataset.activities.filter { $0.deletedAt == nil && range.contains($0.startAt) }.sorted { $0.startAt < $1.startAt }
+            let byID = Dictionary(live.filter { changed.contains($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             func partners(of a: ActivityRecord) -> [(ActivityRecord, MergeReason)] {
-                live.compactMap { b in Self.strongMatch(a, b).map { (b, $0) } }
+                let earliest = a.startAt.addingTimeInterval(-window), latest = a.startAt.addingTimeInterval(window)
+                var low = 0, high = live.count
+                while low < high {
+                    let middle = (low + high) / 2
+                    if live[middle].startAt < earliest { low = middle + 1 } else { high = middle }
+                }
+                var found: [(ActivityRecord, MergeReason)] = []
+                while low < live.count, live[low].startAt <= latest {
+                    if let reason = Self.strongMatch(a, live[low]) { found.append((live[low], reason)) }
+                    low += 1
+                }
+                return found
             }
             var seen = Set<[UUID]>()
             var result: [MergeSuggestion] = []
             for id in changedForMerge {
-                guard let a = live.first(where: { $0.id == id }) else { continue }
+                guard let a = byID[id] else { continue }
                 let ps = partners(of: a)
                 guard ps.count == 1, let (b, reason) = ps.first, partners(of: b).count == 1 else { continue }   // nur eindeutig
                 let key = [a.id, b.id].sorted { $0.uuidString < $1.uuidString }

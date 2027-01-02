@@ -534,8 +534,20 @@ enum Stores {
         } else if let url {
             configuration = ModelConfiguration(schema: schema, url: url)
         } else {
+            includeInDeviceBackup(.applicationSupportDirectory)
             configuration = ModelConfiguration("Eingelaufen", schema: schema)
         }
         return try ModelContainer(for: schema, migrationPlan: GearMigrationPlan.self, configurations: configuration)
+    }
+
+    /// Everything the app stores, workouts from Apple Health included, goes into the iCloud or computer backup
+    /// (docs/entscheidungen.md, 26.12.2026). Build 12 had excluded this directory and the flag stays until cleared,
+    /// so it is cleared on every launch.
+    private static func includeInDeviceBackup(_ directory: URL) {
+        var directory = directory
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = false
+        // On a first launch the directory does not exist yet; then there is no flag either.
+        try? directory.setResourceValues(values)
     }
 }

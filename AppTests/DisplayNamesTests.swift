@@ -49,8 +49,8 @@ import Testing
     @Test func overdueMaintenanceIsMarkedByColorSymbolAndText() {
         let due = DisplayNames.statusStyle(for: .due), soon = DisplayNames.statusStyle(for: .dueSoon)
         #expect(due.color == .red && soon.color == .orange)
-        #expect(DisplayNames.statusStyle(for: .unknown).color == .secondary)
-        #expect(DisplayNames.statusStyle(for: .belowInterval).color == .secondary)
+        #expect(DisplayNames.statusStyle(for: .unknown).color == Theme.muted)
+        #expect(DisplayNames.statusStyle(for: .belowInterval).color == Theme.muted)
         let symbols = RuleStateSet.all.map { DisplayNames.statusStyle(for: $0).symbol }
         #expect(Set(symbols).count == symbols.count, "Jeder Zustand hat ein eigenes Symbol")
         #expect(RuleStateSet.all.allSatisfy { !DisplayNames.name(for: $0).isEmpty })

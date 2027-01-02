@@ -17,8 +17,23 @@ enum InboxEntries {
         InboxEntry(pending: row.pending.value, activity: row.activity.value)
     }
 
+    /// All open entries as values, newest first. Reads off the main thread (`stockValue`).
+    static func load(_ context: ModelContext) throws -> [InboxEntry] {
+        let pendings = try context.fetch(FetchDescriptor<PendingEntity>(predicate: PendingEntity.open))
+        let ids = pendings.map(\.activityID)
+        let activities = try context.fetch(FetchDescriptor<ActivityEntity>(predicate: #Predicate { ids.contains($0.id) }))
+        return rows(pendings: pendings, activities: activities).map(entry)
+    }
+
     static func count(pendings: [PendingEntity], activities: [ActivityEntity]) -> Int {
         InboxQuery.openCount(pendings, activities: activities)
+    }
+}
+
+extension PendingEntity {
+    /// Entries that are not final, so screens load only these (and their activities), not the whole history.
+    static var open: Predicate<PendingEntity> {
+        #Predicate { $0.stateRaw != "resolved" && $0.stateRaw != "dismissed" && $0.stateRaw != "obsolete" }
     }
 }
 

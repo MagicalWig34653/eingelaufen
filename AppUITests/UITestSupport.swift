@@ -3,10 +3,10 @@ import XCTest
 extension XCTestCase {
     /// `fixture`: fresh (Onboarding), empty (fertig, ohne Daten), basic (5 Ausrüstungsteile, 4 Aktivitäten).
     @MainActor
-    func launch(_ fixture: String, health: String? = nil) -> XCUIApplication {
+    func launch(_ fixture: String, health: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-EingelaufenInMemory", "-UITestFixture", fixture,
-                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + extra
         // Fake-Trainingsquelle (Debug): workouts, empty, locked, error, later, slow, slow-error, unavailable.
         // Ohne Angabe liefert sie nichts.
         if let health { app.launchArguments += ["-UITestHealth", health] }
@@ -116,6 +116,14 @@ extension XCUIApplication {
         start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
+    /// The actions of the detail page sit in the "Mehr" menu of its navigation bar.
+    func openMore() { buttons["detailMore"].firstMatch.tapWhenReady() }
+
+    func tapMore(_ id: String) {
+        openMore()
+        buttons[id].firstMatch.tapWhenReady()
+    }
+
     func tapRevealed(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(reveal(element), "Element fehlt: \(element)", file: file, line: line)
         element.tap()
@@ -146,6 +154,13 @@ extension XCTestCase {
                                              nil, nil, true)
     }
 
+    /// Releases the reads held by `-UITestHoldStockReads` or `-UITestHoldDetailReads`.
+    func releaseStockReads() {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("de.linolaske.eingelaufen.uitest.releaseStock" as CFString),
+                                             nil, nil, true)
+    }
+
     /// Fake-Trainingsquelle (Debug, Szenarien `slow`/`slow-error`): Der Abgleich läuft, bis der Test ihn freigibt.
     /// Darwin-Mitteilung, weil Test und App getrennte Prozesse im selben Simulator sind
     /// (Name wie `DebugHealthSource.releaseName`).
@@ -163,7 +178,8 @@ extension XCTestCase {
     @MainActor
     func saveInFilesPicker(_ app: XCUIApplication) {
         let save = app.buttons.matching(NSPredicate(format: "label IN %@", ["Sichern", "Save", "Bewegen", "Move"])).firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 15), "Sichern-Dialog fehlt")
+        // The first save dialog on a fresh runner simulator takes well over 15 s.
+        XCTAssertTrue(save.waitForExistence(timeout: 60), "Sichern-Dialog fehlt")
         let onDevice = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Auf meinem iPhone", "On My iPhone"])).firstMatch
         if onDevice.waitForExistence(timeout: 3), onDevice.isHittable { onDevice.tap() }
         save.tap()
@@ -182,16 +198,16 @@ extension XCTestCase {
     /// simulator's Files app; the file name carries the time, so the highest label is the one just saved.
     @MainActor
     func openFromFilesPicker(_ app: XCUIApplication) {
-        let files = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup"))
-        let file = files.firstMatch
-        if !file.waitForExistence(timeout: 10) {
+        let backups = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Eingelaufen-Backup"))
+        if !backups.firstMatch.waitForExistence(timeout: 10) {
             let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Durchsuchen", "Browse"])).firstMatch
             if browse.exists { browse.tap() }
             let onDevice = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Auf meinem iPhone", "On My iPhone"])).firstMatch
             if onDevice.waitForExistence(timeout: 5) { onDevice.tap() }
         }
-        XCTAssertTrue(file.waitForExistence(timeout: 10), "Backup-Datei im Öffnen-Dialog fehlt")
-        files.allElementsBoundByIndex.max { $0.label < $1.label }?.tap()
+        XCTAssertTrue(backups.firstMatch.waitForExistence(timeout: 60), "Backup-Datei im Öffnen-Dialog fehlt")
+        // A retried test leaves the earlier export behind: the name carries the time, so the greatest label is the newest.
+        backups.allElementsBoundByIndex.max { $0.label < $1.label }?.tap()
         let open = app.buttons.matching(NSPredicate(format: "label IN %@", ["Öffnen", "Open"])).firstMatch
         if open.waitForExistence(timeout: 2) { open.tap() }
     }

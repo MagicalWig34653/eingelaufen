@@ -18,18 +18,18 @@ struct GearRow: View {
 
     private var usageText: String {
         guard let s = summaries.first?.value, s.uses > 0 else { return "Noch nicht verwendet" }
-        let uses = s.uses == 1 ? "1 Nutzung" : "\(s.uses) Nutzungen"
+        let uses = s.uses == 1 ? "1 Nutzung" : "\(s.uses.formatted()) Nutzungen"
         if case .noData = s.distanceMeters { return uses }
         return "\(uses) · \(DisplayNames.distance(s.distanceMeters))"
     }
 
     var body: some View {
         HStack(spacing: 12) {
-            SymbolBadge(systemName: DisplayNames.symbol(for: category))
+            SymbolBadge(systemName: DisplayNames.symbol(forGear: gear.name, category: category))
             VStack(alignment: .leading, spacing: 2) {
                 Text(gear.name).font(.body.weight(.semibold))
-                Text(subtitle).font(.footnote).foregroundStyle(.secondary)
-                Text(usageText).font(.footnote).foregroundStyle(.secondary)
+                Text(subtitle).font(.footnote).foregroundStyle(Theme.muted)
+                Text(usageText).font(.footnote).foregroundStyle(Theme.muted)
             }
         }
         .frame(minHeight: 48)

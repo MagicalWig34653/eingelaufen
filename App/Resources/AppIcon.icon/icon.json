@@ -61,9 +61,9 @@
     {
       "layers": [
         {
-          "name": "stand",
-          "image-name": "stand.svg",
-          "glass": true,
+          "name": "marker",
+          "image-name": "marker.svg",
+          "glass": false,
           "fill-specializations": [
             {
               "value": {
@@ -85,8 +85,8 @@
           ]
         },
         {
-          "name": "spur",
-          "image-name": "spur.svg",
+          "name": "lane",
+          "image-name": "lane.svg",
           "glass": false,
           "fill-specializations": [
             {
@@ -109,10 +109,10 @@
           ]
         }
       ],
-      "specular": true,
+      "specular": false,
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.4
+        "kind": "none",
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,
@@ -122,9 +122,9 @@
     {
       "layers": [
         {
-          "name": "bahn",
-          "image-name": "bahn.svg",
-          "glass": true,
+          "name": "track",
+          "image-name": "track.svg",
+          "glass": false,
           "fill-specializations": [
             {
               "value": {
@@ -146,10 +146,10 @@
           ]
         }
       ],
-      "specular": true,
+      "specular": false,
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.4
+        "kind": "none",
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,

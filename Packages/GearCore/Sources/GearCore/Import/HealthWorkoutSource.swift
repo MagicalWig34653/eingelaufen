@@ -23,6 +23,28 @@ public struct WorkoutChanges: Hashable, Sendable {
     }
 }
 
+/// The database goes into the iPhone backup, the anchor in it must not travel: it only means something for the Health
+/// store of the device that made it. It is stored with that device's ID; anywhere else the read starts over, which the
+/// import takes without doubles.
+public enum DeviceAnchor {
+    private struct Stored: Codable {
+        var device: String
+        var anchor: Data
+    }
+
+    public static func seal(_ anchor: Data, device: String?) -> Data {
+        guard let device else { return anchor }
+        return (try? JSONEncoder().encode(Stored(device: device, anchor: anchor))) ?? anchor
+    }
+
+    /// `nil` = read from the start: another device, an unknown one, or stored by an earlier build.
+    public static func open(_ stored: Data?, device: String?) -> Data? {
+        guard let stored, let device, let value = try? JSONDecoder().decode(Stored.self, from: stored),
+              value.device == device else { return nil }
+        return value.anchor
+    }
+}
+
 /// Weckruf des Beobachters. Der Completion-Handler muss in **jedem** Pfad aufgerufen werden (F-02).
 public typealias ObserverHandler = @Sendable (HealthSourceError?, @escaping @Sendable () -> Void) -> Void
 

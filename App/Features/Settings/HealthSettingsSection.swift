@@ -7,8 +7,7 @@ struct HealthSettingsSection: View {
     @Environment(AppModel.self) private var model
     @Query private var settings: [AppSettingsEntity]
     @Query private var cursors: [ImportCursorEntity]
-    @Query(filter: #Predicate<ActivityEntity> { $0.sourceRaw == "healthKit" && $0.deletedAt == nil })
-    private var imported: [ActivityEntity]
+    @Environment(\.modelContext) private var modelContext
     @State private var chosen = ImportWindow.standard
     @State private var busy = false
 
@@ -19,11 +18,17 @@ struct HealthSettingsSection: View {
         return ImportWindow(days: days == 0 ? nil : days)
     }
 
+    /// Counted, not loaded: there can be thousands. A new sync changes `cursors`, which counts again.
+    private var importedCount: Int {
+        (try? modelContext.fetchCount(FetchDescriptor<ActivityEntity>(
+            predicate: #Predicate { $0.sourceRaw == "healthKit" && $0.deletedAt == nil }))) ?? 0
+    }
+
     private var status: ImportStatus {
         let cursor = cursors.first
         let state = ImportState(isEnabled: isConnected, lastSuccessAt: cursor?.lastSuccessAt,
                                 lastFailure: cursor?.lastError.flatMap(ImportFailure.init(rawValue:)))
-        return ImportStatus.evaluate(state, workoutCount: imported.count)
+        return ImportStatus.evaluate(state, workoutCount: importedCount)
     }
 
     var body: some View {
@@ -31,17 +36,18 @@ struct HealthSettingsSection: View {
             LabeledContent("Status", value: HealthTexts.title(status))
                 .accessibilityIdentifier("healthStatus")
             if let hint = HealthTexts.hint(status) {
-                Text(hint).font(.footnote).foregroundStyle(.secondary)
+                Text(hint).font(.footnote).foregroundStyle(Theme.muted)
             }
             if isConnected {
                 LabeledContent("Letzter Abgleich",
                                value: cursors.first?.lastSuccessAt?.formatted(date: .abbreviated, time: .shortened)
                                    ?? String(localized: "Noch keiner"))
-                LabeledContent("Importierte Trainings", value: "\(imported.count)")
+                LabeledContent("Importierte Trainings", value: "\(importedCount)")
             }
             Picker("Zeitraum", selection: Binding(get: { window }, set: { select($0) })) {
                 ForEach(ImportWindow.allCases, id: \.self) { Text(HealthTexts.window($0)).tag($0) }
             }
+            .wrappingPicker()
             .disabled(busy)
             .accessibilityIdentifier("healthWindow")
             if isConnected {
@@ -52,10 +58,12 @@ struct HealthSettingsSection: View {
                     .disabled(busy).accessibilityIdentifier("healthConnect")
             }
         } header: {
-            Text("Apple Health")
+            SectionTitle("Apple Health")
         } footer: {
             Text("Eingelaufen liest nur Trainings und schreibt nichts nach Health. Wann neue Trainings im Hintergrund ankommen, entscheidet iOS.")
+                .foregroundStyle(Theme.muted)
         }
+        .panelRows()
     }
 
     private func select(_ new: ImportWindow) {

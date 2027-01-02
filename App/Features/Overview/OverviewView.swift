@@ -8,13 +8,7 @@ struct OverviewView: View {
     @Binding var showSettings: Bool
     let openGear: (UUID) -> Void
     @Query(sort: \GearEntity.createdAt) private var gear: [GearEntity]
-    @Query(filter: #Predicate<ActivityEntity> { $0.deletedAt == nil }, sort: \.startAt, order: .reverse)
-    private var activities: [ActivityEntity]
-    @Query(sort: \LedgerEntryEntity.occurredAt, order: .reverse) private var ledger: [LedgerEntryEntity]
-    @Query private var rules: [MaintenanceRuleEntity]
-    @Query private var events: [MaintenanceEventEntity]
-    @Query private var installations: [InstallationEntity]
-    @Query private var pendings: [PendingEntity]
+    @State private var data: OverviewData?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showAddGear = false
     @State private var showAddActivity = false
@@ -23,23 +17,28 @@ struct OverviewView: View {
 
     var body: some View {
         Group {
-            if activeGear.isEmpty && activities.isEmpty {
+            if data == nil {
+                StockPlaceholder()
+            } else if activeGear.isEmpty && data?.activityCount == 0 {
                 ContentUnavailableView {
                     Label("Noch keine Ausrüstung", systemImage: "figure.outdoor.cycle")
                 } description: {
                     Text("Lege dein erstes Ausrüstungsteil an. Mit einer Vorlage genügt ein Name.")
+                        .foregroundStyle(Theme.muted)
                 } actions: {
                     Button("Erstes Ausrüstungsteil hinzufügen") { showAddGear = true }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                        .buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("addFirstGear")
                 }
-            } else {
-                content
+            } else if let data {
+                content(data)
             }
         }
+        // The stack background must cover the placeholder too, so the frame does not collapse to its size.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        .stockValue($data, key: 0) { try OverviewData.load($0) }
         // The headline is the title; the hidden one still names the back button.
         .navigationTitle("Übersicht")
         .navigationBarTitleDisplayMode(.inline)
@@ -63,22 +62,31 @@ struct OverviewView: View {
         .sheet(isPresented: $showAddActivity) { ManualActivityView(preselectedGearID: nil) }
     }
 
-    private var content: some View {
-        // Every derivation exactly once per build: it runs on the main thread over the whole stock (card 91BB6798).
-        let openAssignments = InboxEntries.count(pendings: pendings, activities: activities)
-        let board = board, recentGear = recentGear
+    private func content(_ data: OverviewData) -> some View {
+        let openAssignments = data.openCount, board = data.board
         let lanes = Array(board.entries.prefix(4))
+        let recentGear = data.recentGearIDs.compactMap { id in activeGear.first { $0.id == id } }
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(board.headline)
-                    .displayFont(31, relativeTo: .largeTitle, maximum: 48)
+                    // Capped so that a long gear name does not break inside the word at the largest text sizes.
+                    .displayFont(31, relativeTo: .largeTitle, maximum: 34)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("overviewHeadline")
                 if lanes.isEmpty {
-                    card {
-                        Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Öffne ein Teil und lege fest, nach wie vielen Kilometern du prüfen willst.")
-                            .foregroundStyle(Theme.muted)
-                            .padding(.vertical, 13)
+                    if let focus = board.focus {
+                        Card {
+                            NavigationLink(value: GearRoute(id: focus)) {
+                                disclosure {
+                                    Text("Ohne Grenze oder passende Daten lässt sich nichts sagen. Tippe hier. \(LimitTexts.missingLimitQuestion(board.focusCategory))")
+                                        .foregroundStyle(Theme.muted)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .padding(.vertical, 7)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("overviewFocus")
+                        }
                     }
                 } else {
                     TrackOval(lanes: lanes.enumerated().map { index, entry in
@@ -87,10 +95,10 @@ struct OverviewView: View {
                     }, count: board.needingCheck, open: openGear)
                     .padding(.vertical, 4)
                 }
-                if openAssignments > 0 { inboxCard(openAssignments) }
+                if openAssignments > 0 { inboxCard(openAssignments, waiting: data.waiting) }
                 if !lanes.isEmpty {
-                    sectionTitle("Als Nächstes prüfen")
-                    card {
+                    PageSectionTitle("Als Nächstes prüfen")
+                    Card {
                         ForEach(Array(lanes.enumerated()), id: \.element.id) { index, entry in
                             if index > 0 { Divider() }
                             NavigationLink(value: GearRoute(id: entry.id)) { row(entry, number: index + 1) }
@@ -103,8 +111,8 @@ struct OverviewView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 if !recentGear.isEmpty {
-                    sectionTitle("Zuletzt verwendet")
-                    card {
+                    PageSectionTitle("Zuletzt verwendet")
+                    Card {
                         ForEach(Array(recentGear.enumerated()), id: \.element.id) { index, g in
                             if index > 0 { Divider() }
                             NavigationLink(value: GearRoute(id: g.id)) { disclosure { GearRow(gear: g) } }
@@ -112,11 +120,11 @@ struct OverviewView: View {
                         }
                     }
                 }
-                if let last = activities.first {
-                    sectionTitle("Letzte Aktivität")
-                    card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
+                if let last = data.last {
+                    PageSectionTitle("Letzte Aktivität")
+                    Card { ActivityRow(activity: last).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading) }
                 }
-                card {
+                Card {
                     NavigationLink(value: CostRoute()) {
                         disclosure {
                             VStack(alignment: .leading, spacing: 2) {
@@ -138,13 +146,6 @@ struct OverviewView: View {
 
     // MARK: Parts
 
-    private func card(@ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0, content: content)
-            .padding(.horizontal, 15)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.cardRadius))
-    }
-
     private func disclosure(@ViewBuilder _ content: () -> some View) -> some View {
         HStack(spacing: 8) {
             content()
@@ -156,19 +157,7 @@ struct OverviewView: View {
         .contentShape(Rectangle())
     }
 
-    private func sectionTitle(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .displayFont(18, relativeTo: .title3, maximum: 32)
-            .padding(.top, 12)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private func inboxCard(_ count: Int) -> some View {
-        let waiting = InboxEntries.rows(pendings: pendings, activities: activities).prefix(2).map { row in
-            let sport = DisplayNames.name(for: SportCatalog.category(for: SportType(rawValue: row.activity.sportTypeRaw)))
-            guard let meters = row.activity.distanceMeters else { return sport }
-            return "\(sport), \(DisplayNames.lengthText(meters))"
-        }.joined(separator: ". ")
+    private func inboxCard(_ count: Int, waiting: String) -> some View {
         return NavigationLink(value: InboxRoute()) {
             HStack(spacing: 14) {
                 // At the largest text sizes dot and chevron would squeeze the words into a narrow column.
@@ -196,7 +185,7 @@ struct OverviewView: View {
         .accessibilityIdentifier("inboxLink")
     }
 
-    private func row(_ entry: Entry, number: Int) -> some View {
+    private func row(_ entry: OverviewData.Entry, number: Int) -> some View {
         let urgent = entry.standing.state >= .dueSoon
         let text = VStack(alignment: .leading, spacing: 2) {
             Text(entry.title).font(.body.weight(.semibold))
@@ -215,7 +204,7 @@ struct OverviewView: View {
             if let kind = entry.relief {
                 ReliefThumbnail(kind: kind, ratio: entry.standing.ratio)
             } else {
-                SymbolBadge(systemName: DisplayNames.symbol(for: entry.category)).frame(width: 58)
+                SymbolBadge(systemName: DisplayNames.symbol(forGear: entry.name, category: entry.category)).frame(width: 58)
             }
         }
         let layout = typeSize.isAccessibilitySize
@@ -230,10 +219,11 @@ struct OverviewView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bahn \(number): \(entry.title), \(LimitTexts.status(entry.standing))")
     }
+}
 
-    // MARK: Derivations
-
-    private struct Entry: Identifiable {
+/// What the overview shows beside the gear itself, read off the main thread.
+struct OverviewData: Sendable {
+    struct Entry: Identifiable, Sendable {
         var id: UUID
         var name: String
         var title: String
@@ -242,14 +232,55 @@ struct OverviewView: View {
         var standing: LimitStanding
     }
 
-    private struct Board {
+    struct Board: Sendable {
         var entries: [Entry]
         var needingCheck: Int
         var headline: String
+        /// The gear the headline names while nothing can be judged.
+        var focus: UUID?
+        var focusCategory: SportCategory
     }
 
-    private var board: Board {
-        let activeGear = activeGear
+    var activityCount: Int
+    var openCount: Int
+    /// The first two open activities in words, for the card that leads to the inbox.
+    var waiting: String
+    var last: ActivityRecord?
+    var board: Board
+    var recentGearIDs: [UUID]
+
+    static func load(_ context: ModelContext) throws -> OverviewData {
+        let alive = #Predicate<ActivityEntity> { $0.deletedAt == nil }
+        var newest = FetchDescriptor<ActivityEntity>(predicate: alive, sortBy: [SortDescriptor(\.startAt, order: .reverse)])
+        newest.fetchLimit = 1
+        let pendings = try context.fetch(FetchDescriptor<PendingEntity>(predicate: PendingEntity.open))
+        let ids = pendings.map(\.activityID)
+        let waiting = try context.fetch(FetchDescriptor<ActivityEntity>(predicate: #Predicate { ids.contains($0.id) }))
+        let active = try context.fetch(FetchDescriptor<GearEntity>(sortBy: [SortDescriptor(\.createdAt)]))
+            .filter { $0.statusRaw != GearStatus.archived.rawValue }
+        let open = InboxEntries.rows(pendings: pendings, activities: waiting)
+        let summary = open.prefix(2).map { row in
+            let sport = DisplayNames.name(for: SportCatalog.category(for: SportType(rawValue: row.activity.sportTypeRaw)))
+            guard let meters = row.activity.distanceMeters else { return sport }
+            return "\(sport), \(DisplayNames.lengthText(meters))"
+        }.joined(separator: ". ")
+        let recentIDs = try recent(context, activeGear: Set(active.map(\.id)))
+        return OverviewData(activityCount: try context.fetchCount(FetchDescriptor<ActivityEntity>(predicate: alive)),
+                            openCount: open.count,
+                            waiting: summary,
+                            last: try context.fetch(newest).first?.value,
+                            board: try board(context, activeGear: active, recentIDs: recentIDs),
+                            recentGearIDs: recentIDs)
+    }
+
+    /// Standings of the active gear against the user's own limits, most urgent first.
+    private static func board(_ context: ModelContext, activeGear: [GearEntity], recentIDs: [UUID]) throws -> Board {
+        let rules = try context.fetch(FetchDescriptor<MaintenanceRuleEntity>())
+        let events = try context.fetch(FetchDescriptor<MaintenanceEventEntity>())
+        // Only the ledger a report can read.
+        let ids = Array(Set(rules.map(\.gearID)).union(events.map(\.gearID)))
+        let ledger = try context.fetch(FetchDescriptor<LedgerEntryEntity>(predicate: #Predicate { ids.contains($0.gearID) }))
+        let installations = try context.fetch(FetchDescriptor<InstallationEntity>())
         let reports = MaintenanceReports.build(gear: activeGear, rules: rules, events: events, ledger: ledger,
                                                installations: installations, now: Date())
         let byID = Dictionary(activeGear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -270,6 +301,8 @@ struct OverviewView: View {
         }
         let needingCheck = LimitBoard.needingCheck(entries.map(\.standing))
         let headline: String
+        var focus: UUID?
+        var focusCategory = SportCategory.other
         if let top = entries.first {
             if needingCheck > 0 {
                 headline = LimitTexts.headline(name: top.title, standing: top.standing)
@@ -279,20 +312,35 @@ struct OverviewView: View {
                 headline = String(localized: "Alles läuft rund")
             }
         } else {
-            headline = String(localized: "Nicht beurteilbar")
+            // Name the thing to do next: recently used gear first.
+            let candidates = recentIDs + activeGear.map(\.id)
+            if let next = LimitBoard.focus(among: candidates, rules: rules.map(\.value)), let item = byID[next.gearID] {
+                let title = parents[item.id].flatMap { byID[$0] }.map { "\($0.name), \(item.name)" } ?? item.name
+                headline = next.needsLimit ? String(localized: "\(title): Grenze festlegen")
+                    : String(localized: "\(title): noch nicht beurteilbar")
+                focus = item.id
+                focusCategory = SportCategory(rawValue: item.categoryRaw) ?? .other
+            } else {
+                headline = String(localized: "Ausrüstung hinzufügen")
+            }
         }
-        return Board(entries: entries, needingCheck: needingCheck, headline: headline)
+        return Board(entries: entries, needingCheck: needingCheck, headline: headline, focus: focus, focusCategory: focusCategory)
     }
 
-    /// Up to three recently used items (recorded use only, no estimate).
-    private var recentGear: [GearEntity] {
-        let byID = Dictionary(activeGear.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        var seen = Set<UUID>(), result: [GearEntity] = []
-        for entry in ledger {
-            let id = entry.gearID
-            if seen.insert(id).inserted, let gear = byID[id] { result.append(gear) }
-            if result.count == 3 || seen.count == byID.count { break }
+    /// Up to three recently used items (recorded use only, no estimate). Read page by page, newest first.
+    private static func recent(_ context: ModelContext, activeGear: Set<UUID>) throws -> [UUID] {
+        var page = FetchDescriptor<LedgerEntryEntity>(sortBy: [SortDescriptor(\.occurredAt, order: .reverse)])
+        page.fetchLimit = 500
+        var seen = Set<UUID>(), result: [UUID] = []
+        while true {
+            let entries = try context.fetch(page)
+            for entry in entries {
+                let id = entry.gearID
+                if seen.insert(id).inserted, activeGear.contains(id) { result.append(id) }
+                if result.count == 3 || result.count == activeGear.count { return result }
+            }
+            if entries.count < 500 { return result }
+            page.fetchOffset = (page.fetchOffset ?? 0) + 500
         }
-        return result
     }
 }

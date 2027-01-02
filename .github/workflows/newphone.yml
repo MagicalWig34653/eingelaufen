@@ -1,0 +1,39 @@
+name: New iPhone
+
+# Proof for the move to a new iPhone (docs/REVIEW.md section 8), invented data only, see scripts/newphone.sh:
+# nothing is excluded from the device backup, the restored app adds nothing twice when it reads Health again,
+# and the app's own export and import still work.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newphone-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app
+
+jobs:
+  walkthrough:
+    name: Move to a new iPhone
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen
+      - name: Backup, restore, export and import
+        run: |
+          runtime="$(xcrun simctl list runtimes ios -j | python3 -I -c 'import json,sys,re; print([r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and re.search(r"iOS-\d+-\d+$", r["identifier"])][-1]["identifier"])')"
+          device="$(xcrun simctl create ci-iphone 'iPhone 18 Pro' "$runtime")"
+          DERIVED_DATA="$RUNNER_TEMP/dd" scripts/newphone.sh "$device" "$RUNNER_TEMP/newphone"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-iphone
+          path: ${{ runner.temp }}/newphone
+          if-no-files-found: error

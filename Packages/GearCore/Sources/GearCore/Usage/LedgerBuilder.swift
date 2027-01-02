@@ -13,8 +13,14 @@ public struct LedgerKey: Hashable, Comparable, Codable, Sendable {
     }
 
     public static func < (a: LedgerKey, b: LedgerKey) -> Bool {
-        (a.activityID.uuidString, a.segmentID?.uuidString ?? "", a.gearID.uuidString)
-            < (b.activityID.uuidString, b.segmentID?.uuidString ?? "", b.gearID.uuidString)
+        // UUID order equals the order of their strings, without building three strings per comparison.
+        if a.activityID != b.activityID { return a.activityID < b.activityID }
+        if a.segmentID != b.segmentID {
+            guard let left = a.segmentID else { return true }
+            guard let right = b.segmentID else { return false }
+            return left < right
+        }
+        return a.gearID < b.gearID
     }
 }
 
@@ -90,13 +96,14 @@ public enum LedgerBuilder {
         let activities = Dictionary(input.activities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let segments = Dictionary(input.segments.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let assignmentsByActivity = Dictionary(grouping: input.assignments, by: \.activityID)
+        let segmentsByActivity = Dictionary(grouping: input.segments, by: \.activityID)
 
         var entries: [LedgerKey: UsageLedgerEntry] = [:]
         var issues: [LedgerIssue] = []
 
         func wanted(_ activityID: UUID) -> Bool { activityIDs?.contains(activityID) ?? true }
         func byID<T: Identifiable>(_ items: [T]) -> [T] where T.ID == UUID {
-            items.sorted { $0.id.uuidString < $1.id.uuidString }
+            items.sorted { $0.id < $1.id }
         }
         func expand(_ direct: Set<UUID>, at t: Date) -> Set<UUID> {
             var all = direct
@@ -105,7 +112,7 @@ public enum LedgerBuilder {
         }
 
         // Zuordnungen ohne passende Aktivität bzw. mit fremdem Segment.
-        for activityID in assignmentsByActivity.keys.sorted(by: { $0.uuidString < $1.uuidString }) where wanted(activityID) {
+        for activityID in assignmentsByActivity.keys.sorted() where wanted(activityID) {
             for assignment in byID(assignmentsByActivity[activityID] ?? []) {
                 if activities[activityID] == nil {
                     issues.append(.assignmentForUnknownActivity(assignmentID: assignment.id))
@@ -127,10 +134,10 @@ public enum LedgerBuilder {
                     durationSeconds: activity.durationSeconds, uses: 1, derivationVersion: derivationVersion)
             }
 
-            let ownSegments = byID(input.segments.filter { $0.activityID == activity.id })
+            let ownSegments = byID(segmentsByActivity[activity.id] ?? [])
             for segment in ownSegments {
                 let direct = Set(assignments.filter { $0.segmentID == segment.id }.map(\.gearID))
-                for gear in expand(direct, at: segment.startAt).sorted(by: { $0.uuidString < $1.uuidString }) {
+                for gear in expand(direct, at: segment.startAt).sorted() {
                     if activityLevel.contains(gear) {
                         issues.append(.segmentDuplicatesActivityLevel(
                             activityID: activity.id, segmentID: segment.id, gearID: gear))
