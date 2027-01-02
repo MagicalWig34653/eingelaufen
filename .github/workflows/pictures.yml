@@ -1,0 +1,34 @@
+name: Pictures
+
+# Picture catalogue tests in the simulator; the overview sheets are kept as an artifact.
+on:
+  push:
+    paths: &paths
+      - 'App/Design/**'
+      - 'AppTests/Picture*.swift'
+      - 'AppTests/DesignTests.swift'
+      - '.github/workflows/pictures.yml'
+  pull_request:
+    paths: *paths
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && brew install xcodegen
+      - name: Picture tests
+        run: |
+          xcodegen generate --quiet
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          TEST_RUNNER_PICTURE_SHEET_DIR="$RUNNER_TEMP/sheets" xcodebuild test -project Eingelaufen.xcodeproj -scheme Eingelaufen \
+            -destination "platform=iOS Simulator,id=$udid" -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO \
+            -only-testing:EingelaufenTests/PictureSheetTests -only-testing:EingelaufenTests/PictureCatalogTests \
+            -only-testing:EingelaufenTests/DesignTests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture-sheets
+          path: ${{ runner.temp }}/sheets
+          if-no-files-found: error
